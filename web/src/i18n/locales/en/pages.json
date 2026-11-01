@@ -1,0 +1,14 @@
+{
+  "dashboard": "A summary of the network will appear here.",
+  "inventory": "Devices you can see will be listed here.",
+  "topology": "The network map will appear here.",
+  "metrics": "Charts for the devices you watch will appear here.",
+  "discovery": "Scans and new devices will appear here.",
+  "vmsync": "Virtual machines found on your hosts will appear here.",
+  "vault": "Stored credentials will appear here.",
+  "audit": "A record of changes will appear here.",
+  "users": "People, roles and API tokens will appear here.",
+  "catalog": "Vendors, series and models will appear here.",
+  "settings": "Organisation settings will appear here.",
+  "account": "These are the details on your account."
+}

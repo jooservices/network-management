@@ -1,0 +1,49 @@
+import { ApiError } from '@/api/client'
+import { messageForError } from './messages'
+import { pushToast } from './toast'
+
+export type AppErrorTarget = { to: '/sign-in'; search: { next?: string } } | { to: '/forbidden' }
+
+type ErrorNavigator = (target: AppErrorTarget) => void
+
+let navigate: ErrorNavigator | null = null
+let readPath = (): string => `${window.location.pathname}${window.location.search}`
+
+export function registerErrorNavigator(next: ErrorNavigator, pathReader?: () => string): void {
+  navigate = next
+  readPath = pathReader ?? (() => `${window.location.pathname}${window.location.search}`)
+}
+
+export function safeNextPath(path: string): string | undefined {
+  if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/sign-in')) {
+    return undefined
+  }
+  return path
+}
+
+export function handleApiError(error: unknown): void {
+  if (!(error instanceof ApiError)) {
+    return
+  }
+  if (error.status === 401) {
+    const path = readPath()
+    if (path.startsWith('/sign-in')) {
+      return
+    }
+    navigate?.({ to: '/sign-in', search: { next: safeNextPath(path) } })
+    return
+  }
+  if (error.status === 403) {
+    if (readPath().startsWith('/forbidden')) {
+      return
+    }
+    navigate?.({ to: '/forbidden' })
+    return
+  }
+  if (error.status >= 500) {
+    const text = messageForError(error)
+    if (text) {
+      pushToast('bad', text)
+    }
+  }
+}

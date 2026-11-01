@@ -94,3 +94,28 @@ it('sends the CSRF header from the nm_csrf cookie and maps problem details to Ap
     'csrf token',
   )
 })
+
+it('keeps a trimmed request id and drops a blank one', async () => {
+  const fetchFn = vi.fn<typeof fetch>(
+    async () =>
+      new Response(JSON.stringify({ status: 500, detail: 'hidden' }), {
+        status: 500,
+        headers: {
+          'content-type': 'application/problem+json',
+          'X-Request-ID': '  req-9  ',
+        },
+      }),
+  )
+  const client = createApiClient({ fetchFn })
+  const withId = await captureError(client.request('/api/v1/version'))
+  expect(withId).toMatchObject({ requestId: 'req-9', status: 500 })
+
+  fetchFn.mockResolvedValueOnce(
+    new Response(JSON.stringify({ status: 500 }), {
+      status: 500,
+      headers: { 'content-type': 'application/problem+json', 'X-Request-ID': '   ' },
+    }),
+  )
+  const blank = await captureError(client.request('/api/v1/version'))
+  expect(blank).toMatchObject({ requestId: undefined, status: 500 })
+})

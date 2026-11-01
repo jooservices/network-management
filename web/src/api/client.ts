@@ -16,8 +16,9 @@ export class ApiError extends Error {
   readonly status: number
   readonly detail: string | undefined
   readonly code: string | undefined
+  readonly requestId: string | undefined
 
-  constructor(status: number, problem: ProblemDetails) {
+  constructor(status: number, problem: ProblemDetails, requestId?: string) {
     super(problem.detail ?? problem.title ?? `Request failed with status ${status}`)
     this.name = 'ApiError'
     this.type = problem.type
@@ -25,6 +26,7 @@ export class ApiError extends Error {
     this.status = problem.status ?? status
     this.detail = problem.detail
     this.code = problem.code
+    this.requestId = requestId
   }
 }
 
@@ -132,7 +134,12 @@ export function createApiClient(dependencies: ApiClientDependencies = {}) {
       })
 
       if (!response.ok) {
-        throw new ApiError(response.status, await readProblemFromResponse(response))
+        const requestId = response.headers.get('X-Request-ID')?.trim()
+        throw new ApiError(
+          response.status,
+          await readProblemFromResponse(response),
+          requestId ? requestId : undefined,
+        )
       }
 
       if (response.status === 204) {

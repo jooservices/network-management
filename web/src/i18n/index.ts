@@ -1,12 +1,16 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
-import home from './locales/en/home.json'
+import errors from './locales/en/errors.json'
+import pages from './locales/en/pages.json'
+import shell from './locales/en/shell.json'
 
 export const resources = {
   en: {
     common,
-    home,
+    errors,
+    pages,
+    shell,
   },
 } as const
 
@@ -15,10 +19,14 @@ declare module 'i18next' {
     defaultNS: 'common'
     resources: {
       common: typeof common
-      home: typeof home
+      errors: typeof errors
+      pages: typeof pages
+      shell: typeof shell
     }
   }
 }
+
+export default i18n
 
 let initializing: Promise<void> | undefined
 
@@ -29,7 +37,7 @@ export function initI18n(): Promise<void> {
       lng: 'en',
       fallbackLng: 'en',
       supportedLngs: ['en'],
-      ns: ['common', 'home'],
+      ns: ['common', 'errors', 'pages', 'shell'],
       defaultNS: 'common',
       resources,
       interpolation: { escapeValue: false },
