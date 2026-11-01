@@ -1,0 +1,158 @@
+{
+  "title": "Catalog",
+  "intro": "The vendors, series, models and platforms that pickers and discovery use. Pack entries ship with the product and are read-only; local entries are yours.",
+  "tabsLabel": "Catalog sections",
+  "tabs": {
+    "vendors": "Vendors",
+    "series": "Series",
+    "models": "Models",
+    "platforms": "Platforms",
+    "pack": "Pack"
+  },
+  "kind": { "vendors": "vendor", "series": "series", "models": "model", "platforms": "platform" },
+  "filters": {
+    "search": "Search the catalog",
+    "searchPlaceholder": "Search by name or alias",
+    "source": "Source",
+    "allSources": "All sources",
+    "sourcePack": "Pack",
+    "sourceLocal": "Local",
+    "category": "Category",
+    "allCategories": "All categories",
+    "vendor": "Vendor",
+    "allVendors": "All vendors",
+    "needsReview": "Needs review",
+    "used": "Used by devices",
+    "retired": "Show retired"
+  },
+  "categories": {
+    "router": "Router",
+    "switch": "Switch",
+    "firewall": "Firewall",
+    "ap": "Access point",
+    "nas": "NAS",
+    "hypervisor": "Hypervisor host",
+    "server": "Server",
+    "mini-pc": "Mini PC",
+    "ups": "UPS",
+    "printer": "Printer",
+    "iot": "IoT",
+    "other": "Other"
+  },
+  "columns": {
+    "name": "Name",
+    "vendor": "Vendor",
+    "series": "Series",
+    "category": "Category",
+    "source": "Source",
+    "counts": "Contents",
+    "used": "Devices",
+    "state": "State"
+  },
+  "counts": {
+    "vendor": "{{series}} series · {{models}} models",
+    "series": "{{models}} models"
+  },
+  "showing": "Showing {{shown}} of {{total}}",
+  "showMore": "Show more",
+  "add": "Add local entry",
+  "badge": { "pack": "Pack", "local": "Local", "review": "Needs review", "retired": "Retired" },
+  "readOnly": "Pack entry, read-only",
+  "empty": {
+    "title": "The catalog is empty",
+    "text": "No entries have been loaded yet."
+  },
+  "noMatch": {
+    "title": "No catalog entries match your filters",
+    "titleQuery": "No catalog entries match \"{{q}}\"",
+    "clear": "Clear search"
+  },
+  "nothingToReview": "Nothing to review.",
+  "loadError": "Could not load the catalog.",
+  "detail": {
+    "title": "{{name}}",
+    "close": "Close details",
+    "closeShort": "Close",
+    "region": "Details of {{name}}",
+    "loading": "Loading details",
+    "slug": "Slug",
+    "source": "Source",
+    "packVersion": "Pack {{version}}",
+    "vendor": "Vendor",
+    "series": "Series",
+    "platform": "Platform",
+    "category": "Category",
+    "formFactor": "Form factor",
+    "ports": "Ports",
+    "portLine": "{{count}} × {{speed}} {{type}}",
+    "sysObjectId": "sysObjectID prefixes",
+    "lldp": "LLDP strings",
+    "oui": "OUI hints",
+    "aliases": "Aliases",
+    "none": "None",
+    "usedBy": "{{count}} devices use this entry",
+    "usedByOne": "1 device uses this entry",
+    "usedByNone": "No devices use this entry",
+    "usedByLink": "Show these devices",
+    "contents": "Contents"
+  },
+  "actions": {
+    "retire": "Retire",
+    "restore": "Restore",
+    "retireFor": "Retire {{name}}",
+    "restoreFor": "Restore {{name}}"
+  },
+  "retire": {
+    "title": "Retire {{name}}?",
+    "text": "Pickers stop offering this entry. Devices that already use it keep working and show it as retired.",
+    "confirm": "Retire"
+  },
+  "restore": {
+    "title": "Restore {{name}}?",
+    "text": "Pickers offer this entry again.",
+    "confirm": "Restore"
+  },
+  "toast": {
+    "created": "Added local {{kind}} {{name}}.",
+    "retired": "Retired {{name}}.",
+    "restored": "Restored {{name}}."
+  },
+  "dialog": {
+    "title": "Add local {{kind}}",
+    "name": "Name",
+    "slug": "Slug",
+    "slugPreview": "Stored as {{slug}}",
+    "vendor": "Vendor",
+    "series": "Series (optional)",
+    "platform": "Default platform (optional)",
+    "category": "Category",
+    "formFactor": "Form factor (optional)",
+    "sysObjectId": "sysObjectID prefixes (optional)",
+    "sysObjectIdHint": "Separate several with commas.",
+    "aliases": "Aliases (optional)",
+    "aliasesHint": "Other names people search by, separated by commas.",
+    "choose": "Choose…",
+    "none": "None",
+    "cancel": "Cancel",
+    "save": "Add entry"
+  },
+  "errors": {
+    "name_required": "Enter a name of up to 120 characters.",
+    "vendor_required": "Choose the vendor.",
+    "category_required": "Choose a category.",
+    "catalog_slug_taken": "An entry with this name already exists here.",
+    "catalog_pack_entry": "Entries from the catalog pack cannot be edited. Add a local entry instead.",
+    "generic": "Something went wrong. Try again."
+  },
+  "pack": {
+    "title": "Loaded catalog pack",
+    "version": "Version",
+    "source": "Source",
+    "sourceEmbedded": "Shipped with this server",
+    "entries": "Entries",
+    "packCount": "From the pack",
+    "localCount": "Local",
+    "loadError": "Could not load the catalog pack.",
+    "note": "The pack is part of this release and cannot be edited here. Local entries are never changed by a pack update."
+  }
+}

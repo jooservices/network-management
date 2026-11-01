@@ -20,6 +20,7 @@ import ui from './locales/en/ui.json'
 import vault from './locales/en/vault.json'
 import inventory from './locales/en/inventory.json'
 import users from './locales/en/users.json'
+import catalog from './locales/en/catalog.json'
 
 export const resources = {
   en: {
@@ -43,6 +44,7 @@ export const resources = {
     vault,
     inventory,
     users,
+    catalog,
   },
 } as const
 
@@ -70,6 +72,7 @@ declare module 'i18next' {
       vault: typeof vault
       inventory: typeof inventory
       users: typeof users
+      catalog: typeof catalog
     }
   }
 }
@@ -104,6 +107,7 @@ export function initI18n(): Promise<void> {
         'settings',
         'tokens',
         'users',
+        'catalog',
       ],
       defaultNS: 'common',
       resources,

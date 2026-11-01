@@ -221,3 +221,19 @@ func TestLocalEntriesRetireAndPermissions(t *testing.T) {
 		t.Fatalf("a Viewer cannot add: %d", r.Status)
 	}
 }
+
+func TestPackInfoReportsVersionAndCounts(t *testing.T) {
+	app := setup(t)
+	app.Owner.Write("POST", "/catalog/vendors", m{"name": "Acme Net"})
+	r := app.Owner.Get("/catalog/pack")
+	if r.Status != 200 || r.Body["version"] != "2026.11.1" || r.Body["source"] != "embedded" {
+		t.Fatalf("pack info: %d %s", r.Status, r.Raw)
+	}
+	counts := r.Body["counts"].(m)
+	if counts["vendors"].(float64) != 11 || counts["models"].(float64) < 1 {
+		t.Fatalf("counts: %s", r.Raw)
+	}
+	if r.Body["local_counts"].(m)["vendors"].(float64) != 1 {
+		t.Fatalf("one local vendor: %s", r.Raw)
+	}
+}

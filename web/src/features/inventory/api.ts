@@ -34,10 +34,22 @@ export type InventorySuggestion = {
 export type CatalogModelIdentity = {
   id: string
   vendor: string
+  series: string
   model: string
   platform: string
   source: string
-  updatedAt: string
+  retired: boolean
+}
+
+// What GET /api/v1/catalog/models returns for each model (the parts the picker uses).
+type CatalogModelEntry = {
+  id: string
+  name: string
+  source: string
+  retired: boolean
+  vendor?: { name: string }
+  series?: { name: string }
+  platform?: { name: string }
 }
 
 export type NodeService = { port: number; protocol: string; name: string; state: 'open' | 'closed' }
@@ -419,13 +431,24 @@ export async function fetchNodeTypes(): Promise<{ items: NodeTypeDefinition[] }>
   }
 }
 
-export function searchCatalogModelIdentities(query: string): Promise<{
+export async function searchCatalogModelIdentities(query: string): Promise<{
   items: CatalogModelIdentity[]
 }> {
   const params = new URLSearchParams({ q: query, limit: '8' })
-  return api.request<{ items: CatalogModelIdentity[] }>(
+  const page = await api.request<{ items: CatalogModelEntry[] }>(
     `/api/v1/catalog/models?${params.toString()}`,
   )
+  return {
+    items: page.items.map((entry) => ({
+      id: entry.id,
+      vendor: entry.vendor?.name ?? '',
+      series: entry.series?.name ?? '',
+      model: entry.name,
+      platform: entry.platform?.name ?? '',
+      source: entry.source,
+      retired: entry.retired,
+    })),
+  }
 }
 
 export async function exportNodes(filters: InventoryFilters, columns: string[]): Promise<void> {

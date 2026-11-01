@@ -11,6 +11,7 @@ import {
 import { useEffect, useLayoutEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchSetupStatus } from '@/api/setup'
+import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { FeaturePage } from '@/app/FeaturePage'
 import { Shell } from '@/app/Shell'
 import { AccountPage, ForcedTotpPage } from '@/features/account/AccountPage'
@@ -318,7 +319,7 @@ const usersRoute = createRoute({
 const catalogRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/catalog',
-  component: FeaturePage,
+  component: CatalogPage,
   errorComponent: RouteErrorPage,
 })
 

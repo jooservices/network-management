@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import type {
-  CatalogModelIdentity,
   InventoryFilters,
   InventoryNode,
   NodeStatus,
@@ -63,40 +62,20 @@ const nodeTypes: NodeTypeDefinition[] = [
   },
 ]
 
-const catalogModels: CatalogModelIdentity[] = [
-  {
-    id: 'draytek-vigor-3912s',
-    vendor: 'DrayTek',
-    model: 'Vigor 3912S',
-    platform: 'Router firmware 4.4.2',
-    source: 'pack',
-    updatedAt: '2026-10-25T09:00:00.000Z',
-  },
-  {
-    id: 'synology-ds925-plus',
-    vendor: 'Synology',
-    model: 'DiskStation DS925+',
-    platform: 'DSM 7.2',
-    source: 'pack',
-    updatedAt: '2026-10-25T09:00:00.000Z',
-  },
-  {
-    id: 'vmware-esxi-8',
-    vendor: 'VMware',
-    model: 'ESXi 8.0',
-    platform: 'VMware ESXi',
-    source: 'pack',
-    updatedAt: '2026-10-25T09:00:00.000Z',
-  },
-  {
-    id: 'cambium-ex2028p',
-    vendor: 'Cambium',
-    model: 'cnMatrix EX2028-P',
-    platform: 'cnMatrix',
-    source: 'pack',
-    updatedAt: '2026-10-25T09:00:00.000Z',
-  },
-]
+const catalogModels = [
+  ['draytek-vigor-3912s', 'DrayTek', 'Vigor 3912S', 'Router firmware 4.4.2'],
+  ['synology-ds925-plus', 'Synology', 'DiskStation DS925+', 'DSM 7.2'],
+  ['vmware-esxi-8', 'VMware', 'ESXi 8.0', 'VMware ESXi'],
+  ['cambium-ex2028p', 'Cambium', 'cnMatrix EX2028-P', 'cnMatrix'],
+].map(([id, vendor, name, platform]) => ({
+  id,
+  slug: id,
+  name,
+  source: 'pack',
+  retired: false,
+  vendor: { id: `v-${id}`, slug: vendor!.toLowerCase(), name: vendor },
+  platform: { id: `p-${id}`, slug: platform!.toLowerCase(), name: platform },
+}))
 
 const history: Record<
   string,
@@ -625,7 +604,7 @@ export const inventoryHandlers = [
   http.get('/api/v1/catalog/models', ({ request }) => {
     const query = (new URL(request.url).searchParams.get('q') ?? '').toLocaleLowerCase()
     const items = catalogModels.filter((item) =>
-      `${item.vendor} ${item.model} ${item.platform}`.toLocaleLowerCase().includes(query),
+      `${item.vendor.name} ${item.name} ${item.platform.name}`.toLocaleLowerCase().includes(query),
     )
     return HttpResponse.json({ items })
   }),
