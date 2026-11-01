@@ -236,6 +236,8 @@ paths:
     post: { operationId: reopenOnboarding, summary: "Show the checklist again", x-permission: discovery.run, responses: { "204": { description: Done. } } }
   /onboarding/steps/hypervisors/skip:
     post: { operationId: skipHypervisorStep, summary: "Mark the hypervisor step as skipped", x-permission: hypervisor.manage, responses: { "204": { description: Done. } } }
+  /me/recovery-codes:
+    post: { operationId: regenerateRecoveryCodes, summary: "Replace the recovery codes with 10 new ones (body totp_code, a fresh one-use authenticator code); the old ones stop working", x-permission: any signed-in person, responses: { "200": { description: The new codes, shown once. }, "422": { description: totp_invalid. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }

@@ -24,13 +24,13 @@ import styles from './account.module.css'
 type Session = {
   id: string
   user_agent: string
-  ip_address: string
+  ip: string
   created_at: string
   last_seen_at: string
   current: boolean
 }
-type SessionsResponse = { sessions: Session[] }
-type TotpBegin = { secret?: string; otpauth_uri: string }
+type SessionsResponse = { items: Session[] }
+type TotpBegin = { totp_secret?: string; otpauth_uri: string }
 type RecoveryCodesResponse = { recovery_codes: string[] }
 type PreferenceState = { theme: string; timeZone: string }
 
@@ -147,7 +147,7 @@ export function AccountPage() {
       api.request<RecoveryCodesResponse>('/api/v1/me/recovery-codes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: recoveryCode.trim() }),
+        body: JSON.stringify({ totp_code: recoveryCode.trim() }),
       }),
     onSuccess: (result) => {
       setRecoveryCodes(result.recovery_codes)
@@ -219,7 +219,7 @@ export function AccountPage() {
     return <LoadingSkeleton rows={7} />
   }
 
-  const sessions = session.data?.sessions ?? []
+  const sessions = session.data?.items ?? []
   const theme = ['system', 'light', 'dark'].includes(preferences.theme)
     ? preferences.theme
     : 'system'
@@ -400,7 +400,7 @@ export function AccountPage() {
                           <span className={styles.currentBadge}>{t('thisSession')}</span>
                         ) : null}
                       </td>
-                      <td>{item.ip_address}</td>
+                      <td>{item.ip}</td>
                       <td>{formatDate(item.created_at)}</td>
                       <td>{formatDate(item.last_seen_at)}</td>
                       <td>
@@ -459,7 +459,7 @@ function TotpEnrollment({ me }: { me: Me }) {
       api.request<RecoveryCodesResponse>('/api/v1/me/totp/enable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code.trim() }),
+        body: JSON.stringify({ totp_code: code.trim() }),
       }),
     onSuccess: (result) => {
       setCodes(result.recovery_codes)
@@ -483,7 +483,7 @@ function TotpEnrollment({ me }: { me: Me }) {
     begin.mutate()
   }
 
-  const secret = totp?.secret ?? (totp ? secretFromUri(totp.otpauth_uri) : '')
+  const secret = totp?.totp_secret ?? (totp ? secretFromUri(totp.otpauth_uri) : '')
 
   return (
     <section className={styles.section} aria-labelledby="account-totp-title">
@@ -568,7 +568,7 @@ export function ForcedTotpPage() {
       api.request<RecoveryCodesResponse>('/api/v1/me/totp/enable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code.trim() }),
+        body: JSON.stringify({ totp_code: code.trim() }),
       }),
     onSuccess: (result) => {
       setCodes(result.recovery_codes)
@@ -592,7 +592,7 @@ export function ForcedTotpPage() {
     }
   }, [begin])
 
-  const secret = totp?.secret ?? (totp ? secretFromUri(totp.otpauth_uri) : '')
+  const secret = totp?.totp_secret ?? (totp ? secretFromUri(totp.otpauth_uri) : '')
   const target =
     next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/'
 

@@ -60,7 +60,19 @@ export const test = base.extend({
       )
         problems.push(`console: ${m.text()}`)
     })
-    page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+    page.on('response', (r) => {
+      if (r.status() >= 400 && r.url().includes('/api/'))
+        console.log(
+          'API',
+          r.status(),
+          r.request().method(),
+          r.url().replace(/^https?:\/\/[^/]+/, ''),
+        )
+    })
+    page.on('pageerror', (e) => {
+      console.log('PAGEERROR', e.message)
+      problems.push(`pageerror: ${e.message}`)
+    })
     page.on('requestfailed', (r) => {
       if (!(r.failure()?.errorText ?? '').includes('ERR_ABORTED'))
         problems.push(`request failed: ${r.url()}`)

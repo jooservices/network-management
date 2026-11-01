@@ -15,6 +15,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list'], ['html', { open: 'never', outputFolder: '../e2e-full-report' }]],
   timeout: 120_000,
+  outputDir: process.env.E2E_OUT ?? 'test-results-full',
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:18080',
     trace: 'retain-on-failure',

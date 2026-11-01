@@ -34,6 +34,11 @@ export function handleApiError(error: unknown): void {
     return
   }
   if (error.status === 401) {
+    // A 401 that is about the form being filled in (wrong setup token, wrong password) stays on the page; only a lost
+    // session sends the person to sign in.
+    if (error.code && !['unauthenticated', 'session_revoked'].includes(error.code)) {
+      return
+    }
     const path = readPath()
     if (path.startsWith('/sign-in')) {
       return

@@ -141,8 +141,10 @@ export const handlers = [
   http.post('/api/v1/setup/begin', async ({ request }) => {
     const body = await bodyOf<{
       setup_token: string
-      organization_name: string
-      owner: { display_name: string; email: string; password: string }
+      org_name: string
+      owner_display_name: string
+      email: string
+      password: string
     }>(request)
     if (stored(setupRequiredKey) !== 'true') {
       return problem(409, 'setup_completed', 'Conflict', 'Setup is already complete.', 'setup-409')
@@ -156,7 +158,7 @@ export const handlers = [
         'setup-401',
       )
     }
-    if (body.owner.password.length < 12) {
+    if (body.password.length < 12) {
       return problem(
         422,
         'password_weak',
@@ -165,18 +167,27 @@ export const handlers = [
         'setup-422',
       )
     }
-    store(ownerKey, JSON.stringify({ ...body.owner, organization_name: body.organization_name }))
+    store(
+      ownerKey,
+      JSON.stringify({
+        display_name: body.owner_display_name,
+        email: body.email,
+        password: body.password,
+        organization_name: body.org_name,
+      }),
+    )
     return HttpResponse.json(
       {
-        pending_id: 'pending-setup-1',
-        secret: 'JBSWY3DPEHPK3PXP',
-        otpauth_uri: authenticatorUri(body.owner.email),
+        setup_id: 'pending-setup-1',
+        totp_secret: 'JBSWY3DPEHPK3PXP',
+        otpauth_uri: authenticatorUri(body.email),
+        expires_at: '2026-11-01T10:00:00Z',
       },
       { status: 201 },
     )
   }),
   http.post('/api/v1/setup/complete', async ({ request }) => {
-    const body = await bodyOf<{ pending_id: string; code: string }>(request)
+    const body = await bodyOf<{ setup_id: string; totp_code: string }>(request)
     if (stored('nm-mock-setup-expired') === 'true') {
       clear('nm-mock-setup-expired')
       return problem(
@@ -187,7 +198,7 @@ export const handlers = [
         'setup-410',
       )
     }
-    if (body.pending_id !== 'pending-setup-1') {
+    if (body.setup_id !== 'pending-setup-1') {
       return problem(
         410,
         'setup_pending_expired',
@@ -196,7 +207,7 @@ export const handlers = [
         'setup-410',
       )
     }
-    if (body.code !== '123456') {
+    if (body.totp_code !== '123456') {
       return problem(
         422,
         'totp_invalid',
@@ -234,8 +245,10 @@ export const handlers = [
     return HttpResponse.json({ totp_required: true, login_challenge: 'mock-login-challenge' })
   }),
   http.post('/api/v1/auth/login/totp', async ({ request }) => {
-    const body = await bodyOf<{ code?: string; recovery_code?: string }>(request)
-    const code = body.code ?? body.recovery_code ?? ''
+    const body = await bodyOf<{ code?: string; totp_code?: string; recovery_code?: string }>(
+      request,
+    )
+    const code = body.totp_code ?? body.code ?? body.recovery_code ?? ''
     if (code !== '123456' && !recoveryCodes().includes(code.toLowerCase())) {
       return problem(
         401,
@@ -259,11 +272,11 @@ export const handlers = [
       )
     }
     return HttpResponse.json({
-      sessions: [
+      items: [
         {
           id: 'session-current',
           user_agent: 'This browser (Chrome on Linux)',
-          ip_address: '192.0.2.44',
+          ip: '192.0.2.44',
           created_at: '2026-10-30T09:00:00Z',
           last_seen_at: '2026-11-01T09:30:00Z',
           current: true,
@@ -271,7 +284,7 @@ export const handlers = [
         {
           id: 'session-phone',
           user_agent: 'Safari on iPhone',
-          ip_address: '192.0.2.91',
+          ip: '192.0.2.91',
           created_at: '2026-10-29T09:00:00Z',
           last_seen_at: '2026-10-31T18:00:00Z',
           current: false,
@@ -353,8 +366,8 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 })
   }),
   http.post('/api/v1/me/recovery-codes', async ({ request }) => {
-    const body = await bodyOf<{ code: string }>(request)
-    if (body.code !== '123456') {
+    const body = await bodyOf<{ code?: string; totp_code?: string }>(request)
+    if ((body.totp_code ?? body.code) !== '123456') {
       return problem(
         422,
         'totp_invalid',
@@ -368,13 +381,13 @@ export const handlers = [
   http.post('/api/v1/me/totp/begin', ({ request }) => {
     const me = meFor(request)
     return HttpResponse.json({
-      secret: 'JBSWY3DPEHPK3PXP',
+      totp_secret: 'JBSWY3DPEHPK3PXP',
       otpauth_uri: authenticatorUri(me.email),
     })
   }),
   http.post('/api/v1/me/totp/enable', async ({ request }) => {
-    const body = await bodyOf<{ code: string }>(request)
-    if (body.code !== '123456') {
+    const body = await bodyOf<{ code?: string; totp_code?: string }>(request)
+    if ((body.totp_code ?? body.code) !== '123456') {
       return problem(
         422,
         'totp_invalid',

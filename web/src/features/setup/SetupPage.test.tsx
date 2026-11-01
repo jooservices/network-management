@@ -14,7 +14,11 @@ beforeEach(() => {
   request.mockImplementation(async (path) => {
     if (path === '/api/v1/setup/status') return { setup_required: true } as never
     if (path === '/api/v1/setup/begin')
-      return { pending_id: 'pending-1', secret: 'JBSWY3DPEHPK3PXP', otpauth_uri: totpUri } as never
+      return {
+        setup_id: 'pending-1',
+        totp_secret: 'JBSWY3DPEHPK3PXP',
+        otpauth_uri: totpUri,
+      } as never
     if (path === '/api/v1/setup/complete')
       return {
         recovery_codes: Array.from({ length: 10 }, (_, index) => `recovery-${index + 1}`),
@@ -82,7 +86,11 @@ it('shows mapped TOTP and expired-pending setup errors', async () => {
   request.mockImplementation(async (path) => {
     if (path === '/api/v1/setup/status') return { setup_required: true } as never
     if (path === '/api/v1/setup/begin')
-      return { pending_id: 'pending-1', secret: 'JBSWY3DPEHPK3PXP', otpauth_uri: totpUri } as never
+      return {
+        setup_id: 'pending-1',
+        totp_secret: 'JBSWY3DPEHPK3PXP',
+        otpauth_uri: totpUri,
+      } as never
     if (path === '/api/v1/setup/complete') throw new ApiError(422, { code: 'totp_invalid' })
     throw new Error(`Unexpected request ${path}`)
   })
@@ -102,7 +110,11 @@ it('shows mapped TOTP and expired-pending setup errors', async () => {
   request.mockImplementation(async (path) => {
     if (path === '/api/v1/setup/status') return { setup_required: true } as never
     if (path === '/api/v1/setup/begin')
-      return { pending_id: 'pending-1', secret: 'JBSWY3DPEHPK3PXP', otpauth_uri: totpUri } as never
+      return {
+        setup_id: 'pending-1',
+        totp_secret: 'JBSWY3DPEHPK3PXP',
+        otpauth_uri: totpUri,
+      } as never
     if (path === '/api/v1/setup/complete')
       throw new ApiError(410, { code: 'setup_pending_expired' })
     throw new Error(`Unexpected request ${path}`)

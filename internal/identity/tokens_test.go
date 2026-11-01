@@ -263,3 +263,19 @@ func TestRolesList(t *testing.T) {
 		t.Fatal("people who cannot read users cannot read roles")
 	}
 }
+
+func TestRecoveryCodesCanBeRegeneratedWithAFreshCode(t *testing.T) {
+	app := tokenApp(t)
+	o := app.Owner
+	if r := o.Write("POST", "/me/recovery-codes", tm{"totp_code": "000000"}); r.Status != 422 {
+		t.Fatalf("a wrong code is refused: %d %s", r.Status, r.Raw)
+	}
+	r := o.Write("POST", "/me/recovery-codes", tm{"totp_code": app.OwnerCode()})
+	codes, _ := r.Body["recovery_codes"].([]any)
+	if r.Status != 200 || len(codes) != 10 {
+		t.Fatalf("regenerate: %d %s", r.Status, r.Raw)
+	}
+	if r.Header.Get("Cache-Control") != "no-store" {
+		t.Fatal("codes must not be cached")
+	}
+}

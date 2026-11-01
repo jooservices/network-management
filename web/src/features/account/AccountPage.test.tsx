@@ -20,7 +20,7 @@ const sessions = [
   {
     id: 'session-current',
     user_agent: 'This browser (Chrome on Linux)',
-    ip_address: '192.0.2.44',
+    ip: '192.0.2.44',
     created_at: '2026-10-30T09:00:00Z',
     last_seen_at: '2026-11-01T09:30:00Z',
     current: true,
@@ -28,7 +28,7 @@ const sessions = [
   {
     id: 'session-phone',
     user_agent: 'Safari on iPhone',
-    ip_address: '192.0.2.91',
+    ip: '192.0.2.91',
     created_at: '2026-10-29T09:00:00Z',
     last_seen_at: '2026-10-31T18:00:00Z',
     current: false,
@@ -72,7 +72,7 @@ function renderAccount() {
 beforeEach(() => {
   request.mockReset()
   request.mockImplementation(async (path, init) => {
-    if (path === '/api/v1/auth/sessions') return { sessions } as never
+    if (path === '/api/v1/auth/sessions') return { items: sessions } as never
     if (path.startsWith('/api/v1/auth/sessions/') && init?.method === 'DELETE')
       return undefined as never
     if (path === '/api/v1/me/preferences') return ownerMe.preferences as never
@@ -100,7 +100,7 @@ it('shows the current-session badge and asks before revoking another session', a
 
 it('maps an invalid current password to its field', async () => {
   request.mockImplementation(async (path) => {
-    if (path === '/api/v1/auth/sessions') return { sessions } as never
+    if (path === '/api/v1/auth/sessions') return { items: sessions } as never
     if (path === '/api/v1/me/password') {
       throw new ApiError(422, {
         code: 'current_password_invalid',

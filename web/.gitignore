@@ -6,3 +6,5 @@ test-results
 blob-report
 .vite
 *.tsbuildinfo
+e2e-full-report
+test-results-full
