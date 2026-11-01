@@ -6,10 +6,8 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/jooservices/network-management/internal/audit"
-	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/platform/apptest"
 )
@@ -32,7 +30,7 @@ func mustCreate(t *testing.T, c *apptest.Client, body node) node {
 
 func setup(t *testing.T) *apptest.App {
 	t.Helper()
-	return apptest.New(t, func(api chi.Router, _ *identity.Service, pool *pgxpool.Pool) { inventory.New(pool, nil).Routes(api) })
+	return apptest.New(t, func(api chi.Router, a *apptest.App) { inventory.New(a.Pool, nil).Routes(api) })
 }
 
 func TestNodeLifecycleAndConcurrency(t *testing.T) {
