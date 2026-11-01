@@ -22,10 +22,12 @@ import type { StatusName } from '@/ui/display/StatusBadge'
 import {
   fetchNode,
   fetchNodeHistory,
+  fetchNodeNeighbours,
   fetchNodeStatus,
   inventoryQueryKey,
   type InventoryNode,
   type NodeHistory,
+  type NodeNeighbour,
 } from './api'
 import { NodeEditorDialog } from './NodeEditorDialog'
 import { SuggestionsBanner } from './SuggestionsBanner'
@@ -103,6 +105,11 @@ export function NodeDetailPage() {
     queryFn: () => fetchNodeHistory(nodeId),
     enabled: Boolean(node && tab === 'history' && canReadHistory),
   })
+  const neighboursQuery = useQuery({
+    queryKey: [...inventoryQueryKey, 'node', nodeId, 'neighbours'],
+    queryFn: () => fetchNodeNeighbours(nodeId),
+    enabled: Boolean(node && tab === 'neighbours'),
+  })
   const previewQuery = useQuery({
     queryKey: [...inventoryQueryKey, 'node', nodeId, 'delete-preview'],
     queryFn: () =>
@@ -166,10 +173,8 @@ export function NodeDetailPage() {
   const purgeMutation = useMutation({
     mutationFn: () =>
       api.request<void>(
-        node?.type === 'vm' || node?.type === 'container'
-          ? `/api/v1/nodes/${encodeURIComponent(nodeId)}/purge?confirm_name=${encodeURIComponent(confirmName)}`
-          : `/api/v1/nodes/${encodeURIComponent(nodeId)}?confirm_name=${encodeURIComponent(confirmName)}`,
-        { method: node?.type === 'vm' || node?.type === 'container' ? 'POST' : 'DELETE' },
+        `/api/v1/nodes/${encodeURIComponent(nodeId)}?confirm_name=${encodeURIComponent(confirmName)}`,
+        { method: 'DELETE' },
       ),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: inventoryQueryKey })
@@ -231,6 +236,7 @@ export function NodeDetailPage() {
       node={node}
       historyQuery={historyQuery}
       statusQuery={statusQuery}
+      neighboursQuery={neighboursQuery}
       canReadHistory={canReadHistory}
       canEdit={can('node.write')}
       onSuggestionDecision={(id, decision) => suggestionMutation.mutate({ id, decision })}
@@ -405,6 +411,7 @@ function DetailPanel({
   node,
   historyQuery,
   statusQuery,
+  neighboursQuery,
   canReadHistory,
   canEdit,
   onSuggestionDecision,
@@ -419,6 +426,7 @@ function DetailPanel({
       checks: Array<{ name: string; status: string; detail: string }>
     }>
   >
+  neighboursQuery: ReturnType<typeof useQuery<{ items: NodeNeighbour[] }>>
   canReadHistory: boolean
   canEdit: boolean
   onSuggestionDecision: (id: string, decision: 'accept' | 'dismiss') => void
@@ -532,7 +540,41 @@ function DetailPanel({
     )
   if (tab === 'metrics')
     return <EmptyState title={t('detail.noMetrics')} text={t('detail.metricsHint')} icon="info" />
-  return (
+  if (neighboursQuery.isPending) return <LoadingSkeleton rows={3} />
+  if (neighboursQuery.isError)
+    return (
+      <ErrorState error={neighboursQuery.error} onRetry={() => void neighboursQuery.refetch()} />
+    )
+  const neighbours = neighboursQuery.data?.items ?? []
+  return neighbours.length ? (
+    <SimpleTable
+      headers={[
+        t('detail.neighbour'),
+        t('detail.localPort'),
+        t('detail.remotePort'),
+        t('detail.speed'),
+        t('detail.state'),
+      ]}
+    >
+      {neighbours.map((item) => (
+        <tr key={item.linkId}>
+          <td>
+            <Link
+              to="/inventory/$nodeId"
+              params={{ nodeId: item.nodeId }}
+              search={{ tab: 'overview' }}
+            >
+              {item.name}
+            </Link>
+          </td>
+          <td>{item.localPort || t('form.emptyValue')}</td>
+          <td>{item.remotePort || t('form.emptyValue')}</td>
+          <td>{item.speed || t('form.emptyValue')}</td>
+          <td>{item.down ? t('detail.linkDown') : t('detail.linkUp')}</td>
+        </tr>
+      ))}
+    </SimpleTable>
+  ) : (
     <EmptyState title={t('detail.noNeighbours')} text={t('detail.neighboursHint')} icon="info" />
   )
 }

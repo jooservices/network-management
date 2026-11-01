@@ -29,7 +29,7 @@ export function safeNextPath(path: string): string | undefined {
   return path
 }
 
-export function handleApiError(error: unknown): void {
+export function handleApiError(error: unknown, source: 'query' | 'mutation' = 'query'): void {
   if (!(error instanceof ApiError)) {
     return
   }
@@ -52,6 +52,10 @@ export function handleApiError(error: unknown): void {
       if (!path.startsWith('/account/enrol-totp')) {
         navigate?.({ to: '/account/enrol-totp', search: { next: safeNextPath(path) } })
       }
+      return
+    }
+    // A save that is refused ("not allowed in this zone") stays where the person is; the form explains it.
+    if (source === 'mutation' && error.code === 'forbidden') {
       return
     }
     if (readPath().startsWith('/forbidden')) {

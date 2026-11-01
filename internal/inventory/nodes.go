@@ -406,7 +406,18 @@ func (s *Service) load(ctx context.Context, q interface {
 }
 
 const nodeCols = `n.id, n.name, n.type_id, z.name, z.id, n.location_id, n.vendor, n.series, n.model, n.platform, n.serial, n.firmware, n.asset_tag, n.notes, n.tags, n.status, n.flags, n.origin,
-	n.identity_locked, n.provenance, n.custom, n.host_id, n.vm_state, n.pos_x, n.pos_y, n.version, n.archived_at IS NOT NULL, n.first_seen_at, n.last_seen_at`
+	n.identity_locked, n.provenance, n.custom, n.host_id, n.vm_state, n.pos_x, n.pos_y, n.version, n.archived_at IS NOT NULL, n.archived_at, n.first_seen_at, n.last_seen_at`
+
+// idStrings lists the ids of the archived nodes as text, the form the audit trail keeps them in.
+func idStrings(ids []uuid.UUID, byID map[uuid.UUID]*Node) []string {
+	out := []string{}
+	for _, id := range ids {
+		if byID[id].Archived {
+			out = append(out, id.String())
+		}
+	}
+	return out
+}
 
 func (s *Service) loadMany(ctx context.Context, q interface {
 	Query(context.Context, string, ...any) (pgx.Rows, error)
@@ -423,7 +434,7 @@ func (s *Service) loadMany(ctx context.Context, q interface {
 		var prov, custom []byte
 		var px, py *float64
 		if err := rows.Scan(&id, &n.Name, &n.Type, &n.Zone, &zid, &loc, &n.Vendor, &n.Series, &n.Model, &n.Platform, &n.Serial, &n.Firmware, &n.AssetTag, &n.Notes, &n.Tags, &n.Status, &n.Flags, &n.Origin,
-			&n.Locked, &prov, &custom, &host, &n.VMState, &px, &py, &n.Version, &n.Archived, &n.FirstSeen, &n.LastSeen); err != nil {
+			&n.Locked, &prov, &custom, &host, &n.VMState, &px, &py, &n.Version, &n.Archived, &n.ArchivedAt, &n.FirstSeen, &n.LastSeen); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -488,6 +499,18 @@ func (s *Service) loadMany(ctx context.Context, q interface {
 		r.Close()
 	} else {
 		return nil, err
+	}
+	// Who archived a node comes from the audit trail (the newest "node.archived" event of that node).
+	if r, err := q.Query(ctx, `SELECT DISTINCT ON (target_id) target_id, actor_name FROM audit_events WHERE action='node.archived' AND target_type='node' AND target_id = ANY($1) ORDER BY target_id, id DESC`, idStrings(got, byID)); err == nil {
+		for r.Next() {
+			var tid, who string
+			if err := r.Scan(&tid, &who); err == nil {
+				if id, perr := uuid.Parse(tid); perr == nil && byID[id] != nil && byID[id].Archived {
+					byID[id].ArchivedBy = who
+				}
+			}
+		}
+		r.Close()
 	}
 	out := make([]*Node, 0, len(ids))
 	for _, id := range ids {

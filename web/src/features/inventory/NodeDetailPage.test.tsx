@@ -35,6 +35,47 @@ it('shows the status checks for a device', async () => {
   expect(screen.getByText('HTTPS 443')).toBeVisible()
 })
 
+it('lists the devices linked to this one on the Neighbours tab, port on each side', async () => {
+  server.use(
+    http.get('/api/v1/links', () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: 'l1',
+            a: 'sample-3',
+            b: 'sample-1',
+            a_port: 'port2',
+            b_port: 'ge1',
+            speed: '1G',
+            hidden: false,
+            down: false,
+          },
+          {
+            id: 'l2',
+            a: 'sample-2',
+            b: 'sample-1',
+            a_port: 'x',
+            b_port: 'y',
+            speed: '',
+            hidden: false,
+            down: false,
+          },
+        ],
+      }),
+    ),
+    http.get('/api/v1/nodes', () =>
+      HttpResponse.json({ items: [{ id: 'sample-1', name: 'sim-neighbour' }], total: 1 }),
+    ),
+  )
+  renderAt('/inventory/sample-3?tab=neighbours')
+
+  const link = await screen.findByRole('link', { name: 'sim-neighbour' })
+  const row = link.closest('tr')!
+  expect(within(row).getByText('port2')).toBeVisible()
+  expect(within(row).getByText('ge1')).toBeVisible()
+  expect(screen.getAllByRole('row')).toHaveLength(2)
+})
+
 it('lets an editor accept a discovery suggestion', async () => {
   const user = userEvent.setup()
   renderAt('/inventory/sample-1')
@@ -55,11 +96,11 @@ it('shows history when audit access is granted', async () => {
   expect(await screen.findByText('Added to the sample lab inventory')).toBeVisible()
 })
 
-it('purges an archived virtual machine through the dedicated endpoint after name confirmation', async () => {
+it('purges an archived virtual machine with the delete endpoint after name confirmation (the server has no separate purge route)', async () => {
   const user = userEvent.setup()
   let purgeUrl = ''
   server.use(
-    http.post('/api/v1/nodes/:id/purge', ({ request }) => {
+    http.delete('/api/v1/nodes/:id', ({ request }) => {
       purgeUrl = new URL(request.url).pathname + new URL(request.url).search
       return new HttpResponse(null, { status: 204 })
     }),
@@ -79,7 +120,7 @@ it('purges an archived virtual machine through the dedicated endpoint after name
   await user.click(purgeButton)
 
   expect(await screen.findByText('Node deleted')).toBeVisible()
-  expect(purgeUrl).toBe('/api/v1/nodes/sample-17/purge?confirm_name=sim-vm-grafana')
+  expect(purgeUrl).toBe('/api/v1/nodes/sample-17?confirm_name=sim-vm-grafana')
 })
 
 it('shows a not-found state with a return link', async () => {

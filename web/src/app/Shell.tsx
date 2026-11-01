@@ -12,6 +12,7 @@ import { ThemeSwitch } from '@/ui/theme/ThemeSwitch'
 import { ConnectionIndicator } from '@/realtime/ConnectionIndicator'
 import { RealtimeProvider } from '@/realtime/RealtimeProvider'
 import { CommandPalette } from '@/components/command-palette/CommandPalette'
+import { useInventoryCommands } from '@/features/inventory/commands'
 import { useDashboardSummary } from '@/features/dashboard/useDashboardSummary'
 import { Icon } from './icons'
 import { shellNavKey } from './labels'
@@ -59,6 +60,7 @@ function PersistedThemeSwitch() {
 }
 
 export function Shell() {
+  useInventoryCommands()
   const me = useQuery({
     queryKey: ['me'],
     queryFn: fetchMe,

@@ -430,3 +430,53 @@ func TestImportAndExport(t *testing.T) {
 		t.Fatalf("json export: %s", j.Raw)
 	}
 }
+
+func TestDefaultViewExportFiltersAndDeletePreview(t *testing.T) {
+	app := setup(t)
+	o := app.Owner
+	a := mustCreate(t, o, node{"name": "keep-me", "type": "switch", "tags": []string{"core"}})
+	b := mustCreate(t, o, node{"name": "other-box", "type": "server", "interfaces": []node{{"name": "e0"}}, "services": []node{{"port": 22, "proto": "tcp", "name": "ssh"}}})
+
+	v1 := o.Write("POST", "/views", node{"name": "Cores", "filters": node{"tag": "core"}, "is_default": true})
+	v2 := o.Write("POST", "/views", node{"name": "Servers", "filters": node{"type": "server"}})
+	if v1.Status != 201 || v1.Body["is_default"] != true || v2.Body["is_default"] != false {
+		t.Fatalf("create views: %s %s", v1.Raw, v2.Raw)
+	}
+	if r := o.Write("POST", "/views/"+v2.Body["id"].(string)+"/default", nil); r.Status != 204 {
+		t.Fatalf("set default: %d %s", r.Status, r.Raw)
+	}
+	for _, it := range o.Get("/views").Body["items"].([]any) {
+		v := it.(node)
+		if want := v["name"] == "Servers"; v["is_default"] != want || v["filters"].(node)["_default"] != nil {
+			t.Errorf("exactly one default, and the marker stays internal: %v", v)
+		}
+	}
+	if r := o.Write("POST", "/views/00000000-0000-0000-0000-000000000000/default", nil); r.Status != 404 {
+		t.Errorf("unknown view: %d", r.Status)
+	}
+
+	if r := o.Get("/nodes/export.csv?tag=core"); r.Status != 200 || !strings.Contains(r.Raw, "keep-me") || strings.Contains(r.Raw, "other-box") {
+		t.Errorf("the export follows the list filters: %d %s", r.Status, r.Raw)
+	}
+
+	if r := o.Get("/nodes/" + b["id"].(string) + "/delete-preview"); r.Status != 200 || r.Body["interfaces"].(float64) != 1 || r.Body["services"].(float64) != 1 || r.Body["history"].(float64) < 1 {
+		t.Errorf("delete preview counts: %d %s", r.Status, r.Raw)
+	}
+	if r := o.Get("/nodes/00000000-0000-0000-0000-000000000000/delete-preview"); r.Status != 404 {
+		t.Errorf("unknown node: %d", r.Status)
+	}
+	_ = a
+}
+
+func TestArchivedNodeShowsWhenAndBy(t *testing.T) {
+	app := setup(t)
+	o := app.Owner
+	n := mustCreate(t, o, node{"name": "old-box", "type": "server"})
+	if n["archived_at"] != nil || n["archived_by"] != "" {
+		t.Fatalf("an active node has no archive stamp: %v", n)
+	}
+	r := o.WriteIf("POST", "/nodes/"+n["id"].(string)+"/archive", nil, `"1"`)
+	if r.Status != 200 || r.Body["archived_at"] == nil || r.Body["archived_by"] == "" {
+		t.Fatalf("archived node reports when and by whom: %d %s", r.Status, r.Raw)
+	}
+}

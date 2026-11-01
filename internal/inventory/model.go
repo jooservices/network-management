@@ -32,6 +32,8 @@ type Node struct {
 	Pos        *Position      `json:"position"`
 	Version    int            `json:"version"`
 	Archived   bool           `json:"archived"`
+	ArchivedAt *time.Time     `json:"archived_at"`
+	ArchivedBy string         `json:"archived_by"`
 	FirstSeen  time.Time      `json:"first_seen_at"`
 	LastSeen   *time.Time     `json:"last_seen_at"`
 	IPs        []IP           `json:"ips"`
@@ -136,6 +138,8 @@ type SavedView struct {
 	ID      string         `json:"id"`
 	Name    string         `json:"name"`
 	Filters map[string]any `json:"filters"`
+	// IsDefault marks the view that opens first; it is kept inside the stored filters under defaultKey.
+	IsDefault bool `json:"is_default"`
 }
 
 // Query filters the node list.

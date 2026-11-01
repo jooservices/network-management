@@ -164,7 +164,12 @@
     "deleteTitle": "Delete {{name}} permanently?",
     "purgeText": "This permanently deletes the archived device and its related records.",
     "confirmName": "Type {{name}} to confirm",
-    "deletePreview": "{{interfaces}} interfaces · {{services}} services · {{history}} history entries"
+    "deletePreview": "{{interfaces}} interfaces · {{services}} services · {{history}} history entries",
+    "neighbour": "Connected device",
+    "localPort": "This port",
+    "remotePort": "Their port",
+    "linkDown": "Down",
+    "linkUp": "Up"
   },
   "form": {
     "addTitle": "Add a device",
