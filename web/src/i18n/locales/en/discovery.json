@@ -359,6 +359,9 @@
     "resultConfidence": "Confidence",
     "accept": "Accept",
     "saved": "Saved {{name}}",
+    "alreadyOwned": "{{ip}} already belongs to {{name}}",
+    "aDevice": "a device in the inventory",
+    "openNode": "Open device",
     "discard": "Discard what you typed?"
   },
   "problems": {

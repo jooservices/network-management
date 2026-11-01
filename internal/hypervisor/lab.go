@@ -64,6 +64,9 @@ func (l labConnector) vms() ([]VM, error) {
 	if err := labErr[l.endpoint]; err != nil {
 		return nil, err
 	}
+	if strings.HasPrefix(l.endpoint, "lab://down") { // a ready-made unreachable system for end-to-end tests
+		return nil, errors.New("connection refused")
+	}
 	if v, ok := labVMs[l.endpoint]; ok {
 		return append([]VM(nil), v...), nil
 	}
@@ -88,4 +91,6 @@ func (l labConnector) Inventory(context.Context) (*Inventory, error) {
 
 func (labConnector) Capabilities() Capabilities { return Capabilities{} }
 
-func init() { Register("lab", newLab) }
+// EnableLab makes the simulated "lab" connector type available. Production builds do not call it, so the type is neither
+// offered in the API's type list nor accepted when a connection is tested or saved.
+func EnableLab() { Register("lab", newLab) }

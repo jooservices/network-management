@@ -128,6 +128,7 @@ export const fetchRun = (id: string) => api.request<Run>(`${base}/runs/${id}`)
 export const fetchHosts = (id: string) =>
   api.request<Items<HostOutcome>>(`${base}/runs/${id}/hosts`).then((r) => r.items)
 export const fetchZones = () => api.request<Items<ZoneRow>>('/api/v1/zones').then((r) => r.items)
+export const fetchNode = (id: string) => api.request<NodeRow>(`/api/v1/nodes/${id}`)
 export const searchNodes = (q: string) =>
   api
     .request<Items<NodeRow>>(`/api/v1/nodes?q=${encodeURIComponent(q)}&limit=20`)

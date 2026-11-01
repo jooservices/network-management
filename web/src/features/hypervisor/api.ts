@@ -2,8 +2,8 @@ import { api } from '@/api/client'
 
 const base = '/api/v1/hypervisor/connections'
 
-export type ConnectionType = 'esxi' | 'vcenter' | 'truenas' | 'synology' | 'virtualbox'
-export const connectionTypes: readonly ConnectionType[] = [
+export type ConnectionType = 'esxi' | 'vcenter' | 'truenas' | 'synology' | 'virtualbox' | 'lab'
+export const connectionTypes: readonly Exclude<ConnectionType, 'lab'>[] = [
   'esxi',
   'vcenter',
   'truenas',

@@ -26,6 +26,7 @@ type rig struct {
 
 func newRig(t *testing.T) *rig {
 	t.Helper()
+	hypervisor.EnableLab()
 	r := &rig{bus: events.New()}
 	r.sub = r.bus.Subscribe(256, hypervisor.EventSyncStarted, hypervisor.EventSyncFinished, status.EventPowerChanged)
 	r.app = apptest.New(t, func(api chi.Router, a *apptest.App) {

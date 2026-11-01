@@ -32,10 +32,13 @@ type Step = 'details' | 'test' | 'save'
 export function ConnectionWizard({
   connection,
   prefill,
+  serverTypes = [],
   onClose,
 }: {
   connection?: Connection
   prefill?: Prefill
+  /** The types the server says it can connect to; the simulated "lab" type is only offered when it is listed. */
+  serverTypes?: readonly string[]
   onClose: () => void
 }) {
   const { t } = useTranslation('hypervisor')
@@ -200,7 +203,13 @@ export function ConnectionWizard({
             <Select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              options={connectionTypes.map((x) => ({ value: x, label: t(`type.${x}`) }))}
+              options={[
+                ...connectionTypes,
+                ...(serverTypes.includes('lab') ? ['lab' as const] : []),
+              ].map((x) => ({
+                value: x,
+                label: t(`type.${x}`),
+              }))}
             />
           </Field>
           <div className={discovery.fullRow}>
