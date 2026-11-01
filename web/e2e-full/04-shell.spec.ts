@@ -27,14 +27,26 @@ test('every navigation entry opens its page without an error', async ({ page }) 
   }
 })
 
-test('keyboard: skip link, Ctrl+K and / focus the search', async ({ page }) => {
+test('keyboard: skip link first, Ctrl+K opens the command palette and Escape closes it', async ({
+  page,
+}) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await expect(page.getByTestId('realtime-indicator')).toContainText(/live/i) // the page has finished its first renders
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Control+k')
-  await expect(page.getByTestId('global-search')).toBeFocused()
+  const palette = page.getByRole('dialog')
+  await expect(palette).toBeVisible()
+  await expect(
+    palette
+      .getByRole('combobox')
+      .or(palette.getByRole('searchbox'))
+      .or(palette.getByRole('textbox'))
+      .first(),
+  ).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(palette).toBeHidden()
 })
 
 test('the theme can be switched and is remembered after a reload', async ({ page }) => {
