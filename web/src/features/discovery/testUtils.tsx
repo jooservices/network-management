@@ -6,9 +6,11 @@ import { server } from '@/mocks/server'
 import { operatorMe, viewerMe } from '@/mocks/personas'
 import { renderApp } from '@/test/renderApp'
 import { resetHypervisorMocks } from '../hypervisor/mocks'
-import { resetDiscoveryMocks } from './mocks'
+import { discoveryHandlers, resetDiscoveryMocks } from './mocks'
 
 export function resetMocks(): void {
+  // Several features mock the same URLs (for example GET /nodes); this feature's own handlers must win in its tests.
+  server.use(...discoveryHandlers)
   resetDiscoveryMocks()
   resetHypervisorMocks()
   localStorage.clear()
