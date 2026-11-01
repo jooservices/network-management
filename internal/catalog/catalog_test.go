@@ -2,6 +2,7 @@ package catalog_test
 
 import (
 	"context"
+	"os"
 	"strings"
 	"testing"
 
@@ -47,6 +48,18 @@ func TestPackLoadsAndIsRepeatable(t *testing.T) {
 	after := app.Owner.Get("/catalog/vendors?limit=100")
 	if after.Body["total"] != before.Body["total"] || before.Body["items"].([]any)[0].(m)["id"] != after.Body["items"].([]any)[0].(m)["id"] {
 		t.Fatal("reloading the pack keeps the same rows and ids")
+	}
+}
+
+func TestPlainJSONPackStillLoads(t *testing.T) {
+	app := apptest.New(t, nil)
+	data, err := os.ReadFile("pack/data/catalog-pack.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	version, err := catalog.NewWithPack(app.Pool, data).LoadPack(context.Background())
+	if err != nil || version != "2026.11.1" {
+		t.Fatalf("plain JSON pack: version %q, error %v", version, err)
 	}
 }
 

@@ -3,10 +3,15 @@
 package catalog
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
-	_ "embed"
+	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"regexp"
 	"strings"
 
@@ -19,8 +24,8 @@ import (
 	"github.com/jooservices/network-management/internal/platform/apierr"
 )
 
-//go:embed pack/data/catalog-pack.json
-var embeddedPack []byte
+//go:embed pack/data/catalog-pack.json*
+var embeddedPacks embed.FS
 
 // Kinds of catalog entry.
 const (
@@ -77,12 +82,19 @@ type Entry struct {
 
 // Service reads and writes the catalog.
 type Service struct {
-	pool  *pgxpool.Pool
-	audit audit.Writer
+	pool     *pgxpool.Pool
+	audit    audit.Writer
+	packData []byte
 }
 
 // New returns a Service.
 func New(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
+
+// NewWithPack returns a Service that loads the supplied JSON or gzip pack.
+// It is useful for validating a generated pack before shipping it.
+func NewWithPack(pool *pgxpool.Pool, data []byte) *Service {
+	return &Service{pool: pool, packData: append([]byte(nil), data...)}
+}
 
 func (s *Service) orgID(ctx context.Context) (string, error) {
 	var id string
@@ -155,8 +167,20 @@ func put(ctx context.Context, q interface {
 // LoadPack inserts or updates the embedded pack. Pack rows keep their ids across updates because the slug is the join key.
 // Local entries are never touched. It returns the pack version.
 func (s *Service) LoadPack(ctx context.Context) (string, error) {
+	data := s.packData
+	if data == nil {
+		var err error
+		data, err = embeddedPackData()
+		if err != nil {
+			return "", err
+		}
+	}
+	data, err := unpackPack(data)
+	if err != nil {
+		return "", fmt.Errorf("catalog: embedded pack cannot be decoded: %w", err)
+	}
 	var p packFile
-	if err := json.Unmarshal(embeddedPack, &p); err != nil {
+	if err := json.Unmarshal(data, &p); err != nil {
 		return "", fmt.Errorf("catalog: embedded pack is not valid: %w", err)
 	}
 	tx, err := s.pool.Begin(ctx)
@@ -206,6 +230,38 @@ func (s *Service) LoadPack(ctx context.Context) (string, error) {
 		}
 	}
 	return p.Version, tx.Commit(ctx)
+}
+
+func embeddedPackData() ([]byte, error) {
+	for _, name := range []string{"pack/data/catalog-pack.json.gz", "pack/data/catalog-pack.json"} {
+		data, err := embeddedPacks.ReadFile(name)
+		if err == nil {
+			return data, nil
+		}
+		if name == "pack/data/catalog-pack.json.gz" && !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
+	}
+	return nil, fmt.Errorf("catalog: embedded pack file is missing")
+}
+
+func unpackPack(data []byte) ([]byte, error) {
+	if len(data) < 2 || data[0] != 0x1f || data[1] != 0x8b {
+		return data, nil
+	}
+	r, err := gzip.NewReader(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	decoded, readErr := io.ReadAll(r)
+	closeErr := r.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+	if closeErr != nil {
+		return nil, closeErr
+	}
+	return decoded, nil
 }
 
 var slugRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._+-]*(/[a-z0-9][a-z0-9._+-]*)*$`)

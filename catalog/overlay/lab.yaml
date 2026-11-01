@@ -1,0 +1,292 @@
+vendors:
+  - slug: draytek
+    name: DrayTek
+    aliases: [Draytek Corp., Dray Tek]
+  - slug: cambium
+    name: Cambium Networks
+    aliases: [Cambium, cnMatrix]
+  - slug: synology
+    name: Synology
+    aliases: [Synology Inc.]
+  - slug: ixsystems
+    name: iXsystems
+    aliases: [TrueNAS, iX Systems]
+  - slug: aoostar
+    name: AOOSTAR
+    aliases: [Aoostar]
+  - slug: raspberry-pi
+    name: Raspberry Pi
+    aliases: [Raspberry Pi Foundation, Raspberry Pi Trading]
+  - slug: apc
+    name: APC
+    aliases: [American Power Conversion, Schneider Electric APC]
+  - slug: hp
+    name: HP
+    aliases: [Hewlett-Packard, Hewlett Packard, HP Inc.]
+  - slug: vmware
+    name: VMware
+    aliases: ["VMware, Inc.", Broadcom VMware]
+  - slug: microsoft
+    name: Microsoft
+    aliases: [Microsoft Corporation]
+  - slug: generic
+    name: Generic
+    aliases: [Unknown, Other]
+
+platforms:
+  - slug: drayos
+    vendor: draytek
+    name: DrayOS
+    aliases: [DrayOS 4, Vigor firmware]
+  - slug: cnmatrix-os
+    vendor: cambium
+    name: cnMatrix OS
+    aliases: [cnMatrix]
+  - slug: synology-dsm
+    vendor: synology
+    name: Synology DSM
+    aliases: [DSM, DiskStation Manager, Synology DSM 7.x]
+  - slug: truenas-scale
+    vendor: ixsystems
+    name: TrueNAS SCALE
+    aliases: [TrueNAS, SCALE]
+  - slug: truenas-core
+    vendor: ixsystems
+    name: TrueNAS CORE
+    aliases: [CORE]
+  - slug: debian
+    name: Debian
+    aliases: [Debian GNU/Linux]
+  - slug: ubuntu
+    name: Ubuntu
+    aliases: [Ubuntu Server, Ubuntu LTS, Ubuntu 24.04]
+  - slug: ubuntu-26-04
+    name: Ubuntu 26.04
+    aliases: [Ubuntu 26.04 LTS]
+  - slug: vmware-esxi
+    vendor: vmware
+    name: VMware ESXi
+    aliases: [ESXi, vSphere Hypervisor, VMware ESXi 7.x, VMware ESXi 8.x]
+  - slug: virtualbox
+    name: VirtualBox 7.x
+    aliases: [VirtualBox]
+  - slug: proxmox-ve
+    name: Proxmox VE
+    aliases: [Proxmox]
+  - slug: windows
+    vendor: microsoft
+    name: Windows
+    aliases: [Microsoft Windows, Windows 11, Windows 10, Windows desktop]
+  - slug: windows-desktop
+    vendor: microsoft
+    name: Windows desktop
+    aliases: [Windows workstation]
+  - slug: windows-server
+    vendor: microsoft
+    name: Windows Server
+    aliases: [Windows Server 2022, Windows Server 2025]
+  - slug: macos
+    name: macOS
+    aliases: [Mac OS, OS X]
+  - slug: apc-firmware
+    vendor: apc
+    name: APC firmware
+    aliases: [AOS, Network Management Card]
+  - slug: hp-printer-firmware
+    vendor: hp
+    name: HP printer firmware
+    aliases: [FutureSmart]
+  - slug: linux
+    name: Linux
+    aliases: [GNU/Linux, generic Linux]
+
+series:
+  - slug: draytek/vigor-3900
+    vendor: draytek
+    name: Vigor 3900
+    aliases: [Vigor3900]
+  - slug: cambium/cnmatrix-ex2000
+    vendor: cambium
+    name: cnMatrix EX2000
+    aliases: [EX2000]
+  - slug: synology/plus-series
+    vendor: synology
+    name: Plus series
+    aliases: [DiskStation Plus]
+  - slug: raspberry-pi/pi-4
+    vendor: raspberry-pi
+    name: Raspberry Pi 4
+    aliases: [Pi 4]
+  - slug: apc/smart-ups
+    vendor: apc
+    name: Smart-UPS
+    aliases: [SmartUPS]
+  - slug: hp/laserjet
+    vendor: hp
+    name: LaserJet
+    aliases: [Laser Jet]
+  - slug: vmware/esxi-host
+    vendor: vmware
+    name: ESXi host
+    aliases: []
+
+models:
+  - slug: draytek/vigor-3912s
+    vendor: draytek
+    series: draytek/vigor-3900
+    platform: drayos
+    name: Vigor 3912S
+    aliases: [Vigor3912S, DrayTek Vigor3912S]
+    category: router
+    form_factor: 1U rack
+    ports:
+      - {type: RJ45, speed: 1G, count: 8}
+      - {type: SFP+, speed: 10G, count: 4}
+    sysobjectid_prefixes: [1.3.6.1.4.1.7367]
+    lldp_strings: [Vigor3912, DrayOS]
+    oui_hints: [00:1D:AA, 14:49:BC]
+  - slug: cambium/cnmatrix-ex2028-p
+    vendor: cambium
+    series: cambium/cnmatrix-ex2000
+    platform: cnmatrix-os
+    name: cnMatrix EX2028-P
+    aliases: [EX2028-P, Cambium cnMatrix EX2028-P]
+    category: switch
+    form_factor: 1U rack, PoE
+    ports:
+      - {type: RJ45 PoE, speed: 1G, count: 24}
+      - {type: SFP+, speed: 10G, count: 4}
+    sysobjectid_prefixes: [1.3.6.1.4.1.17713]
+    lldp_strings: [cnMatrix, EX2028-P]
+    oui_hints: [58:C1:7A, 00:04:56]
+  - slug: synology/ds925-plus
+    vendor: synology
+    series: synology/plus-series
+    platform: synology-dsm
+    name: DS925+
+    aliases: [Synology DS925+, DiskStation DS925+]
+    category: nas
+    form_factor: Desktop, 4-bay
+    ports:
+      - {type: RJ45, speed: 2.5G, count: 2}
+    sysobjectid_prefixes: [1.3.6.1.4.1.6574]
+    lldp_strings: [Synology, DS925]
+    oui_hints: [00:11:32, 90:09:D0]
+  - slug: aoostar/wtr-pro
+    vendor: aoostar
+    platform: truenas-scale
+    name: WTR Pro
+    aliases: [AOOSTAR WTR Pro, WTR PRO N150]
+    category: nas
+    form_factor: Mini PC, 4-bay (Intel N150)
+    ports:
+      - {type: RJ45, speed: 2.5G, count: 2}
+    sysobjectid_prefixes: [1.3.6.1.4.1.8072.3.2.10]
+    lldp_strings: [TrueNAS, AOOSTAR]
+    oui_hints: []
+  - slug: raspberry-pi/pi-4b
+    vendor: raspberry-pi
+    series: raspberry-pi/pi-4
+    platform: debian
+    name: Raspberry Pi 4 Model B
+    aliases: [Raspberry Pi 4B, Pi 4B, RPi 4]
+    category: mini-pc
+    form_factor: Single-board computer
+    ports:
+      - {type: RJ45, speed: 1G, count: 1}
+    sysobjectid_prefixes: [1.3.6.1.4.1.8072.3.2.10]
+    lldp_strings: [raspberrypi]
+    oui_hints: [B8:27:EB, DC:A6:32, E4:5F:01, D8:3A:DD]
+  - slug: apc/smart-ups
+    vendor: apc
+    series: apc/smart-ups
+    platform: apc-firmware
+    name: Smart-UPS
+    aliases: [APC Smart-UPS, SMT1500]
+    category: ups
+    form_factor: Tower / rack
+    ports:
+      - {type: RJ45, speed: 100M, count: 1}
+    sysobjectid_prefixes: [1.3.6.1.4.1.318]
+    lldp_strings: [APC]
+    oui_hints: [00:C0:B7, 28:29:86]
+  - slug: hp/laserjet
+    vendor: hp
+    series: hp/laserjet
+    platform: hp-printer-firmware
+    name: LaserJet
+    aliases: [HP LaserJet]
+    category: printer
+    form_factor: Desktop printer
+    ports:
+      - {type: RJ45, speed: 1G, count: 1}
+    sysobjectid_prefixes: [1.3.6.1.4.1.11.2.3.9.1]
+    lldp_strings: [HP LaserJet]
+    oui_hints: [3C:D9:2B, 00:1E:0B]
+  - slug: vmware/esxi
+    vendor: vmware
+    series: vmware/esxi-host
+    platform: vmware-esxi
+    name: VMware ESXi host
+    aliases: [ESXi host, VMware ESXi]
+    category: hypervisor
+    form_factor: Hypervisor host
+    ports: []
+    sysobjectid_prefixes: [1.3.6.1.4.1.6876]
+    lldp_strings: [VMware ESXi]
+    oui_hints: [00:0C:29, 00:50:56]
+  - slug: vmware/virtual-machine
+    vendor: vmware
+    platform: ubuntu
+    name: VMware Virtual Platform
+    aliases: [VMware virtual machine, VMware VM]
+    category: server
+    form_factor: Virtual machine
+    ports:
+      - {type: vNIC, speed: 10G, count: 1}
+    sysobjectid_prefixes: [1.3.6.1.4.1.8072.3.2.10]
+    lldp_strings: []
+    oui_hints: [00:0C:29, 00:50:56]
+  - slug: generic/kvm-virtual-machine
+    vendor: generic
+    platform: ubuntu-26-04
+    name: KVM virtual machine
+    aliases: [QEMU Standard PC, QEMU VM]
+    category: server
+    form_factor: Virtual machine
+    ports: []
+    sysobjectid_prefixes: [1.3.6.1.4.1.8072.3.2.10]
+    lldp_strings: []
+    oui_hints: [52:54:00]
+  - slug: microsoft/windows-workstation
+    vendor: microsoft
+    platform: windows-desktop
+    name: Windows workstation
+    aliases: [Windows PC, Windows desktop]
+    category: other
+    form_factor: Workstation
+    ports: []
+    sysobjectid_prefixes: []
+    lldp_strings: []
+    oui_hints: []
+  - slug: generic/linux-server
+    vendor: generic
+    platform: linux
+    name: Linux server
+    aliases: [Generic Linux server]
+    category: server
+    form_factor: Server
+    ports: []
+    sysobjectid_prefixes: [1.3.6.1.4.1.8072.3.2.10]
+    lldp_strings: []
+    oui_hints: []
+  - slug: generic/lldp-switch
+    vendor: generic
+    name: LLDP switch
+    aliases: [Unmanaged or generic switch]
+    category: switch
+    form_factor: Switch
+    ports: []
+    sysobjectid_prefixes: []
+    lldp_strings: []
+    oui_hints: []

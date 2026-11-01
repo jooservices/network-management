@@ -1,0 +1,12 @@
+manufacturer: Cisco
+model: Small Business SG250
+slug: sg250
+part_number: SG250-26
+u_height: 1
+interfaces:
+  - name: GigabitEthernet1
+    type: 1000base-t
+  - name: GigabitEthernet2
+    type: 1000base-t
+  - name: TenGigabitEthernet1
+    type: 10gbase-x-sfpp
