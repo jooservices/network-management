@@ -654,3 +654,10 @@ func (a *API) Routes(r chi.Router) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 }
+
+// NodeZone returns the zone name of a node (used by the live hub to filter events by scope).
+func (a *API) NodeZone(ctx context.Context, id string) (string, bool) {
+	var zone string
+	err := a.pool.QueryRow(ctx, `SELECT z.name FROM nodes n JOIN zones z ON z.id=n.zone_id WHERE n.id::text=$1`, id).Scan(&zone)
+	return zone, err == nil
+}

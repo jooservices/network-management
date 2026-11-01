@@ -121,6 +121,8 @@ paths:
     post: { operationId: endMaintenance, summary: "End a window now", x-permission: node.write, responses: { "200": { description: OK. } } }
   /dashboard/summary:
     get: { operationId: dashboardSummary, summary: "Home screen data in one call: tiles, problems (offline and degraded, longest first, powered-off excluded), breakdown by type and zone, audit highlights (audit.read), tab title", x-permission: node.read, responses: { "200": { description: OK. } } }
+  /ws:
+    get: { operationId: liveSocket, summary: "WebSocket for live updates. Browsers use the session cookie (Origin must match the app); scripts send Authorization Bearer or Sec-WebSocket-Protocol bearer.<token>. Client messages subscribe/unsubscribe/ping; server sends ack, error (forbidden|unknown_topic|too_many_topics), event (topic, seq, at, data) and pong. Topics status.node.<id|*>, status.summary, inventory.node.<id|*>, hypervisor.sync, discovery.run.<id>, discovery.candidates, discovery.probe.<id>, snmp.explore.<id>, import.<id>; max 500 per connection", x-permission: "per topic", responses: { "101": { description: Switching protocols. }, "401": { description: Not signed in. }, "403": { description: Origin not allowed. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }

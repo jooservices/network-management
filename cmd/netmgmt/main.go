@@ -16,6 +16,7 @@ import (
 	"github.com/jooservices/network-management/internal/catalog"
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
+	"github.com/jooservices/network-management/internal/live"
 	"github.com/jooservices/network-management/internal/platform/config"
 	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/db"
@@ -87,6 +88,9 @@ func run() error {
 		prober = status.NewLab()
 	}
 	go status.NewEngine(pool, prober, bus, setts, logger, nil).Run(ctx)
+	statusAPI := status.NewAPI(pool, nil)
+	hub := live.New(statusAPI, bus, statusAPI.Summary, nil, logger)
+	go hub.Run(ctx)
 
 	kek, err := loadKEK(cfg, logger)
 	if err != nil {
@@ -108,12 +112,13 @@ func run() error {
 	ready.Add("database", db.Ready(pool))
 	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Mount: func(api chi.Router) {
 		ident.Routes(api)
-		api.Group(func(g chi.Router) {
+		api.With(live.BearerFromSubprotocol).Group(func(g chi.Router) {
 			g.Use(ident.Protect)
 			inventory.New(pool, bus).Routes(g)
 			vault.New(pool, kek, ident, nil).Routes(g)
 			setts.Routes(g)
-			status.NewAPI(pool, nil).Routes(g)
+			statusAPI.Routes(g)
+			hub.Routes(g)
 			catalog.New(pool).Routes(g)
 		})
 	}, Web: webui.FS()})

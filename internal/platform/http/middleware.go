@@ -37,6 +37,9 @@ type statusWriter struct {
 	status int
 }
 
+// Unwrap lets http.ResponseController (and so WebSocket upgrades) reach the real writer.
+func (s *statusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
 func (s *statusWriter) WriteHeader(code int) { s.status = code; s.ResponseWriter.WriteHeader(code) }
 
 // Recoverer turns a panic into a 500 problem and logs the stack, never the request body.
