@@ -17,8 +17,9 @@ export class ApiError extends Error {
   readonly detail: string | undefined
   readonly code: string | undefined
   readonly requestId: string | undefined
+  readonly retryAfter: string | undefined
 
-  constructor(status: number, problem: ProblemDetails, requestId?: string) {
+  constructor(status: number, problem: ProblemDetails, requestId?: string, retryAfter?: string) {
     super(problem.detail ?? problem.title ?? `Request failed with status ${status}`)
     this.name = 'ApiError'
     this.type = problem.type
@@ -27,6 +28,7 @@ export class ApiError extends Error {
     this.detail = problem.detail
     this.code = problem.code
     this.requestId = requestId
+    this.retryAfter = retryAfter
   }
 }
 
@@ -139,6 +141,7 @@ export function createApiClient(dependencies: ApiClientDependencies = {}) {
           response.status,
           await readProblemFromResponse(response),
           requestId ? requestId : undefined,
+          response.headers.get('Retry-After') ?? undefined,
         )
       }
 

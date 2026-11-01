@@ -12,6 +12,7 @@ import { resetServerTheme } from '@/ui/theme/ThemeProvider'
 
 const fetchMe = vi.hoisted(() => vi.fn())
 const fetchBackendVersion = vi.hoisted(() => vi.fn())
+const fetchSetupStatus = vi.hoisted(() => vi.fn())
 
 vi.mock('@/api/me', async () => {
   const actual = await vi.importActual<typeof import('@/api/me')>('@/api/me')
@@ -21,6 +22,11 @@ vi.mock('@/api/me', async () => {
 vi.mock('@/api/version', async () => {
   const actual = await vi.importActual<typeof import('@/api/version')>('@/api/version')
   return { ...actual, fetchBackendVersion }
+})
+
+vi.mock('@/api/setup', async () => {
+  const actual = await vi.importActual<typeof import('@/api/setup')>('@/api/setup')
+  return { ...actual, fetchSetupStatus }
 })
 
 const version = {
@@ -47,6 +53,7 @@ beforeEach(() => {
   queryClient.clear()
   fetchMe.mockReset()
   fetchBackendVersion.mockReset()
+  fetchSetupStatus.mockReset().mockResolvedValue({ setup_required: false })
   fetchBackendVersion.mockResolvedValue(version)
 })
 

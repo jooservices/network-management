@@ -1,0 +1,98 @@
+.qr {
+  display: block;
+  width: 148px;
+  height: 148px;
+  flex: none;
+  border: 6px solid var(--qr-bg);
+  border-radius: var(--radius-sm);
+  background: var(--qr-bg);
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 0.88em;
+}
+
+.meterTrack {
+  display: block;
+  width: 120px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--bg2);
+}
+
+.meterFill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--bad);
+  transition: width 160ms ease;
+}
+
+.meterFill[data-strength='1'] {
+  width: 25%;
+}
+
+.meterFill[data-strength='2'] {
+  width: 50%;
+  background: var(--warn);
+}
+
+.meterFill[data-strength='3'] {
+  width: 75%;
+  background: var(--ok);
+}
+
+.meterFill[data-strength='4'] {
+  width: 100%;
+  background: var(--ok);
+}
+
+.codesBlock {
+  min-width: 0;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codes li {
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg2);
+  text-align: center;
+}
+
+.codes code {
+  overflow-wrap: anywhere;
+}
+
+.codeActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .codes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meterFill {
+    transition: none;
+  }
+}

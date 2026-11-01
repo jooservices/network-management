@@ -2,7 +2,10 @@ import { ApiError } from '@/api/client'
 import { messageForError } from './messages'
 import { pushToast } from './toast'
 
-export type AppErrorTarget = { to: '/sign-in'; search: { next?: string } } | { to: '/forbidden' }
+export type AppErrorTarget =
+  | { to: '/sign-in'; search: { next?: string } }
+  | { to: '/account/enrol-totp'; search: { next?: string } }
+  | { to: '/forbidden' }
 
 type ErrorNavigator = (target: AppErrorTarget) => void
 
@@ -15,7 +18,12 @@ export function registerErrorNavigator(next: ErrorNavigator, pathReader?: () => 
 }
 
 export function safeNextPath(path: string): string | undefined {
-  if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/sign-in')) {
+  if (
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    path.startsWith('/\\') ||
+    path.startsWith('/sign-in')
+  ) {
     return undefined
   }
   return path
@@ -34,6 +42,13 @@ export function handleApiError(error: unknown): void {
     return
   }
   if (error.status === 403) {
+    if (error.code === 'totp_enrolment_required') {
+      const path = readPath()
+      if (!path.startsWith('/account/enrol-totp')) {
+        navigate?.({ to: '/account/enrol-totp', search: { next: safeNextPath(path) } })
+      }
+      return
+    }
     if (readPath().startsWith('/forbidden')) {
       return
     }

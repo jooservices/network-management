@@ -1,0 +1,128 @@
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--bg);
+}
+
+.top {
+  width: min(560px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+}
+
+.brandIcon {
+  color: var(--accent);
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.card h1 {
+  margin-bottom: 6px;
+}
+
+.lead {
+  margin: 4px 0 16px;
+  color: var(--muted);
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap :global(input) {
+  padding-right: 132px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding-inline: 7px;
+  font-size: 0.78em;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.link {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--bad);
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--text);
+}
+
+.challengeEmail {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.codeInput {
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+
+.modalCopy {
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 22px 18px;
+  }
+
+  .links {
+    flex-direction: column;
+  }
+}

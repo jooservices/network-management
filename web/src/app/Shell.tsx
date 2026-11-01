@@ -239,7 +239,17 @@ function EnvironmentBadge() {
 function GuardedOutlet() {
   const session = useSession()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const search = useRouterState({ select: (state) => state.location.searchStr })
+  const navigate = useNavigate()
   const item = navigationItemForPath(pathname)
+  useEffect(() => {
+    if (session.me?.totp_enrolment_required && pathname !== '/account/enrol-totp') {
+      void navigate({ to: '/account/enrol-totp', search: { next: `${pathname}${search}` } })
+    }
+  }, [navigate, pathname, search, session.me?.totp_enrolment_required])
+  if (session.me?.totp_enrolment_required && pathname !== '/account/enrol-totp') {
+    return <MainSkeleton />
+  }
   if (item && session.me && !session.me.permissions.includes(item.permission)) {
     return <NoPermission permission={item.permission} />
   }
