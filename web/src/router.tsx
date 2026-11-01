@@ -9,6 +9,8 @@ import {
 import { useLayoutEffect } from 'react'
 import { AccountPage, FeaturePage } from '@/app/FeaturePage'
 import { Shell } from '@/app/Shell'
+import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
+import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
 import { registerErrorNavigator } from '@/ui/errors/handle'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage, SignInPage } from '@/ui/errors/pages'
 import { OfflineBanner } from '@/ui/errors/OfflineBanner'
@@ -158,6 +160,21 @@ const accountRoute = createRoute({
   errorComponent: RouteErrorPage,
 })
 
+// Component gallery: the surface the component tests and the axe check run against. Development builds only.
+const galleryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/_ui',
+  component: ComponentsGallery,
+  errorComponent: RouteErrorPage,
+})
+
+const galleryInventoryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/_ui/inventory',
+  component: InventoryGallery,
+  errorComponent: RouteErrorPage,
+})
+
 const missingRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '$',
@@ -181,6 +198,7 @@ const routeTree = rootRoute.addChildren([
     catalogRoute,
     settingsRoute,
     accountRoute,
+    ...(import.meta.env.DEV ? [galleryRoute, galleryInventoryRoute] : []),
     missingRoute,
   ]),
 ])

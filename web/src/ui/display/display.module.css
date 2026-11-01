@@ -1,0 +1,64 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 0.84em;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.muted {
+  background: var(--bg2);
+  color: var(--muted);
+}
+
+.flag {
+  font-weight: 500;
+}
+
+.typeLabel,
+.provenance {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.typeIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex: none;
+}
+
+.time {
+  cursor: help;
+  border-bottom: 1px dashed var(--border-strong);
+}
