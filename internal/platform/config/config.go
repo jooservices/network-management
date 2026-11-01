@@ -95,6 +95,12 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if v := getenv("NETMGMT_DATABASE_URL"); v != "" {
 		c.DatabaseURL = secret.New(v)
+	} else if path := getenv("NETMGMT_DATABASE_URL_FILE"); path != "" { // a Docker or Kubernetes secret mounted as a file
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return c, fmt.Errorf("NETMGMT_DATABASE_URL_FILE: %w", err)
+		}
+		c.DatabaseURL = secret.New(strings.TrimSpace(string(b)))
 	}
 	if v := getenv("NETMGMT_LOG_LEVEL"); v != "" {
 		c.LogLevel = strings.ToLower(v)

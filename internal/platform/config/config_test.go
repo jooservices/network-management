@@ -53,3 +53,33 @@ func TestInvalidValuesAreRefused(t *testing.T) {
 		t.Error("missing file must be an error")
 	}
 }
+
+func TestDatabaseURLCanComeFromASecretFile(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "database_url")
+	if err := os.WriteFile(path, []byte("postgres://u:p@db/x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := config.Load(func(k string) string {
+		if k == "NETMGMT_DATABASE_URL_FILE" {
+			return path
+		}
+		return ""
+	})
+	if err != nil || c.DatabaseURL.Reveal() != "postgres://u:p@db/x" {
+		t.Fatalf("file secret: %v", err)
+	}
+	if _, err := config.Load(func(k string) string {
+		if k == "NETMGMT_DATABASE_URL_FILE" {
+			return filepath.Join(dir, "missing")
+		}
+		return ""
+	}); err == nil {
+		t.Fatal("a missing secret file is an error, not a silent default")
+	}
+	if c, _ := config.Load(func(k string) string {
+		return map[string]string{"NETMGMT_DATABASE_URL": "postgres://direct", "NETMGMT_DATABASE_URL_FILE": path}[k]
+	}); c.DatabaseURL.Reveal() != "postgres://direct" {
+		t.Fatal("the variable wins over the file")
+	}
+}

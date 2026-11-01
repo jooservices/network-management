@@ -56,6 +56,23 @@ func main() {
 		}
 		return
 	}
+	if len(os.Args) > 2 && os.Args[1] == "kek" && os.Args[2] == "create" {
+		k, err := crypto.GenerateKEK()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "netmgmt:", err)
+			os.Exit(1)
+		}
+		fmt.Println(k.Base64()) // the key itself goes to stdout only; its id goes to stderr so it can be noted without the key
+		fmt.Fprintln(os.Stderr, "key id:", k.ID)
+		return
+	}
+	if len(os.Args) > 2 && os.Args[1] == "vault" && os.Args[2] == "rotate-kek" {
+		if err := rotateKEK(os.Args[3:]); err != nil {
+			fmt.Fprintln(os.Stderr, "netmgmt:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 2 && os.Args[1] == "seed" && os.Args[2] == "sample-lab" {
 		if err := seedSampleLab(); err != nil {
 			fmt.Fprintln(os.Stderr, "netmgmt:", err)
@@ -265,5 +282,46 @@ func setupToken() error {
 		return err
 	}
 	fmt.Println(tok)
+	return nil
+}
+
+// rotateKEK implements `netmgmt vault rotate-kek --old <file> --new <file>`: every sealed secret is re-wrapped from the old key to
+// the new one. It can be stopped and run again. Afterwards point NETMGMT_KEK_FILE at the new file and restart.
+func rotateKEK(args []string) error {
+	var oldPath, newPath string
+	for i := 0; i+1 < len(args); i += 2 {
+		switch args[i] {
+		case "--old":
+			oldPath = args[i+1]
+		case "--new":
+			newPath = args[i+1]
+		}
+	}
+	if oldPath == "" || newPath == "" {
+		return errors.New("usage: netmgmt vault rotate-kek --old <key file> --new <key file>")
+	}
+	oldKEK, err := crypto.LoadKEKFile(oldPath)
+	if err != nil {
+		return err
+	}
+	newKEK, err := crypto.LoadKEKFile(newPath)
+	if err != nil {
+		return err
+	}
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	ctx := context.Background()
+	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	n, err := vault.New(pool, newKEK, nil, nil).RotateKEK(ctx, oldKEK, newKEK, nil)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("re-wrapped %d secrets from key %s to key %s; now set NETMGMT_KEK_FILE to the new file and restart\n", n, oldKEK.ID, newKEK.ID)
 	return nil
 }
