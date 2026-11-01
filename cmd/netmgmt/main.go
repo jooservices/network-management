@@ -22,6 +22,7 @@ import (
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
 	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
+	"github.com/jooservices/network-management/internal/settings"
 	"github.com/jooservices/network-management/internal/vault"
 	"github.com/jooservices/network-management/internal/version"
 	"github.com/jooservices/network-management/internal/webui"
@@ -98,6 +99,7 @@ func run() error {
 			g.Use(ident.Protect)
 			inventory.New(pool, bus).Routes(g)
 			vault.New(pool, kek, ident, nil).Routes(g)
+			settings.New(pool).Routes(g)
 		})
 	}, Web: webui.FS()})
 	logger.Info("netmgmt starting", "version", version.Version, "commit", version.Commit, "env", cfg.Environment)

@@ -56,6 +56,9 @@ paths:
     post: { operationId: totpBegin, summary: Start authenticator enrolment, x-permission: authenticated, responses: { "200": { description: Secret and otpauth URI. } } }
   /me/totp/enable:
     post: { operationId: totpEnable, summary: Finish authenticator enrolment, x-permission: authenticated, responses: { "200": { description: Ten recovery codes, shown once. }, "422": { description: Wrong code. } } }
+  /settings:
+    get: { operationId: listSettings, summary: Every setting grouped by screen section with its value, default, range and source (default, custom or server), x-permission: settings.read, responses: { "200": { description: OK. } } }
+    patch: { operationId: updateSettings, summary: Change several settings at once, all or nothing; null resets one to its default, x-permission: settings.write, responses: { "200": { description: The full list after the change. }, "409": { description: The value is set by server config (setting_set_by_server). }, "422": { description: A value is outside its range or breaks a cross-setting rule. } } }
   /users:
     get: { operationId: listUsers, summary: People in the organisation, x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: Invite a person, x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
