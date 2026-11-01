@@ -105,6 +105,25 @@ func sameSite(r *http.Request) bool {
 // Protect is middleware: it needs a valid session, and for POST/PUT/PATCH/DELETE a matching CSRF token.
 func (s *Service) Protect(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if v := bearer(r); v != "" { // an API token: no cookies, so no CSRF check
+			p, err := s.authenticateToken(r.Context(), r, v)
+			if err != nil {
+				code := "token_invalid"
+				switch {
+				case errors.Is(err, ErrTokenExpired):
+					code = "token_expired"
+				case errors.Is(err, ErrTokenRevoked):
+					code = "token_revoked"
+				case !errors.Is(err, ErrTokenInvalid):
+					nhttp.WriteProblem(w, http.StatusInternalServerError, "internal_error", "Something went wrong", "The server hit an unexpected error. Try again; if it keeps happening, give the request id to the administrator.")
+					return
+				}
+				nhttp.WriteProblem(w, http.StatusUnauthorized, code, "The API token is not valid", "Create a new token, or ask an Owner.")
+				return
+			}
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), principalKey, p)))
+			return
+		}
 		p, err := s.Authenticate(r.Context(), r)
 		if err != nil {
 			code, title := "unauthenticated", "Sign in to continue"
@@ -270,6 +289,7 @@ func (s *Service) Routes(r chi.Router) {
 			}
 			w.WriteHeader(http.StatusNoContent)
 		})
+		s.tokenRoutes(r)
 		r.Get("/me", func(w http.ResponseWriter, r *http.Request) {
 			p := PrincipalFrom(r.Context())
 			role, scope := p.RoleAndScope()
