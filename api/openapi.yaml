@@ -31,80 +31,116 @@ paths:
       responses:
         "200": { description: The build identity., content: { application/json: { schema: { $ref: "#/components/schemas/Version" } } } }
   /setup/status:
-    get: { operationId: setupStatus, summary: Does the installation still need its first Owner?, x-permission: public, responses: { "200": { description: OK. } } }
+    get: { operationId: setupStatus, summary: "Does the installation still need its first Owner?", x-permission: public, responses: { "200": { description: OK. } } }
   /setup/begin:
-    post: { operationId: setupBegin, summary: Check the first-run form and return the authenticator secret, x-permission: public, responses: { "201": { description: Created. }, "401": { description: Wrong setup token (setup_token_invalid). }, "409": { description: Already set up (setup_completed). }, "422": { description: Invalid field. } } }
+    post: { operationId: setupBegin, summary: "Check the first-run form and return the authenticator secret", x-permission: public, responses: { "201": { description: Created. }, "401": { description: Wrong setup token (setup_token_invalid). }, "409": { description: Already set up (setup_completed). }, "422": { description: Invalid field. } } }
   /setup/complete:
-    post: { operationId: setupComplete, summary: Confirm the authenticator code and create the organisation and the Owner, x-permission: public, responses: { "201": { description: Created; sets the session cookies and returns 10 recovery codes once. }, "410": { description: The pending request expired. }, "422": { description: Wrong code (totp_invalid). } } }
+    post: { operationId: setupComplete, summary: "Confirm the authenticator code and create the organisation and the Owner", x-permission: public, responses: { "201": { description: Created; sets the session cookies and returns 10 recovery codes once. }, "410": { description: The pending request expired. }, "422": { description: Wrong code (totp_invalid). } } }
   /auth/login:
-    post: { operationId: login, summary: Check email and password, x-permission: public, responses: { "200": { description: Signed in, or totp_required with a login_challenge. }, "401": { description: invalid_credentials. }, "429": { description: Too many attempts; see Retry-After. } } }
+    post: { operationId: login, summary: "Check email and password", x-permission: public, responses: { "200": { description: Signed in, or totp_required with a login_challenge. }, "401": { description: invalid_credentials. }, "429": { description: Too many attempts; see Retry-After. } } }
   /auth/login/totp:
-    post: { operationId: loginTotp, summary: Finish sign-in with an authenticator or recovery code, x-permission: public, responses: { "200": { description: Signed in. }, "401": { description: invalid_credentials. } } }
+    post: { operationId: loginTotp, summary: "Finish sign-in with an authenticator or recovery code", x-permission: public, responses: { "200": { description: Signed in. }, "401": { description: invalid_credentials. } } }
   /auth/logout:
-    post: { operationId: logout, summary: End the current session, x-permission: authenticated, responses: { "204": { description: Signed out. } } }
+    post: { operationId: logout, summary: "End the current session", x-permission: authenticated, responses: { "204": { description: Signed out. } } }
   /auth/sessions:
-    get: { operationId: listSessions, summary: The caller's active sessions, x-permission: authenticated, responses: { "200": { description: OK. } } }
+    get: { operationId: listSessions, summary: "The caller's active sessions", x-permission: authenticated, responses: { "200": { description: OK. } } }
   /auth/sessions/{id}:
-    delete: { operationId: revokeSession, summary: End one of the caller's own sessions, x-permission: authenticated, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Ended. }, "404": { description: Not found. } } }
+    delete: { operationId: revokeSession, summary: "End one of the caller's own sessions", x-permission: authenticated, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Ended. }, "404": { description: Not found. } } }
   /auth/accept-invite:
-    post: { operationId: acceptInvite, summary: Set a password for an invitation, x-permission: public, responses: { "204": { description: Done. }, "404": { description: Unknown or used invitation. }, "422": { description: Weak password. } } }
+    post: { operationId: acceptInvite, summary: "Set a password for an invitation", x-permission: public, responses: { "204": { description: Done. }, "404": { description: Unknown or used invitation. }, "422": { description: Weak password. } } }
   /me:
-    get: { operationId: getMe, summary: Who am I and what may I do?, x-permission: authenticated, responses: { "200": { description: OK. } } }
+    get: { operationId: getMe, summary: "Who am I and what may I do?", x-permission: authenticated, responses: { "200": { description: OK. } } }
   /me/password:
-    post: { operationId: changePassword, summary: Change my password, x-permission: authenticated, responses: { "204": { description: Changed; other sessions end. }, "422": { description: Wrong current or weak new password. } } }
+    post: { operationId: changePassword, summary: "Change my password", x-permission: authenticated, responses: { "204": { description: Changed; other sessions end. }, "422": { description: Wrong current or weak new password. } } }
   /me/totp/begin:
-    post: { operationId: totpBegin, summary: Start authenticator enrolment, x-permission: authenticated, responses: { "200": { description: Secret and otpauth URI. } } }
+    post: { operationId: totpBegin, summary: "Start authenticator enrolment", x-permission: authenticated, responses: { "200": { description: Secret and otpauth URI. } } }
   /me/totp/enable:
-    post: { operationId: totpEnable, summary: Finish authenticator enrolment, x-permission: authenticated, responses: { "200": { description: Ten recovery codes, shown once. }, "422": { description: Wrong code. } } }
+    post: { operationId: totpEnable, summary: "Finish authenticator enrolment", x-permission: authenticated, responses: { "200": { description: Ten recovery codes, shown once. }, "422": { description: Wrong code. } } }
   /settings:
-    get: { operationId: listSettings, summary: Every setting grouped by screen section with its value, default, range and source (default, custom or server), x-permission: settings.read, responses: { "200": { description: OK. } } }
-    patch: { operationId: updateSettings, summary: Change several settings at once, all or nothing; null resets one to its default, x-permission: settings.write, responses: { "200": { description: The full list after the change. }, "409": { description: The value is set by server config (setting_set_by_server). }, "422": { description: A value is outside its range or breaks a cross-setting rule. } } }
+    get: { operationId: listSettings, summary: "Every setting grouped by screen section with its value, default, range and source (default, custom or server)", x-permission: settings.read, responses: { "200": { description: OK. } } }
+    patch: { operationId: updateSettings, summary: "Change several settings at once, all or nothing; null resets one to its default", x-permission: settings.write, responses: { "200": { description: The full list after the change. }, "409": { description: The value is set by server config (setting_set_by_server). }, "422": { description: A value is outside its range or breaks a cross-setting rule. } } }
+  /catalog/vendors:
+    get: { operationId: listVendors, summary: "Catalog vendors, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createVendors, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+  /catalog/vendors/{id}:
+    get: { operationId: getVendor, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+  /catalog/vendors/{id}/retire:
+    post: { operationId: retireVendors, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+  /catalog/vendors/{id}/restore:
+    post: { operationId: restoreVendors, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+  /catalog/series:
+    get: { operationId: listSeries, summary: "Catalog series, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createSeries, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+  /catalog/series/{id}:
+    get: { operationId: getSeries, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+  /catalog/series/{id}/retire:
+    post: { operationId: retireSeries, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+  /catalog/series/{id}/restore:
+    post: { operationId: restoreSeries, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+  /catalog/models:
+    get: { operationId: listModels, summary: "Catalog models, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createModels, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+  /catalog/models/{id}:
+    get: { operationId: getModel, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+  /catalog/models/{id}/retire:
+    post: { operationId: retireModels, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+  /catalog/models/{id}/restore:
+    post: { operationId: restoreModels, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+  /catalog/platforms:
+    get: { operationId: listPlatforms, summary: "Catalog platforms, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createPlatforms, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+  /catalog/platforms/{id}:
+    get: { operationId: getPlatform, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+  /catalog/platforms/{id}/retire:
+    post: { operationId: retirePlatforms, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+  /catalog/platforms/{id}/restore:
+    post: { operationId: restorePlatforms, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
   /users:
-    get: { operationId: listUsers, summary: People in the organisation, x-permission: users.read, responses: { "200": { description: OK. } } }
-    post: { operationId: inviteUser, summary: Invite a person, x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
+    get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
+    post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
   /users/{id}:
-    patch: { operationId: updateUser, summary: Change role, scope or state, x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Updated. }, "422": { description: Invalid, or the last Owner. } } }
+    patch: { operationId: updateUser, summary: "Change role, scope or state", x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Updated. }, "422": { description: Invalid, or the last Owner. } } }
   /users/{id}/reset-totp:
-    post: { operationId: resetTotp, summary: Remove a person's authenticator, x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Reset. } } }
+    post: { operationId: resetTotp, summary: "Remove a person's authenticator", x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Reset. } } }
   /summary:
-    get: { operationId: getSummary, summary: Counts of devices by status and zone, x-permission: node.read, responses: { "200": { description: OK. } } }
+    get: { operationId: getSummary, summary: "Counts of devices by status and zone", x-permission: node.read, responses: { "200": { description: OK. } } }
   /nodes:
-    get: { operationId: listNodes, summary: Devices with filters (q, zone, type, status, tag, archived, sort, dir, limit, cursor), x-permission: node.read, responses: { "200": { description: Items, total and next_cursor. } } }
-    post: { operationId: createNode, summary: Add a device, x-permission: node.write, responses: { "201": { description: Created; ETag is the version. }, "409": { description: node_name_taken or serial_taken. }, "422": { description: Invalid field. } } }
+    get: { operationId: listNodes, summary: "Devices with filters (q, zone, type, status, tag, archived, sort, dir, limit, cursor)", x-permission: node.read, responses: { "200": { description: Items, total and next_cursor. } } }
+    post: { operationId: createNode, summary: "Add a device", x-permission: node.write, responses: { "201": { description: Created; ETag is the version. }, "409": { description: node_name_taken or serial_taken. }, "422": { description: Invalid field. } } }
   /nodes/{id}:
-    get: { operationId: getNode, summary: One device with addresses, interfaces and services, x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK; ETag is the version. }, "404": { description: Not found or in a zone the caller cannot see. } } }
-    patch: { operationId: updateNode, summary: Change some fields. Send the ETag in If-Match., x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "412": { description: version_conflict. }, "428": { description: precondition_required. } } }
-    delete: { operationId: deleteNode, summary: Delete an archived device for good (Owner; ?confirm_name=), x-permission: node.delete, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deleted. } } }
+    get: { operationId: getNode, summary: "One device with addresses, interfaces and services", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK; ETag is the version. }, "404": { description: Not found or in a zone the caller cannot see. } } }
+    patch: { operationId: updateNode, summary: "Change some fields. Send the ETag in If-Match.", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "412": { description: version_conflict. }, "428": { description: precondition_required. } } }
+    delete: { operationId: deleteNode, summary: "Delete an archived device for good (Owner; ?confirm_name=)", x-permission: node.delete, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deleted. } } }
   /nodes/{id}/archive:
-    post: { operationId: archiveNode, summary: Hide a device but keep its history (If-Match), x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Archived. } } }
+    post: { operationId: archiveNode, summary: "Hide a device but keep its history (If-Match)", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Archived. } } }
   /nodes/{id}/restore:
-    post: { operationId: restoreNode, summary: Bring an archived device back (If-Match), x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Restored. } } }
+    post: { operationId: restoreNode, summary: "Bring an archived device back (If-Match)", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Restored. } } }
   /nodes/{id}/position:
-    put: { operationId: setNodePosition, summary: Remember where a device sits on the map, x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Saved. } } }
+    put: { operationId: setNodePosition, summary: "Remember where a device sits on the map", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Saved. } } }
   /nodes/import:
-    post: { operationId: importNodes, summary: Check (apply=false) or apply (apply=true) a CSV or JSON import, x-permission: import, responses: { "200": { description: Per-row result. } } }
+    post: { operationId: importNodes, summary: "Check (apply=false) or apply (apply=true) a CSV or JSON import", x-permission: import, responses: { "200": { description: Per-row result. } } }
   /nodes/export:
-    get: { operationId: exportNodes, summary: Download devices as CSV or JSON (?format=json), x-permission: export, responses: { "200": { description: The file. } } }
+    get: { operationId: exportNodes, summary: "Download devices as CSV or JSON (?format=json)", x-permission: export, responses: { "200": { description: The file. } } }
   /links:
-    get: { operationId: listLinks, summary: Links (hidden ones with ?hidden=true), x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createLink, summary: Add a manual link, x-permission: link.write, responses: { "201": { description: Created. }, "409": { description: link_exists. } } }
+    get: { operationId: listLinks, summary: "Links (hidden ones with ?hidden=true)", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createLink, summary: "Add a manual link", x-permission: link.write, responses: { "201": { description: Created. }, "409": { description: link_exists. } } }
   /links/{id}:
-    patch: { operationId: updateLink, summary: Confirm, lock, hide or re-label a link, x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "409": { description: link_locked. } } }
+    patch: { operationId: updateLink, summary: "Confirm, lock, hide or re-label a link", x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "409": { description: link_locked. } } }
   /zones:
-    get: { operationId: listZones, summary: Zones with device counts, x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createZone, summary: Add a zone, x-permission: node.write, responses: { "201": { description: Created. } } }
+    get: { operationId: listZones, summary: "Zones with device counts", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createZone, summary: "Add a zone", x-permission: node.write, responses: { "201": { description: Created. } } }
   /locations:
-    get: { operationId: listLocations, summary: Sites, rooms and racks, x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createLocation, summary: Add a site, room or rack, x-permission: node.write, responses: { "201": { description: Created. } } }
+    get: { operationId: listLocations, summary: "Sites, rooms and racks", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createLocation, summary: "Add a site, room or rack", x-permission: node.write, responses: { "201": { description: Created. } } }
   /subnets:
-    get: { operationId: listSubnets, summary: Subnets and VLANs, x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createSubnet, summary: Add a subnet, x-permission: node.write, responses: { "201": { description: Created. }, "409": { description: subnet_overlap. } } }
+    get: { operationId: listSubnets, summary: "Subnets and VLANs", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createSubnet, summary: "Add a subnet", x-permission: node.write, responses: { "201": { description: Created. }, "409": { description: subnet_overlap. } } }
   /node-types:
-    get: { operationId: listNodeTypes, summary: Device types and their extra fields, x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createNodeType, summary: Add a custom device type, x-permission: node.write, responses: { "201": { description: Created. } } }
+    get: { operationId: listNodeTypes, summary: "Device types and their extra fields", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createNodeType, summary: "Add a custom device type", x-permission: node.write, responses: { "201": { description: Created. } } }
   /views:
-    get: { operationId: listViews, summary: My saved list filters, x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createView, summary: Save the current filters, x-permission: node.read, responses: { "201": { description: Created. } } }
+    get: { operationId: listViews, summary: "My saved list filters", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createView, summary: "Save the current filters", x-permission: node.read, responses: { "201": { description: Created. } } }
 components:
   schemas:
     Status:
