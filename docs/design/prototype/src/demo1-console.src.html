@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23086a63%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%2718%27 cy=%278%27 r=%272.5%27/%3E%3Ccircle cx=%2712%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7l8 .8M7 8l4 8M17 10l-4 6%27/%3E%3C/svg%3E">
+<title>Network Management - Demo 1 Console</title>
+<script>try{var t=localStorage.getItem('nm-theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>/*CORE_CSS*/</style>
+<style>
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--fs:14px;--radius:12px;--radius-sm:8px;--ctl:34px;--pad:16px;
+--bg:#f4f6fa;--bg2:#e9edf4;--surface:#fff;--surface2:#f6f8fc;--text:#172033;--muted:#516076;--border:#dde3ed;--border-strong:#bcc6d6;--accent:#1d5fd6;--accent-fg:#fff;--accent-soft:#e4edfc;
+--ok:#146c3a;--ok-soft:#dcf2e4;--warn:#8a5200;--warn-soft:#fbe9c4;--bad:#b0231b;--bad-soft:#fbe0dd;--info:#1d5fd6;--info-soft:#e4edfc;--shadow:0 10px 30px rgba(20,32,60,.16);--scrim:rgba(14,22,40,.5);
+--canvas:#f0f3f9;--z0:rgba(29,95,214,.06);--z1:rgba(20,108,58,.07);--z2:rgba(138,82,0,.07);--z3:rgba(128,60,170,.06);--dot-fg:#fff;--edge:#6b7a92;
+--nav:#0f1a2e;--nav-text:#c8d3e8;--nav-muted:#93a2bd;--nav-on:#1f3358}
+:root[data-theme=dark]{--bg:#0d121b;--bg2:#141b27;--surface:#172030;--surface2:#1c2738;--text:#e8edf6;--muted:#9aa8be;--border:#273246;--border-strong:#38475f;--accent:#7eabff;--accent-fg:#08111f;--accent-soft:#1e2f4e;
+--ok:#63d78e;--ok-soft:#173627;--warn:#f1b54c;--warn-soft:#3b2d12;--bad:#ff8c82;--bad-fg:#1a0808;--bad-soft:#3e1e20;--info:#7eabff;--info-soft:#1e2f4e;--shadow:0 12px 34px rgba(0,0,0,.5);--scrim:rgba(0,0,0,.62);
+--canvas:#111826;--z0:rgba(126,171,255,.08);--z1:rgba(99,215,142,.07);--z2:rgba(241,181,76,.07);--z3:rgba(200,140,255,.07);--dot-fg:#0d121b;--edge:#7f8ea8;
+--nav:#0a0f19;--nav-text:#c6d1e6;--nav-muted:#8d9bb4;--nav-on:#1b2a47}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--nav);color:var(--nav-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:14px 10px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 16px;font-weight:700;color:#fff}.brand .ico{color:#7eabff}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;color:var(--nav-text);text-decoration:none;font-weight:560}
+.nav a:hover{background:rgba(255,255,255,.07)}.nav a[aria-current=page]{background:var(--nav-on);color:#fff}
+.nav .nb{margin-left:auto;background:#f1b54c;color:#1a1204;border-radius:99px;font-size:.78em;padding:0 7px;font-weight:700}
+.side .foot{font-size:.82em;color:var(--nav-muted);padding:10px 12px;border-top:1px solid rgba(255,255,255,.1)}
+.side :focus-visible{outline-color:#9bbcff}
+.top{display:flex;align-items:center;gap:10px;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.top .search{max-width:460px;flex:1}
+.envb{font-family:var(--mono);font-size:.82em;background:var(--bg2);border:1px solid var(--border);padding:3px 9px;border-radius:99px;color:var(--muted)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:700;border:0;cursor:pointer}
+.main{padding:22px 24px 40px;min-width:0}
+.crumbs{color:var(--muted);margin-bottom:10px;display:flex;gap:6px;align-items:center}
+.menubtn{display:none}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;box-shadow:var(--shadow);z-index:30;padding:5px;max-height:340px;overflow:auto}
+.suggest button{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;border:0;background:none;border-radius:7px;cursor:pointer;text-align:left}
+.suggest button:hover,.suggest button[aria-selected=true]{background:var(--surface2)}
+.dash{display:grid;grid-template-columns:2fr 1fr;gap:14px}.dash .card{margin:0}.dash>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.fleet button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer}.fleet button:hover{background:var(--surface2)}
+.fleet .row-between{width:100%}
+.subnav{display:flex;gap:6px;margin-bottom:14px}.subnav a{padding:6px 14px;border-radius:99px;text-decoration:none;color:var(--muted);border:1px solid var(--border);font-weight:600}.subnav a[aria-current=page]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.bulk{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--accent-soft);border-radius:10px;margin-bottom:10px;flex-wrap:wrap}
+th.sortable button{min-height:24px;background:none;border:0;padding:0;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.topo{display:grid;grid-template-columns:1fr 330px;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface);height:calc(100vh - 190px);min-height:520px}
+.topo .gwrap{position:relative;min-width:0}
+.gtools{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:5;pointer-events:none}.gtools>*{pointer-events:auto}
+.gtools .grp{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.gtools .btn{min-height:30px}.gtools .btn.on{background:var(--accent-soft);color:var(--accent)}
+.gtools .search{min-width:180px;max-width:220px}
+.gfoot{position:absolute;bottom:10px;left:10px;display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:.84em;color:var(--muted);flex-wrap:wrap;z-index:5}
+.gfoot i{display:inline-block;width:22px;border-top:2px solid var(--edge);vertical-align:middle;margin-right:5px}
+.gfoot i.k-fdb{border-top-style:dashed}.gfoot i.k-manual{border-color:var(--accent)}.gfoot i.k-hypervisor{border-top-style:dotted}.gfoot i.down{border-color:var(--bad);border-top-style:dashed}
+.gside{border-left:1px solid var(--border);padding:16px;overflow:auto;background:var(--surface)}
+.gstatus{position:absolute;top:56px;left:10px;z-index:5;background:var(--info-soft);border:1px solid var(--border);border-radius:10px;padding:6px 12px}
+.gside .summary{grid-template-columns:repeat(3,minmax(0,1fr))}.gside .sum{padding:8px 10px}.gside .sum-l{font-size:.78em}.zoomlvl{min-width:44px;justify-content:center;font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.dash{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.topo{grid-template-columns:1fr;height:auto}.topo .gwrap{height:520px}.gside{border-left:0;border-top:1px solid var(--border)}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:60;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}.menubtn{display:inline-flex}.top{padding:10px 14px}.main{padding:16px 14px 40px}.envb{display:none}.scrim{position:fixed;inset:0;background:var(--scrim);z-index:55}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>/*CORE_JS*/</script>
+<script>
+(function () {
+  'use strict';
+  const NM = window.NM, h = NM.h, ui = NM.ui;
+  NM.init();
+  const app = document.getElementById('app');
+  const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['inventory', 'Inventory', 'list'], ['topology', 'Topology', 'map'], ['metrics', 'Metrics', 'pulse'], ['discovery', 'Discovery', 'scan'], ['vmsync', 'VM sync', 'hypervisor'], ['vault', 'Vault', 'key'], ['audit', 'Audit log', 'history'], ['users', 'Users & tokens', 'users'], ['catalog', 'Catalog', 'book'], ['settings', 'Settings', 'settings']];
+  let main, sideEl, cleanup = [], invf = { q: '', zone: '', type: '', status: '', tag: '', sort: 'name', dir: 'asc', page: 0 }, selected = new Set(), topoState = {};
+
+  NM.nav = { node: (id) => { location.hash = '#/inventory/' + id; }, page: (p) => { location.hash = '#/' + p; } };
+
+  function boot() {
+    cleanup.forEach((f) => f()); cleanup = []; ui.closeAll();
+    if (!NM.state.setupDone) return ui.setup(app, boot);
+    if (!NM.state.signedIn) return ui.signIn(app, boot);
+    shell(); route(); NM.live.start();
+  }
+  NM.on('change', (w) => { if (w === 'auth') boot(); });
+
+  function shell() {
+    const q = ui.input({ placeholder: 'Search devices, IPs, MACs ( / )', 'aria-label': 'Search devices', 'data-testid': 'global-search', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'suggest' }); const sug = h('div', { class: 'suggest', id: 'suggest', role: 'listbox', hidden: true }); let idx = -1, res = [];
+    const closeS = () => { sug.hidden = true; q.setAttribute('aria-expanded', 'false'); idx = -1; };
+    const go = (n) => { closeS(); q.value = ''; NM.nav.node(n.id); };
+    const paintS = () => { const v = q.value.trim(); if (!v) return closeS(); res = NM.query({ q: v }).slice(0, 7); NM.mount(sug, res.length ? res.map((n, i) => h('button', { type: 'button', role: 'option', 'aria-selected': i === idx ? 'true' : 'false', onclick: () => go(n) }, ui.typeIcon(n.type, 16), h('span', null, h('strong', null, n.name), h('span', { class: 'muted' }, '  ' + (n.ips[0] || '') + '  ' + NM.identity(n))), h('span', { style: { marginLeft: 'auto' } }, ui.status(n.status)))) : h('div', { class: 'muted', style: { padding: '10px' } }, 'No devices match "' + v + '".')); sug.hidden = false; q.setAttribute('aria-expanded', 'true'); };
+    q.addEventListener('input', () => { idx = -1; paintS(); });
+    q.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(res.length - 1, idx + 1); paintS(); } else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); paintS(); } else if (e.key === 'Enter') { if (res[Math.max(idx, 0)]) go(res[Math.max(idx, 0)]); } else if (e.key === 'Escape') { closeS(); q.blur(); } });
+    document.addEventListener('mousedown', (e) => { if (!sug.contains(e.target) && e.target !== q) closeS(); });
+    const kd = (e) => { const t = e.target; const typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName); if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); q.focus(); } else if (e.key === '?' && !typing) { shortcuts(); } };
+    document.addEventListener('keydown', kd); cleanup.push(() => document.removeEventListener('keydown', kd));
+    const initials = NM.state.session.name.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+    const av = h('button', { class: 'avatar', type: 'button', 'aria-label': initials + ' account menu', 'aria-haspopup': 'menu', 'data-testid': 'account-menu', onclick: () => ui.menu(av, [{ label: 'My account', icon: 'user', onClick: () => ui.account() }, { label: 'Keyboard shortcuts', icon: 'terminal', onClick: shortcuts }, '-', { label: 'Reset demo data', icon: 'refresh', onClick: async () => { if (await ui.confirm({ title: 'Reset the demo?', text: 'All changes you made are discarded and the setup starts again.', confirm: 'Reset', danger: true })) NM.reset(); } }, { label: 'Sign out', icon: 'logout', onClick: () => { NM.state.signedIn = false; NM.audit('auth.signout', NM.state.session.name, ''); NM.change('auth'); } }]) }, initials);
+    const burger = h('button', { class: 'btn ghost icon menubtn', type: 'button', 'aria-label': 'Open navigation', 'data-testid': 'menu-toggle', onclick: () => { sideEl.classList.toggle('open'); scrim.hidden = !sideEl.classList.contains('open'); } }, NM.icon('menu'));
+    const scrim = h('div', { class: 'scrim', hidden: true, onclick: () => { sideEl.classList.remove('open'); scrim.hidden = true; } });
+    const nav = h('nav', { class: 'nav', 'aria-label': 'Main' }, PAGES.map((p) => h('a', { href: '#/' + p[0], 'data-page': p[0], 'data-testid': 'nav-' + p[0], onclick: () => { if (p[0] === 'inventory') { invf = { q: '', zone: '', type: '', status: '', tag: '', sort: 'name', dir: 'asc', page: 0 }; selected.clear(); } sideEl.classList.remove('open'); scrim.hidden = true; } }, NM.icon(p[2], 18), p[1], p[0] === 'discovery' ? h('span', { class: 'nb', 'data-testid': 'nav-badge', hidden: true }) : null)));
+    sideEl = h('aside', { class: 'side' }, h('div', { class: 'brand' }, NM.icon('map', 24), 'Network Management'), nav, h('div', { class: 'foot' }, NM.state.org.name, h('br'), 'Signed in as ', NM.state.role));
+    main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
+    NM.mount(app, h('a', { href: '#main', class: 'sr-only', onclick: (e) => { e.preventDefault(); main.focus(); } }, 'Skip to content'), h('div', { class: 'shell' }, sideEl, h('div', { style: { minWidth: 0 } }, h('header', { class: 'top' }, burger, h('div', { class: 'search', style: { position: 'relative' } }, NM.icon('search', 16), q, sug), h('span', { style: { flex: 1 } }), h('span', { class: 'envb', title: 'Environment' }, 'demo · develop 9f3c2ab'), ui.roleSwitch(), ui.themeButton(), av), main)), scrim);
+    const badge = () => { const b = NM.$('[data-testid=nav-badge]'); if (!b) return; const n = NM.pending().length; b.hidden = !n; b.textContent = n; b.setAttribute('aria-label', n + ' to review'); }; badge();
+    const off = NM.on('change', () => { badge(); }); cleanup.push(off);
+    window.onhashchange = route;
+  }
+  function shortcuts() { ui.modal({ title: 'Keyboard shortcuts', size: 'sm', body: h('dl', null, [['/ or Ctrl+K', 'Search devices'], ['?', 'This help'], ['Esc', 'Close a dialog or leave link mode'], ['Tab, Enter', 'Move between devices on the map and select'], ['Arrow keys', 'Nudge the selected device (Shift for larger steps)'], ['+ - 0', 'Zoom in, out and fit the map']].map((r) => h('div', { class: 'kv' }, h('dt', null, ui.kbd(r[0])), h('dd', null, r[1])))), actions: [{ label: 'Close', kind: 'primary' }] }); }
+
+  function route() {
+    if (!main || !document.contains(main)) return;
+    const parts = (location.hash.replace(/^#\/?/, '').split('?')[0] || 'dashboard').split('/'); let page = parts[0]; if (!PAGES.some((p) => p[0] === page) && page !== 'tokens') page = 'dashboard';
+    NM.$$('.nav a').forEach((a) => { if (a.dataset.page === (page === 'tokens' ? 'users' : page)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (topoState.g) { topoState.g.destroy(); topoState.g = null; }
+    NM.clear(main);
+    const pages = { dashboard, inventory: (a) => (a ? nodePage(a) : inventory()), topology, metrics, discovery, vmsync: () => ui.vmsyncView(), vault: () => ui.vaultView(), audit: () => ui.auditView(), users: () => usersTokens('users'), tokens: () => usersTokens('tokens'), catalog: () => ui.catalogView(), settings: () => ui.settingsView() };
+    ui.async(main, () => { const el = pages[page](parts[1]); setTimeout(() => { const t = NM.$('h1,h2', main); if (t) { t.setAttribute('tabindex', '-1'); } }, 0); return el; }, { rows: 6, ms: 250 });
+    document.documentElement.scrollTop = 0;
+  }
+
+  // ---------- dashboard
+  function dashboard() {
+    const gs = ui.gettingStarted({ range: () => ui.targetModal(), scan: () => NM.nav.page('discovery'), review: () => { NM.nav.page('discovery'); sessionStorage.setItem('nm1-tab', 'review'); }, topology: () => NM.nav.page('topology') });
+    if (!NM.nodes().length) return h('div', { class: 'view' }, ui.pageHead('Dashboard', 'Welcome to ' + NM.state.org.name), ui.empty({ icon: 'map', title: 'Your inventory is empty', text: 'Add a device, import a file, or load the sample lab to explore.', action: h('div', { class: 'row' }, ui.btn('Add a device', { kind: 'primary', icon: 'plus', onClick: () => ui.addDevice() }), ui.btn('Import a file', { icon: 'upload', onClick: () => ui.importModal() }), ui.btn('Load the sample lab', { onClick: () => { NM.loadSample(NM.state); NM.layout(true); NM.change('nodes'); route(); } })) }), gs);
+    return h('div', { class: 'view', style: { maxWidth: 'none' } }, ui.pageHead('Dashboard', NM.state.org.name + ' · ' + NM.plural(NM.nodes().length, 'device') + ' across ' + new Set(NM.nodes().map((n) => n.zone)).size + ' zones', [ui.btn('Add a device', { icon: 'plus', kind: 'primary', id: 'dash-add', gate: 'node.write', onClick: () => ui.addDevice() }), ui.btn('Scan', { icon: 'scan', onClick: () => NM.nav.page('discovery') })]),
+      ui.live(() => ui.statusSummary({ onClick: (s) => { invf = Object.assign({}, invf, { status: s, page: 0, q: '' }); NM.nav.page('inventory'); } }), { on: ['nodes', 'live'] }), h('div', { style: { height: '14px' } }),
+      h('div', { class: 'dash' }, h('div', null, h('section', { class: 'card' }, h('div', { class: 'row-between' }, h('h3', null, 'Needs attention'), h('span', { class: 'muted' }, 'Worst first')), ui.live(() => ui.problemsList({ limit: 7 }), { on: ['nodes', 'links', 'creds', 'live'] })), h('section', { class: 'card' }, h('h3', null, 'Core devices'), h('div', { class: 'fleet' }, ['n1', 'n2', 'n4', 'n10', 'n13'].map((id) => NM.node(id)).filter(Boolean).map((n) => h('button', { type: 'button', onclick: () => NM.nav.node(n.id), title: NM.STATUS[n.status].label }, h('div', { class: 'row-between' }, h('strong', null, n.name), ui.dot(n.status)), h('div', { class: 'muted' }, 'CPU ' + NM.series(n.id + 'cpu', 'CPU', 24).slice(-1)[0] + '%'), ui.spark(NM.series(n.id + 'cpu', 'CPU', 24), { w: 190, h: 28, label: 'CPU trend' })))))), h('div', null, gs, h('section', { class: 'card' }, h('h3', null, 'Recent changes'), ui.live(() => ui.recentChanges({ limit: 6 }), { on: ['audit', 'nodes', 'live', 'creds', 'links', 'review', 'scan'] }), h('div', { class: 'row-end' }, h('a', { href: '#/audit', class: 'linkbtn' }, 'Open the audit log'))))));
+  }
+
+  // ---------- inventory
+  function inventory() {
+    const q = ui.input({ value: invf.q, placeholder: 'Search devices', 'aria-label': 'Search devices', 'data-testid': 'inv-q' }); const sel = (k, opts, label) => ui.select([['', label]].concat(opts), invf[k], { 'aria-label': label, 'data-testid': 'inv-' + k, onchange: (e) => { invf[k] = e.target.value; invf.page = 0; paintT(); } });
+    const zone = sel('zone', NM.ZONES.map((z) => [z, z]), 'All zones'), type = sel('type', Object.keys(NM.TYPES).map((k) => [k, NM.TYPES[k]]), 'All types'), status = sel('status', Object.keys(NM.STATUS).map((k) => [k, NM.STATUS[k].label]), 'Any status'), tag = sel('tag', NM.allTags().map((t) => [t, t]), 'Any tag');
+    const viewSel = ui.select([['', 'Saved views']].concat(NM.state.views.map((v) => [v.id, v.name])), '', { 'aria-label': 'Saved views', 'data-testid': 'inv-views', onchange: (e) => { const v = NM.state.views.find((x) => x.id === e.target.value); if (v) { Object.assign(invf, { q: '', zone: '', type: '', status: '', tag: '' }, v.filters, { page: 0 }); q.value = invf.q; zone.value = invf.zone; type.value = invf.type; status.value = invf.status; tag.value = invf.tag; } paintT(); delBtn.hidden = !v; } });
+    const delBtn = ui.btn('', { icon: 'trash', kind: 'ghost', title: 'Delete this saved view', onClick: () => { NM.act.deleteView(viewSel.value); NM.mount(viewSel, [h('option', { value: '' }, 'Saved views')].concat(NM.state.views.map((v) => h('option', { value: v.id }, v.name)))); delBtn.hidden = true; ui.toast('View deleted.', 'info'); } }); delBtn.hidden = true;
+    const saveV = ui.btn('Save view', { icon: 'star', id: 'save-view', onClick: () => { const nm = ui.input({ placeholder: 'e.g. Servers needing attention', 'data-testid': 'view-name' }); const f = ui.field('Name this view', nm, { hint: 'Saves the current search and filters.' }); ui.modal({ title: 'Save view', size: 'sm', body: f, actions: [{ label: 'Cancel' }, { label: 'Save', kind: 'primary', id: 'view-save', onClick: () => { f.setError(''); if (!nm.value.trim()) { f.setError('Enter a name.'); return false; } if (NM.state.views.some((v) => v.name === nm.value.trim())) { f.setError('A view with this name exists.'); return false; } NM.act.saveView(nm.value.trim(), { q: invf.q, zone: invf.zone, type: invf.type, status: invf.status, tag: invf.tag }); NM.mount(viewSel, [h('option', { value: '' }, 'Saved views')].concat(NM.state.views.map((v) => h('option', { value: v.id }, v.name)))); ui.toast('View saved.', 'ok'); } }] }); } });
+    const invSub = h('span', { 'data-testid': 'inv-sub' }); const tbox = h('div'), bulk = h('div'); q.addEventListener('input', () => { invf.q = q.value; invf.page = 0; paintT(); });
+    const per = 15;
+    function paintT() {
+      invSub.textContent = NM.plural(NM.nodes().length, 'device') + ' · every device, VM and appliance'; const all = NM.query(invf); const pages = Math.max(1, Math.ceil(all.length / per)); if (invf.page >= pages) invf.page = pages - 1; const rows = all.slice(invf.page * per, (invf.page + 1) * per); const filtered = invf.q || invf.zone || invf.type || invf.status || invf.tag;
+      const th = (k, l) => h('th', { scope: 'col', class: 'sortable', 'aria-sort': invf.sort === k ? (invf.dir === 'asc' ? 'ascending' : 'descending') : 'none' }, h('button', { type: 'button', 'data-testid': 'sort-' + k, onclick: () => { if (invf.sort === k) invf.dir = invf.dir === 'asc' ? 'desc' : 'asc'; else { invf.sort = k; invf.dir = 'asc'; } paintT(); } }, l, invf.sort === k ? NM.icon(invf.dir === 'asc' ? 'up' : 'down', 13) : null));
+      const allBox = h('input', { type: 'checkbox', 'aria-label': 'Select all on this page', checked: rows.length && rows.every((r) => selected.has(r.id)), 'data-testid': 'sel-all', onchange: (e) => { rows.forEach((r) => (e.target.checked ? selected.add(r.id) : selected.delete(r.id))); paintT(); } });
+      NM.mount(tbox, all.length ? h('div', null, h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl', 'data-testid': 'inv-table' }, h('thead', null, h('tr', null, h('th', null, allBox), th('status', 'Status'), th('name', 'Name'), th('type', 'Type'), h('th', null, 'Identity'), th('ip', 'IP address'), th('zone', 'Zone'), h('th', null, 'Tags'), th('seen', 'Last seen'))), h('tbody', null, rows.map((n) => h('tr', { class: selected.has(n.id) ? 'sel' : '' }, h('td', null, h('input', { type: 'checkbox', 'aria-label': 'Select ' + n.name, checked: selected.has(n.id), onchange: (e) => { e.target.checked ? selected.add(n.id) : selected.delete(n.id); paintB(); paintT(); } })), h('td', null, ui.status(n.status, n.flags)), h('td', { style: { whiteSpace: 'nowrap' } }, h('button', { class: 'linkbtn', type: 'button', 'data-testid': 'row-' + n.name, onclick: () => NM.nav.node(n.id) }, n.name)), h('td', null, h('span', { class: 'row' }, NM.icon(n.type, 16), NM.TYPES[n.type])), h('td', null, NM.identity(n)), h('td', { class: 'mono' }, n.ips[0] || h('span', { class: 'muted' }, '—')), h('td', null, n.zone), h('td', null, h('span', { class: 'chips', style: { margin: 0 } }, n.tags.slice(0, 2).map(ui.chip), n.tags.length > 2 ? h('span', { class: 'muted' }, '+' + (n.tags.length - 2)) : null)), h('td', { class: 'muted' }, NM.ago(n.lastSeen))))))), h('div', { class: 'pager' }, h('span', { class: 'muted', 'aria-live': 'polite' }, 'Showing ' + (invf.page * per + 1) + ' to ' + (invf.page * per + rows.length) + ' of ' + all.length), h('span', { class: 'row' }, ui.btn('Previous', { sm: true, id: 'inv-prev', onClick: () => { invf.page--; paintT(); } }), 'Page ' + (invf.page + 1) + ' of ' + pages, ui.btn('Next', { sm: true, id: 'inv-next', onClick: () => { invf.page++; paintT(); } })))) : ui.empty({ icon: 'search', title: filtered ? 'No devices match' : 'No devices yet', text: filtered ? 'Try a different search or clear the filters.' : 'Add your first device.', action: filtered ? ui.btn('Clear filters', { id: 'clear-filters', onClick: () => { Object.assign(invf, { q: '', zone: '', type: '', status: '', tag: '', page: 0 }); q.value = ''; [zone, type, status, tag].forEach((s) => (s.value = '')); paintT(); } }) : ui.btn('Add a device', { kind: 'primary', onClick: () => ui.addDevice() }) }));
+      const pv = NM.$('[data-testid=inv-prev]', tbox), nx = NM.$('[data-testid=inv-next]', tbox); if (pv) pv.disabled = invf.page === 0; if (nx) nx.disabled = invf.page >= pages - 1; paintB();
+    }
+    function paintB() { NM.mount(bulk, selected.size ? h('div', { class: 'bulk', role: 'region', 'aria-label': 'Bulk actions' }, h('strong', null, selected.size + ' selected'), ui.btn('Add a tag', { sm: true, id: 'bulk-tag', gate: 'node.write', onClick: () => { const t = ui.input({ placeholder: 'tag name', 'data-testid': 'bulk-tag-input' }); const f = ui.field('Tag to add', t); ui.modal({ title: 'Tag ' + selected.size + ' devices', size: 'sm', body: f, actions: [{ label: 'Cancel' }, { label: 'Add tag', kind: 'primary', id: 'bulk-tag-ok', onClick: () => { f.setError(''); const v = t.value.trim().toLowerCase(); if (!v) { f.setError('Enter a tag.'); return false; } selected.forEach((id) => { const n = NM.node(id); if (!n.tags.includes(v)) n.tags.push(v); }); NM.audit('node.update', selected.size + ' devices', 'Added tag ' + v); NM.change('nodes'); ui.toast('Tag added.', 'ok'); } }] }); } }), ui.btn('Export selected', { sm: true, icon: 'download', gate: 'export', onClick: () => { const ids = selected; NM.download('selected-devices.csv', NM.act.exportCSV().split('\n').filter((l, i) => i === 0 || NM.nodes().some((n) => ids.has(n.id) && l.startsWith(NM.csvEscape(n.name) + ','))).join('\n'), 'text/csv'); ui.toast('Exported.', 'ok'); } }), ui.btn('Archive', { sm: true, id: 'bulk-archive', icon: 'trash', gate: 'node.write', onClick: async () => { if (await ui.confirm({ title: 'Archive ' + selected.size + ' devices?', text: 'They leave lists and the map. History is kept and you can restore them.', confirm: 'Archive', danger: true })) { const ids = Array.from(selected); ids.forEach((id) => NM.act.archiveNode(id)); selected.clear(); ui.toast(ids.length + ' devices archived.', 'info', { action: { label: 'Undo', onClick: () => ids.forEach((id) => NM.act.restoreNode(id)) } }); } } }), ui.btn('Clear', { sm: true, kind: 'ghost', onClick: () => { selected.clear(); paintT(); } })) : null); }
+    const off = NM.on('change', (w) => { if (document.contains(tbox) && (w === 'nodes' || w === 'live' || w === 'role')) { selected = new Set(Array.from(selected).filter((id) => NM.node(id) && !NM.node(id).archived)); paintT(); } }); cleanup.push(off);
+    paintT();
+    return h('div', { class: 'view', style: { maxWidth: 'none' }, 'data-testid': 'inventory' }, ui.pageHead('Inventory', invSub, [ui.btn('Import', { icon: 'upload', id: 'import-btn', gate: 'import', onClick: () => ui.importModal() }), ui.btn('Export', { icon: 'download', id: 'export', onClick: (e) => ui.exportMenu(e.currentTarget) }), ui.btn('Add a device', { icon: 'plus', kind: 'primary', id: 'add-device-btn', gate: 'node.write', onClick: () => ui.addDevice() })]),
+      h('div', { class: 'toolbar' }, h('div', { class: 'search' }, NM.icon('search', 16), q), zone, type, status, tag, viewSel, delBtn, saveV), bulk, tbox);
+  }
+  function nodePage(id) {
+    const n = NM.node(id); if (!n) return ui.empty({ icon: 'search', title: 'Device not found', text: 'It may have been removed.', action: ui.btn('Back to inventory', { onClick: () => NM.nav.page('inventory') }) });
+    const tabQ = (location.hash.match(/tab=(\w+)/) || [])[1];
+    const d = ui.nodeDetail(id, { onFocus: (nd) => { topoState.focus = nd.id; NM.nav.page('topology'); }, onGone: () => NM.nav.page('inventory'), tab: tabQ });
+    return h('div', { class: 'view', style: { maxWidth: '1100px' } }, h('div', { class: 'crumbs' }, h('a', { href: '#/inventory' }, 'Inventory'), NM.icon('right', 14), n.name), d);
+  }
+
+  // ---------- topology
+  function topology() {
+    NM.state.checklist.topology = true; NM.save();
+    if (!NM.nodes().length) return h('div', null, ui.pageHead('Topology'), ui.empty({ icon: 'map', title: 'Nothing to draw yet', text: 'Add devices or run a scan and the map builds itself.', action: ui.btn('Add a device', { kind: 'primary', onClick: () => ui.addDevice() }) }));
+    const side = h('aside', { class: 'gside', 'aria-label': 'Details' }); const wrap = h('div', { class: 'gwrap' }); const gEl = h('div', { style: { position: 'absolute', inset: 0 } }); const note = h('div', { class: 'gstatus', hidden: true, role: 'status' });
+    let g; const flags = { mode: 'physical', overlay: 'status' };
+    function legend() { return h('div', { class: 'gfoot', 'aria-label': 'Legend' }, [['Copper / LLDP', ''], ['Inferred', 'k-fdb'], ['Manual', 'k-manual'], ['Virtual', 'k-hypervisor'], ['Down', 'down']].map((x) => h('span', null, h('i', { class: x[1] }), x[0]))); }
+    function sidePanel(n, l) {
+      if (n) { const nb = NM.neighbours(n.id); const pathTo = ui.select([['', 'Choose a device…']].concat(NM.nodes().filter((x) => x.id !== n.id).map((x) => [x.id, x.name])), '', { 'aria-label': 'Path to', 'data-testid': 'path-to', onchange: (e) => { if (!e.target.value) { g.setPath(null); return; } const p = g.findPath(n.id, e.target.value); if (!p) { g.setPath(null); ui.toast('No working path between ' + n.name + ' and ' + NM.node(e.target.value).name + '. A link on the way is down.', 'warn'); return; } g.setPath(p); ui.toast('Path: ' + p.nodes.map((i) => NM.node(i).name).join(' → '), 'info', { ms: 9000 }); } });
+        NM.mount(side, h('div', { class: 'nd-head' }, ui.typeIcon(n.type, 22), h('div', { class: 'nd-title' }, h('h2', { 'data-testid': 'side-name' }, n.name), h('div', { class: 'muted' }, NM.identity(n))), ui.status(n.status, n.flags)), h('dl', null, h('div', { class: 'kv' }, h('dt', null, 'IP'), h('dd', { class: 'mono' }, n.ips.join(', ') || '—')), h('div', { class: 'kv' }, h('dt', null, 'Zone'), h('dd', null, n.zone)), h('div', { class: 'kv' }, h('dt', null, 'Links'), h('dd', null, NM.plural(nb.length, 'connection')))), h('div', { class: 'row' }, ui.btn('Open details', { kind: 'primary', id: 'side-open', onClick: () => NM.nav.node(n.id) }), ui.btn(g.focusId === n.id ? 'Clear focus' : 'Focus', { icon: 'focus', id: 'side-focus', onClick: () => { g.setFocus(g.focusId === n.id ? null : n.id); sidePanel(n); } })), ui.field('Path from here to', pathTo), h('h4', null, 'Connected to'), h('ul', { class: 'plain' }, nb.map((x) => h('li', { class: 'row-between' }, h('span', null, h('button', { class: 'linkbtn', type: 'button', onclick: () => { g.select(x.node.id); g.centerOn(x.node.id); } }, x.node.name), h('span', { class: 'muted' }, ' ' + x.port + ' to ' + x.remote)), ui.badge(x.link.speed, 'muted')))));
+      } else if (l) { const A = NM.node(l.a), B = NM.node(l.b); NM.mount(side, h('h2', null, 'Link'), h('p', null, h('strong', null, A.name), ' ', l.aPort, ' to ', h('strong', null, B.name), ' ', l.bPort), h('div', { class: 'row' }, ui.badge(l.speed, 'muted'), l.down ? ui.badge('Down', 'bad', 'alert') : ui.badge('Up', 'ok', 'check'), l.confirmed ? ui.badge('Confirmed', 'ok', 'check') : ui.badge(Math.round(l.conf * 100) + '% sure', 'warn'), l.locked ? ui.badge('Locked', 'info', 'lock') : null), h('h4', null, 'Evidence'), h('p', null, { lldp: 'Seen by LLDP on both ends.', fdb: 'Inferred from the switch address table (FDB) and ARP. Not seen by LLDP.', manual: 'Added by a person.', hypervisor: 'Reported by the hypervisor.' }[l.kind]), h('div', { class: 'row' }, !l.confirmed ? ui.btn('Confirm link', { kind: 'primary', id: 'link-confirm', gate: 'link.write', onClick: () => { NM.act.confirmLink(l.id); ui.toast('Link confirmed.', 'ok'); } }) : null, ui.btn(l.locked ? 'Unlock' : 'Lock', { icon: l.locked ? 'unlock' : 'lock', gate: 'link.write', onClick: () => NM.act.lockLink(l.id) }), ui.btn('Hide', { icon: 'eyeoff', id: 'link-hide', gate: 'link.write', onClick: () => { const r = NM.act.hideLink(l.id); if (r.err) ui.toast(r.err, 'warn'); else { ui.toast('Link hidden.', 'info', { action: { label: 'Undo', onClick: () => { l.hidden = false; NM.change('links'); } } }); NM.mount(side, defSide()); } } })));
+      } else NM.mount(side, defSide());
+    }
+    function defSide() { const s = NM.summary(); return h('div', null, h('h2', null, 'Overview'), h('p', { class: 'muted' }, NM.plural(NM.nodes().length, 'device') + ', ' + NM.plural(NM.state.links.filter((l) => !l.hidden).length, 'link')), ui.statusSummary(), h('h4', null, 'How to use the map'), h('ul', { class: 'plain muted' }, ['Click a device or a link for details', 'Drag a device to move it; it is saved', 'Right-click a device for more actions', 'Use Add link, then click two devices', 'Scroll to zoom, drag the background to pan'].map((t) => h('li', null, t))), h('h4', null, 'Needs attention'), ui.problemsList({ limit: 4, onOpen: (x) => { if (x.node) { g.select(x.node.id); g.centerOn(x.node.id); } } })); }
+    const search = ui.input({ placeholder: 'Find on map', 'aria-label': 'Find on the map', 'data-testid': 'map-q', oninput: () => g.setFilter({ q: search.value }) });
+    const seg = (k, opts, cb) => h('div', { class: 'grp', role: 'group', 'aria-label': k }, opts.map((o) => h('button', { class: 'btn sm ghost' + (flags[k] === o[0] ? ' on' : ''), type: 'button', 'aria-pressed': flags[k] === o[0] ? 'true' : 'false', 'data-testid': 'map-' + o[0], onclick: (e) => { flags[k] = o[0]; NM.$$('button', e.currentTarget.parentNode).forEach((b) => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); }); cb(o[0]); } }, o[1])));
+    const linkBtn = ui.btn('Add link', { sm: true, icon: 'link', kind: 'ghost', id: 'map-link', gate: 'link.write', onClick: () => g.setLinkMode(!g.linkMode) });
+    const zoomL = h('span', { class: 'btn sm ghost zoomlvl', 'aria-live': 'polite' }, '100%'); const zonesBtn = ui.btn('Zones', { sm: true, kind: 'ghost', id: 'map-zones', onClick: (e) => { const on = !g.showZones; g.setZones(on); e.currentTarget.classList.toggle('on', on); } }); zonesBtn.classList.add('on');
+    const tools = h('div', { class: 'gtools' }, h('div', { class: 'search' }, NM.icon('search', 16), search), seg('mode', [['physical', 'Physical'], ['logical', 'Logical (VLANs)']], (m) => { g.setMode(m); linkBtn.disabled = m === 'logical' || !NM.can('link.write'); }), seg('overlay', [['status', 'Status'], ['traffic', 'Traffic']], (m) => g.setOverlay(m)), h('div', { class: 'grp' }, linkBtn, ui.btn('Auto-layout', { sm: true, kind: 'ghost', icon: 'layout', id: 'map-layout', gate: 'node.write', onClick: () => { g.autoLayout(); ui.toast('Layout rebuilt. Your manual positions were replaced.', 'info'); } }), zonesBtn), h('div', { class: 'grp' }, ui.btn('', { sm: true, kind: 'ghost', icon: 'zoomout', title: 'Zoom out', id: 'map-zout', onClick: () => g.zoom(1 / 1.2) }), zoomL, ui.btn('', { sm: true, kind: 'ghost', icon: 'zoomin', title: 'Zoom in', id: 'map-zin', onClick: () => g.zoom(1.2) }), ui.btn('', { sm: true, kind: 'ghost', icon: 'focus', title: 'Fit to screen', id: 'map-fit', onClick: () => g.fit() }), ui.btn('', { sm: true, kind: 'ghost', icon: 'download', title: 'Export as SVG', id: 'map-export', gate: 'export', onClick: () => { NM.download('topology.svg', g.exportSvg(), 'image/svg+xml'); NM.audit('export', 'topology', 'SVG'); ui.toast('Map exported as SVG.', 'ok'); } })));
+    wrap.append(gEl, tools, note, legend()); const root = h('div', { class: 'view', style: { maxWidth: 'none' }, 'data-testid': 'topology' }, ui.pageHead('Topology', 'Physical connections and logical VLANs, built from what discovery saw.'), h('div', { class: 'topo' }, wrap, side));
+    setTimeout(() => {
+      g = topoState.g = new NM.Graph(gEl, { editable: true, fitPad: { top: 120, left: 20, right: 20, bottom: 60 }, onSelect: (n) => sidePanel(n, null), onSelectLink: (l) => { if (l) sidePanel(null, l); }, onLinkRequest: (a, b) => { ui.linkModal(a, b, () => { g.setLinkMode(false); g.refresh(); }); }, onView: (k, v) => { if (k === 'zoom') zoomL.textContent = v + '%'; if (k === 'link-mode') { linkBtn.classList.toggle('on', !!v); note.hidden = !v; note.textContent = v ? 'Link mode: click the first device, then the second. Esc to cancel.' : ''; } if (k === 'link-from') { note.textContent = 'Now click the device to link to ' + v.name + '.'; } if (k === 'moved') ui.toast(v.name + ' moved.', 'ok', { ms: 1200 }); } });
+      const off = NM.on('change', (w) => { if (!document.contains(gEl)) return; if (w === 'nodes' || w === 'links' || w === 'live' || w === 'vmsync') { g.refresh(); if (g.sel) sidePanel(NM.node(g.sel), null); } }); cleanup.push(off);
+      gEl.addEventListener('contextmenu', (e) => { const ng = e.target.closest('.gnode'); if (!ng) return; e.preventDefault(); const n = NM.node(ng.getAttribute('data-id')); g.select(n.id); ui.contextMenu(e.clientX, e.clientY, [{ label: 'Open details', icon: 'info', onClick: () => NM.nav.node(n.id) }, { label: 'Focus on neighbours', icon: 'focus', onClick: () => { g.setFocus(n.id); sidePanel(n); } }, { label: 'Start a link from here', icon: 'link', disabled: !NM.can('link.write'), hint: NM.hint('link.write'), onClick: () => { g.setLinkMode(true); g.clickNode(n.id); } }, { label: 'Edit device', icon: 'edit', disabled: !NM.can('node.write'), hint: NM.hint('node.write'), onClick: () => ui.editNode(n) }, '-', { label: 'Archive', icon: 'trash', danger: true, disabled: !NM.can('node.write'), onClick: async () => { if (await ui.confirm({ title: 'Archive ' + n.name + '?', text: 'It leaves the map. History is kept.', confirm: 'Archive', danger: true })) { NM.act.archiveNode(n.id); g.select(null); } } }]); });
+      if (topoState.focus) { const id = topoState.focus; topoState.focus = null; g.select(id); g.centerOn(id); sidePanel(NM.node(id)); } else sidePanel(null);
+    }, 0);
+    return root;
+  }
+
+  // ---------- metrics
+  function metrics() {
+    const rows = NM.nodes().filter((n) => n.status !== 'offline' && n.type !== 'other').slice(0, 20);
+    return h('div', { class: 'view', style: { maxWidth: 'none' }, 'data-testid': 'metrics' }, ui.pageHead('Metrics', 'Fleet health at a glance. Open a device for full charts. Values are simulated in the demo.'),
+      ui.table([{ label: 'Device', render: (n) => h('button', { class: 'linkbtn', type: 'button', onclick: () => { location.hash = '#/inventory/' + n.id + '?tab=metrics'; } }, n.name) }, { label: 'Type', render: (n) => NM.TYPES[n.type] }, { label: 'CPU now', render: (n) => NM.series(n.id + 'cpu', 'CPU', 24).slice(-1)[0] + '%' }, { label: 'CPU, 24 h', render: (n) => ui.spark(NM.series(n.id + 'cpu', 'CPU', 24), { label: 'CPU trend for ' + n.name }) }, { label: 'Memory now', render: (n) => NM.series(n.id + 'mem', 'Memory', 24).slice(-1)[0] + '%' }, { label: 'Memory, 24 h', render: (n) => ui.spark(NM.series(n.id + 'mem', 'Memory', 24), { label: 'Memory trend for ' + n.name }) }, { label: 'Status', render: (n) => ui.status(n.status, n.flags) }], rows));
+  }
+
+  // ---------- discovery
+  function discovery() {
+    let tab = sessionStorage.getItem('nm1-tab') || 'scan'; sessionStorage.removeItem('nm1-tab'); const body = h('div'); const pend = () => NM.pending().length;
+    const tabsEl = h('div'); const paintTabs = () => NM.mount(tabsEl, ui.tabs([{ id: 'scan', label: 'Scan', icon: 'scan' }, { id: 'review', label: 'Review queue', icon: 'check', count: pend() }, { id: 'history', label: 'Run history', icon: 'history' }], tab, (t) => { tab = t; paint(); }, { label: 'Discovery sections' }));
+    const paint = () => { NM.mount(body, tab === 'scan' ? ui.scanPanel() : tab === 'review' ? ui.reviewQueue({ onScan: () => { tab = 'scan'; paintTabs(); paint(); } }) : ui.runHistory()); };
+    const off = NM.on('change', () => { if (document.contains(tabsEl)) paintTabs(); }); cleanup.push(off); paintTabs(); paint();
+    return h('div', { class: 'view', 'data-testid': 'discovery' }, ui.pageHead('Discovery', 'Find devices on your networks. The app only reads; it never changes a device.', [ui.btn('Add one device by IP', { icon: 'search', id: 'by-ip', gate: 'node.write', onClick: () => ui.addDevice({ tab: 'ip' }) })]), tabsEl, body);
+  }
+  function usersTokens(which) { return h('div', null, h('div', { class: 'subnav' }, h('a', { href: '#/users', 'aria-current': which === 'users' ? 'page' : null }, 'Users and roles'), h('a', { href: '#/tokens', 'aria-current': which === 'tokens' ? 'page' : null }, 'API tokens')), which === 'users' ? ui.usersView() : ui.tokensView()); }
+
+  boot();
+})();
+</script>
+</body>
+</html>
