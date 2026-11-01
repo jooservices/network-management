@@ -30,7 +30,11 @@ type App struct {
 	Server   *httptest.Server
 	Now      time.Time
 	Owner    *Client
-	n        int
+	// Clock is the app's time source; modules under test should use it so tests can move time.
+	Clock func() time.Time
+	// OwnerTOTP is the Owner's authenticator secret, so tests can produce valid codes (advance Now by 30 s between uses).
+	OwnerTOTP string
+	n         int
 }
 
 // Client is a browser-like caller with its own cookies.
@@ -50,21 +54,22 @@ type Resp struct {
 // Code returns the problem code of the response ("" when none).
 func (r Resp) Code() string { s, _ := r.Body["code"].(string); return s }
 
-// New starts an app. mount adds the module routes under /api/v1 (already behind the sign-in check); it receives the identity
-// service and the test database pool.
-func New(t *testing.T, mount func(api chi.Router, ident *identity.Service, pool *pgxpool.Pool)) *App {
+// New starts an app. mount adds the module routes under /api/v1 (already behind the sign-in check); it receives the app, whose
+// Pool, Identity, KEK and Clock the module under test should share.
+func New(t *testing.T, mount func(api chi.Router, a *App)) *App {
 	t.Helper()
 	pool := dbtest.Pool(t)
 	kek, _ := crypto.GenerateKEK()
 	a := &App{T: t, Pool: pool, KEK: kek, Now: time.Now().UTC()}
+	a.Clock = func() time.Time { return a.Now }
 	log := slog.New(slog.NewJSONHandler(io.Discard, nil))
-	a.Identity = identity.New(pool, kek, log, func() time.Time { return a.Now })
+	a.Identity = identity.New(pool, kek, log, a.Clock)
 	r := nhttp.NewRouter(nhttp.Options{Log: log, Mount: func(api chi.Router) {
 		a.Identity.Routes(api)
 		if mount != nil {
 			api.Group(func(g chi.Router) {
 				g.Use(a.Identity.Protect)
-				mount(g, a.Identity, pool)
+				mount(g, a)
 			})
 		}
 	}})
@@ -87,7 +92,8 @@ func (a *App) setupOwner() *Client {
 	if b.Status != 201 {
 		a.T.Fatalf("setup begin: %d %s", b.Status, b.Raw)
 	}
-	code, _ := identity.TOTPCode(b.Body["totp_secret"].(string), a.Now)
+	a.OwnerTOTP = b.Body["totp_secret"].(string)
+	code, _ := identity.TOTPCode(a.OwnerTOTP, a.Now)
 	if r := c.Do("POST", "/setup/complete", map[string]string{"setup_id": b.Body["setup_id"].(string), "totp_code": code}, nil); r.Status != 201 {
 		a.T.Fatalf("setup complete: %d %s", r.Status, r.Raw)
 	}
@@ -174,4 +180,11 @@ func (c *Client) Write(method, path string, body any) Resp {
 func (c *Client) WriteIf(method, path string, body any, etag string) Resp {
 	c.app.T.Helper()
 	return c.Do(method, path, body, map[string]string{"X-CSRF-Token": c.Cookies[identity.CSRFCookie], "If-Match": etag})
+}
+
+// OwnerCode returns a fresh authenticator code for the Owner. Each call moves the clock 31 seconds on, because a code works once.
+func (a *App) OwnerCode() string {
+	a.Now = a.Now.Add(31 * time.Second)
+	c, _ := identity.TOTPCode(a.OwnerTOTP, a.Now)
+	return c
 }

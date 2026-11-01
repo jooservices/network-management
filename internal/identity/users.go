@@ -2,6 +2,7 @@ package identity
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"strings"
 	"time"
@@ -285,4 +286,71 @@ func (s *Service) ChangePassword(ctx context.Context, p *Principal, current, nex
 		return err
 	}
 	return tx.Commit(ctx)
+}
+
+// StepUp checks a fresh authenticator code for a sensitive action (reveal a secret, unlock the vault). A code works once: the
+// step it belongs to is remembered, so a code that was just used cannot be used again inside its 30-second window.
+func (s *Service) StepUp(ctx context.Context, p *Principal, code string) error {
+	var sealed []byte
+	var last int64
+	if err := s.pool.QueryRow(ctx, `SELECT totp_secret, totp_last_step FROM users WHERE id=$1 AND totp_enabled`, p.UserID).Scan(&sealed, &last); err != nil || sealed == nil {
+		return ErrTOTPInvalid
+	}
+	secret, err := s.unseal(sealed, p.UserID)
+	if err != nil {
+		return ErrTOTPInvalid
+	}
+	now := s.now()
+	code = strings.TrimSpace(code)
+	for _, d := range []time.Duration{-30 * time.Second, 0, 30 * time.Second} {
+		t := now.Add(d)
+		step := t.Unix() / 30
+		want, err := TOTPCode(secret, t)
+		if err != nil || len(code) != 6 || subtleNE(want, code) {
+			continue
+		}
+		if step <= last {
+			return ErrTOTPInvalid // already used
+		}
+		tag, err := s.pool.Exec(ctx, `UPDATE users SET totp_last_step=$2 WHERE id=$1 AND totp_last_step < $2`, p.UserID, step)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrTOTPInvalid
+		}
+		return nil
+	}
+	return ErrTOTPInvalid
+}
+
+func subtleNE(a, b string) bool { return subtle.ConstantTimeCompare([]byte(a), []byte(b)) != 1 }
+
+// UnlockVault opens the vault for this session for 15 minutes after a fresh authenticator code.
+func (s *Service) UnlockVault(ctx context.Context, p *Principal, code string) (time.Time, error) {
+	if err := s.StepUp(ctx, p, code); err != nil {
+		_ = s.audit.Record(ctx, s.pool, audit.Event{Actor: p.Actor(), Action: "vault.unlock.failed", TargetType: "vault", TargetName: "vault"})
+		return time.Time{}, err
+	}
+	until := s.now().Add(15 * time.Minute)
+	if _, err := s.pool.Exec(ctx, `UPDATE sessions SET vault_unlocked_until=$2 WHERE id_hash=$1`, p.sessionHash, until); err != nil {
+		return time.Time{}, err
+	}
+	_ = s.audit.Record(ctx, s.pool, audit.Event{Actor: p.Actor(), Action: "vault.unlocked", TargetType: "vault", TargetName: "vault"})
+	return until, nil
+}
+
+// LockVault closes the vault for this session.
+func (s *Service) LockVault(ctx context.Context, p *Principal) error {
+	_, err := s.pool.Exec(ctx, `UPDATE sessions SET vault_unlocked_until=NULL WHERE id_hash=$1`, p.sessionHash)
+	return err
+}
+
+// VaultUnlockedUntil returns when the vault closes again for this session (zero when it is locked).
+func (s *Service) VaultUnlockedUntil(ctx context.Context, p *Principal) time.Time {
+	var t *time.Time
+	if err := s.pool.QueryRow(ctx, `SELECT vault_unlocked_until FROM sessions WHERE id_hash=$1`, p.sessionHash).Scan(&t); err != nil || t == nil || !s.now().Before(*t) {
+		return time.Time{}
+	}
+	return *t
 }
