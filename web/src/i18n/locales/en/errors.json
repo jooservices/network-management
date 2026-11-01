@@ -1,0 +1,23 @@
+{
+  "offline": "You are offline. Changes will not be saved until the connection is back.",
+  "server": "Something went wrong on the server. Request id {{id}}.",
+  "serverNoId": "Something went wrong on the server.",
+  "forbiddenTitle": "You do not have access",
+  "forbiddenBody": "Your role does not allow this. Ask an Owner.",
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "That page does not exist.",
+  "goDashboard": "Go to the dashboard",
+  "signInTitle": "Sign in",
+  "signInBody": "Your session has ended. Sign in again to continue.",
+  "meFailedTitle": "Could not load your account",
+  "meFailed": "Could not load your account. Try again.",
+  "noPermissionTitle": "You do not have access",
+  "requiresPermission": "Requires permission {{name}}",
+  "routeTitle": "This page hit a problem",
+  "routeBody": "The page could not be shown. Try again.",
+  "generic": "Something went wrong. Try again.",
+  "validation": "Some of the information needs to be corrected.",
+  "conflict": "That conflicts with something already saved.",
+  "rateLimit": "Too many attempts. Wait a moment and try again.",
+  "dismiss": "Dismiss"
+}

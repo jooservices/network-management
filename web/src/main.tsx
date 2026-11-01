@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { initI18n } from '@/i18n'
 import { queryClient } from '@/queryClient'
 import { router } from '@/router'
-import '@/styles/global.css'
+import '@/ui/theme/tokens.css'
 
 async function bootstrap(): Promise<void> {
   const rootElement = document.getElementById('root')

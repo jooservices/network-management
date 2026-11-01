@@ -49,5 +49,12 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'off',
     },
   },
+  {
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      // Tests assert on visible product copy, so the strings belong in the test.
+      'react/jsx-no-literals': 'off',
+    },
+  },
   prettier,
 )

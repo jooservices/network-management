@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Network Management</title>
+    <script>
+      try {
+        var stored = localStorage.getItem('nm-theme')
+        var mode = stored === 'dark' || stored === 'light' ? stored : 'light'
+        if (stored === 'system' || stored === null) {
+          mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.setAttribute('data-theme', mode)
+        document.documentElement.style.colorScheme = mode
+      } catch (e) {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
   </head>
