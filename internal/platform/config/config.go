@@ -23,6 +23,7 @@ type Config struct {
 	PrometheusURL   string        // NETMGMT_PROMETHEUS_URL, optional
 	Environment     string        // NETMGMT_ENV: local, develop, production (default local)
 	KEKFile         string        // NETMGMT_KEK_FILE: path of the vault key file (created on first start when ENV is local)
+	MetricsAddr     string        // NETMGMT_METRICS_ADDR: internal listener for /metrics, default ":9464"; empty turns it off
 }
 
 type fileConfig struct {
@@ -34,11 +35,12 @@ type fileConfig struct {
 	PrometheusURL   *string `json:"prometheus_url"`
 	Environment     *string `json:"environment"`
 	KEKFile         *string `json:"kek_file"`
+	MetricsAddr     *string `json:"metrics_addr"`
 }
 
 // Defaults returns the configuration used when nothing is set.
 func Defaults() Config {
-	return Config{HTTPAddr: ":8080", LogLevel: "info", ShutdownTimeout: 30 * time.Second, MigrateOnStart: true, Environment: "local"}
+	return Config{HTTPAddr: ":8080", LogLevel: "info", ShutdownTimeout: 30 * time.Second, MigrateOnStart: true, Environment: "local", MetricsAddr: ":9464"}
 }
 
 // Load reads the file named by NETMGMT_CONFIG (when set), then applies the environment given by getenv.
@@ -81,6 +83,12 @@ func Load(getenv func(string) string) (Config, error) {
 		if f.KEKFile != nil {
 			c.KEKFile = *f.KEKFile
 		}
+		if f.MetricsAddr != nil {
+			c.MetricsAddr = *f.MetricsAddr
+		}
+	}
+	if v, ok := lookup(getenv, "NETMGMT_METRICS_ADDR"); ok {
+		c.MetricsAddr = v
 	}
 	if v := getenv("NETMGMT_HTTP_ADDR"); v != "" {
 		c.HTTPAddr = v
@@ -131,4 +139,17 @@ func (c Config) Validate() error {
 		return fmt.Errorf("http address must not be empty")
 	}
 	return nil
+}
+
+// lookup is getenv for a variable whose empty value means something (turning a listener off). getenv cannot tell unset from empty,
+// so "off" is the literal value for an empty address.
+func lookup(getenv func(string) string, name string) (string, bool) {
+	v := getenv(name)
+	if v == "" {
+		return "", false
+	}
+	if v == "off" {
+		return "", true
+	}
+	return v, true
 }
