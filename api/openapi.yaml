@@ -100,6 +100,25 @@ paths:
     post: { operationId: createToken, summary: "Create an API token; the value (nmt_...) is returned once. Permissions must be a subset of the caller's; credential.reveal, vault.admin and tokens.manage are never grantable", x-permission: tokens.manage, responses: { "201": { description: Created; includes the token value once. }, "422": { description: Invalid, or permission_not_grantable. } } }
   /tokens/{id}:
     delete: { operationId: revokeToken, summary: "Revoke a token at once (own tokens; others need users.write)", x-permission: tokens.manage, responses: { "204": { description: Revoked. }, "404": { description: Not found. } } }
+  /status/summary:
+    get: { operationId: statusSummary, summary: "Counts of nodes by shown state (online, degraded, offline, maintenance, unknown) plus powered_off and unreachable, for the caller's zones", x-permission: node.read, responses: { "200": { description: OK. } } }
+  /nodes/{id}/status:
+    get: { operationId: nodeStatus, summary: "Shown state, flags, reason and the node's checks with their latest result", x-permission: node.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+  /nodes/{id}/status/history:
+    get: { operationId: nodeStatusHistory, summary: "State periods in a range (from, to; default 7 days)", x-permission: node.read, responses: { "200": { description: OK. } } }
+  /nodes/{id}/status/latency:
+    get: { operationId: nodeLatency, summary: "ICMP latency buckets avgMs, maxMs, lossPct (step seconds; at most 1000 points)", x-permission: node.read, responses: { "200": { description: OK. } } }
+  /status/uptime:
+    get: { operationId: statusUptime, summary: "24h / 7d / 30d uptime for up to 200 nodes (nodeIds=a,b), maintenance, unknown and powered-off time excluded", x-permission: node.read, responses: { "200": { description: OK. }, "422": { description: More than 200 ids. } } }
+  /nodes/{id}/checks/{kind}/{port}:
+    put: { operationId: setNodeCheck, summary: "Override one check: critical, interval_seconds (10-600) or disabled", x-permission: node.write, responses: { "200": { description: OK. }, "422": { description: Invalid. } } }
+  /maintenance:
+    get: { operationId: listMaintenance, summary: "Maintenance windows visible to the caller", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createMaintenance, summary: "Create a one-off (starts_at, ends_at) or recurring (5-field cron + duration_minutes, evaluated in the organisation time zone) window for a node, tag or zone", x-permission: node.write, responses: { "201": { description: Created. }, "422": { description: Invalid. } } }
+  /maintenance/{id}:
+    delete: { operationId: deleteMaintenance, summary: "Delete a window", x-permission: node.write, responses: { "204": { description: Deleted. } } }
+  /maintenance/{id}/end:
+    post: { operationId: endMaintenance, summary: "End a window now", x-permission: node.write, responses: { "200": { description: OK. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }

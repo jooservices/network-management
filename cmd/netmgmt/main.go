@@ -24,6 +24,7 @@ import (
 	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
 	"github.com/jooservices/network-management/internal/settings"
+	"github.com/jooservices/network-management/internal/status"
 	"github.com/jooservices/network-management/internal/vault"
 	"github.com/jooservices/network-management/internal/version"
 	"github.com/jooservices/network-management/internal/webui"
@@ -80,6 +81,12 @@ func run() error {
 		}
 	}()
 	go scheduler.Run(ctx)
+	setts := settings.New(pool)
+	var prober status.Prober = status.NetProber{}
+	if os.Getenv("NETMGMT_STATUS_PROBER") == "lab" { // the simulated lab: everything answers, nothing touches the network
+		prober = status.NewLab()
+	}
+	go status.NewEngine(pool, prober, bus, setts, logger, nil).Run(ctx)
 
 	kek, err := loadKEK(cfg, logger)
 	if err != nil {
@@ -105,7 +112,8 @@ func run() error {
 			g.Use(ident.Protect)
 			inventory.New(pool, bus).Routes(g)
 			vault.New(pool, kek, ident, nil).Routes(g)
-			settings.New(pool).Routes(g)
+			setts.Routes(g)
+			status.NewAPI(pool, nil).Routes(g)
 			catalog.New(pool).Routes(g)
 		})
 	}, Web: webui.FS()})

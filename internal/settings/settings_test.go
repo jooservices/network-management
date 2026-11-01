@@ -62,25 +62,25 @@ func TestEveryDefaultIsValidAndListedBySection(t *testing.T) {
 func TestUpdateResetAndAudit(t *testing.T) {
 	app, svc := setup(t, nil)
 	o := app.Owner
-	u := o.Write("PATCH", "/settings", m{"values": m{"status.check_interval_seconds": 30, "organisation.time_zone": "Asia/Ho_Chi_Minh"}})
+	u := o.Write("PATCH", "/settings", m{"values": m{"status.interval_seconds": 20, "organisation.time_zone": "Asia/Ho_Chi_Minh"}})
 	if u.Status != 200 {
 		t.Fatalf("update: %d %s", u.Status, u.Raw)
 	}
-	it := find(t, u.Body, "status.check_interval_seconds")
-	if it["value"].(float64) != 30 || it["source"] != "custom" {
+	it := find(t, u.Body, "status.interval_seconds")
+	if it["value"].(float64) != 20 || it["source"] != "custom" {
 		t.Fatalf("custom value: %v", it)
 	}
-	if v, _ := svc.Int(context.Background(), "status.check_interval_seconds"); v != 30 {
+	if v, _ := svc.Int(context.Background(), "status.interval_seconds"); v != 20 {
 		t.Fatalf("Int getter: %d", v)
 	}
-	if r := o.Write("PATCH", "/settings", m{"values": m{"status.check_interval_seconds": nil}}); find(t, r.Body, "status.check_interval_seconds")["source"] != "default" {
+	if r := o.Write("PATCH", "/settings", m{"values": m{"status.interval_seconds": nil}}); find(t, r.Body, "status.interval_seconds")["source"] != "default" {
 		t.Fatalf("null resets to default: %s", r.Raw)
 	}
 	entries, _, _ := audit.List(context.Background(), app.Pool, audit.Filter{ActionLike: "settings."})
 	if len(entries) != 2 || entries[len(entries)-1].Action != "settings.updated" {
 		t.Fatalf("each change is audited: %+v", entries)
 	}
-	if o.Write("PATCH", "/settings", m{"values": m{"status.flapping_changes": 4}}).Status != 200 {
+	if o.Write("PATCH", "/settings", m{"values": m{"status.flap_changes": 5}}).Status != 200 {
 		t.Fatal("setting the default again is fine")
 	}
 	after, _, _ := audit.List(context.Background(), app.Pool, audit.Filter{ActionLike: "settings."})
@@ -93,12 +93,12 @@ func TestValidation(t *testing.T) {
 	app, _ := setup(t, nil)
 	o := app.Owner
 	for name, v := range map[string]m{
-		"status.check_interval_seconds":  {"status.check_interval_seconds": 5},
-		"status.failures_before_offline": {"status.failures_before_offline": "three"},
-		"organisation.time_zone":         {"organisation.time_zone": "Mars/Base"},
-		"organisation.date_format":       {"organisation.date_format": "yyyy"},
-		"nope.setting":                   {"nope.setting": 1},
-		"status.latency_threshold_ms":    {"status.latency_threshold_ms": 10.5},
+		"status.interval_seconds":     {"status.interval_seconds": 5},
+		"status.fail_threshold":       {"status.fail_threshold": "three"},
+		"organisation.time_zone":      {"organisation.time_zone": "Mars/Base"},
+		"organisation.date_format":    {"organisation.date_format": "yyyy"},
+		"nope.setting":                {"nope.setting": 1},
+		"status.latency_threshold_ms": {"status.latency_threshold_ms": 10.5},
 	} {
 		r := o.Write("PATCH", "/settings", m{"values": v})
 		if r.Status != 422 || !strings.Contains(r.Raw, "values."+name) {
@@ -111,11 +111,11 @@ func TestValidation(t *testing.T) {
 	if r := o.Write("PATCH", "/settings", m{"values": m{"security.session_idle_minutes": 240, "security.session_absolute_hours": 1}}); r.Status != 422 {
 		t.Fatalf("idle longer than the absolute limit: %d %s", r.Status, r.Raw)
 	}
-	r := o.Write("PATCH", "/settings", m{"values": m{"status.check_interval_seconds": 45, "status.failures_before_offline": 99}})
+	r := o.Write("PATCH", "/settings", m{"values": m{"status.interval_seconds": 45, "status.fail_threshold": 99}})
 	if r.Status != 422 {
 		t.Fatalf("all or nothing: %d", r.Status)
 	}
-	if find(t, o.Get("/settings").Body, "status.check_interval_seconds")["source"] != "default" {
+	if find(t, o.Get("/settings").Body, "status.interval_seconds")["source"] != "default" {
 		t.Fatal("a refused request must change nothing")
 	}
 	if r := o.Write("PATCH", "/settings", m{"values": m{}}); r.Status != 400 {
@@ -124,13 +124,13 @@ func TestValidation(t *testing.T) {
 }
 
 func TestServerConfigPinsAValue(t *testing.T) {
-	app, _ := setup(t, map[string]string{"NETMGMT_SETTING_STATUS_CHECK_INTERVAL_SECONDS": "120", "NETMGMT_SETTING_VAULT_REVEAL_HIDE_SECONDS": "banana"})
-	it := find(t, app.Owner.Get("/settings").Body, "status.check_interval_seconds")
+	app, _ := setup(t, map[string]string{"NETMGMT_SETTING_STATUS_INTERVAL_SECONDS": "120", "NETMGMT_SETTING_VAULT_REVEAL_HIDE_SECONDS": "banana"})
+	it := find(t, app.Owner.Get("/settings").Body, "status.interval_seconds")
 	if it["value"].(float64) != 120 || it["source"] != "server" || it["editable"] != false {
 		t.Fatalf("pinned: %v", it)
 	}
-	r := app.Owner.Write("PATCH", "/settings", m{"values": m{"status.check_interval_seconds": 30}})
-	if r.Status != 409 || r.Code() != "setting_set_by_server" || !strings.Contains(r.Raw, "NETMGMT_SETTING_STATUS_CHECK_INTERVAL_SECONDS") {
+	r := app.Owner.Write("PATCH", "/settings", m{"values": m{"status.interval_seconds": 30}})
+	if r.Status != 409 || r.Code() != "setting_set_by_server" || !strings.Contains(r.Raw, "NETMGMT_SETTING_STATUS_INTERVAL_SECONDS") {
 		t.Fatalf("read-only: %d %s", r.Status, r.Raw)
 	}
 	if find(t, app.Owner.Get("/settings").Body, "vault.reveal_hide_seconds")["source"] != "default" {
@@ -144,7 +144,7 @@ func TestPermissions(t *testing.T) {
 		t.Fatalf("a Viewer may read: %d", r.Status)
 	}
 	op := app.User("Operator", "all")
-	if r := op.Write("PATCH", "/settings", m{"values": m{"status.check_interval_seconds": 30}}); r.Status != 403 {
+	if r := op.Write("PATCH", "/settings", m{"values": m{"status.interval_seconds": 30}}); r.Status != 403 {
 		t.Fatalf("only the Owner changes settings: %d", r.Status)
 	}
 }
