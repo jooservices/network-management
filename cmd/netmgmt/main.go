@@ -13,6 +13,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/jooservices/network-management/internal/catalog"
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/platform/config"
@@ -85,6 +86,11 @@ func run() error {
 		return err
 	}
 	ident := identity.New(pool, kek, logger, nil)
+	if v, err := catalog.New(pool).LoadPack(ctx); err != nil {
+		logger.Error("catalog pack not loaded", "err", err)
+	} else {
+		logger.Info("catalog pack loaded", "version", v)
+	}
 	if req, err := ident.SetupRequired(ctx); err == nil && req {
 		if tok, err := ident.RotateSetupToken(ctx); err == nil {
 			logger.Warn("Setup token: " + tok + " (valid until setup is completed)")
@@ -100,6 +106,7 @@ func run() error {
 			inventory.New(pool, bus).Routes(g)
 			vault.New(pool, kek, ident, nil).Routes(g)
 			settings.New(pool).Routes(g)
+			catalog.New(pool).Routes(g)
 		})
 	}, Web: webui.FS()})
 	logger.Info("netmgmt starting", "version", version.Version, "commit", version.Commit, "env", cfg.Environment)
