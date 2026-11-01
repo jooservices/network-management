@@ -27,7 +27,7 @@ export function ConnectionIndicator() {
           role="status"
           aria-live="polite"
           aria-label={label}
-          tabIndex={0}
+          tabIndex={0} // NOSONAR the tooltip with the connection hint must be reachable by keyboard
           data-testid="realtime-indicator"
         >
           <span className={styles.dot} aria-hidden="true" />
