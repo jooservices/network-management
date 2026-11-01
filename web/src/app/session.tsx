@@ -22,3 +22,8 @@ export function useSession(): SessionState {
   }
   return value
 }
+
+/** The session when there is one; shared display components use it to pick the person's time zone without a prop. */
+export function useOptionalSession(): SessionState | null {
+  return useContext(SessionContext)
+}

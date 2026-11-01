@@ -58,6 +58,7 @@ export function SettingsFormPage() {
     mutationFn: patchSettings,
     onSuccess: (data, values) => {
       queryClient.setQueryData<SettingsResponse>(settingsKey, data)
+      void queryClient.invalidateQueries({ queryKey: ['me'] }) // the organisation time zone comes with the session
       setDrafts((current) => {
         const next = { ...current }
         for (const key of Object.keys(values)) delete next[key]
@@ -263,10 +264,9 @@ function SettingRow({
 }) {
   const { t } = useTranslation('settings')
   const problem = validate(item, draft)
-  const live = changed ? problem : null
-  const error =
-    serverError ??
-    (live || showInvalid ? problemText(problem ?? { kind: 'required' }, t) : undefined)
+  // Show the problem only while it still exists: an invalid draft that was fixed after a failed Save must clear.
+  const shown = problem && (changed || showInvalid) ? problem : null
+  const error = serverError ?? (shown ? problemText(shown, t) : undefined)
   const fixed = item.source === 'server'
   const custom = item.source === 'custom'
   const label = labelOf(item.key)

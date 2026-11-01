@@ -296,7 +296,7 @@ func (s *Service) Routes(r chi.Router) {
 			role, scope := p.RoleAndScope()
 			nhttp.WriteJSON(w, http.StatusOK, map[string]any{"id": p.UserID, "email": p.Email, "display_name": p.Name, "state": p.State, "totp_enabled": p.TOTPEnabled,
 				"totp_enrolment_required": p.EnrolmentRequired(), "role": role, "scope": scope, "permissions": p.Permissions(),
-				"preferences": s.preferences(r.Context(), p.UserID)})
+				"preferences": s.preferences(r.Context(), p.UserID), "organisation_time_zone": s.orgTimeZone(r.Context())})
 		})
 		r.Patch("/me/preferences", func(w http.ResponseWriter, r *http.Request) {
 			var in map[string]any

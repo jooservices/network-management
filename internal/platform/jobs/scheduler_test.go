@@ -58,8 +58,14 @@ func TestEnsureScheduleKeepsOperatorChangesAndRunNow(t *testing.T) {
 	if every != 600 {
 		t.Fatalf("EnsureSchedule must not overwrite: %d", every)
 	}
-	if _, err := jobs.RunNow(ctx, pool, "keep", "tester"); err != nil {
+	id, err := jobs.RunNow(ctx, pool, "keep", "tester")
+	if err != nil {
 		t.Fatal(err)
+	}
+	var last string
+	_ = pool.QueryRow(ctx, "SELECT coalesce(last_job_id::text,'') FROM schedules WHERE name='keep'").Scan(&last)
+	if last != id {
+		t.Fatalf("a manual run must become the schedule's last job: %q != %q", last, id)
 	}
 	if _, err := jobs.RunNow(ctx, pool, "missing", "tester"); err == nil {
 		t.Fatal("unknown schedule must be an error")

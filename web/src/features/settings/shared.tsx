@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
 import { usePermissions } from '@/app/permissions'
-import { useSession } from '@/app/session'
 import { TimeDisplay } from '@/ui/display/TimeDisplay'
 import { messageForError } from '@/ui/errors/messages'
 import { LoadingSkeleton } from '@/ui/state/LoadingSkeleton'
@@ -16,8 +15,7 @@ export function Time({
   value: string
   mode?: 'relative' | 'absolute'
 }) {
-  const { me } = useSession()
-  return <TimeDisplay value={value} mode={mode} timeZone={me?.preferences.time_zone ?? null} />
+  return <TimeDisplay value={value} mode={mode} />
 }
 
 export function useErrorText() {

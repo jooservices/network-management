@@ -23,12 +23,12 @@ import {
   fetchNode,
   fetchNodeHistory,
   fetchNodeNeighbours,
-  fetchNodeStatus,
   inventoryQueryKey,
   type InventoryNode,
   type NodeHistory,
   type NodeNeighbour,
 } from './api'
+import { StatusTab } from '@/features/status/StatusTab'
 import { NodeEditorDialog } from './NodeEditorDialog'
 import { SuggestionsBanner } from './SuggestionsBanner'
 import styles from './inventory.module.css'
@@ -95,11 +95,6 @@ export function NodeDetailPage() {
   })
   const node = nodeQuery.data?.node
   const canReadHistory = can('audit.read')
-  const statusQuery = useQuery({
-    queryKey: [...inventoryQueryKey, 'node', nodeId, 'status'],
-    queryFn: () => fetchNodeStatus(nodeId),
-    enabled: Boolean(node && tab === 'status'),
-  })
   const historyQuery = useQuery({
     queryKey: [...inventoryQueryKey, 'node', nodeId, 'history'],
     queryFn: () => fetchNodeHistory(nodeId),
@@ -235,7 +230,6 @@ export function NodeDetailPage() {
       tab={tab}
       node={node}
       historyQuery={historyQuery}
-      statusQuery={statusQuery}
       neighboursQuery={neighboursQuery}
       canReadHistory={canReadHistory}
       canEdit={can('node.write')}
@@ -410,7 +404,6 @@ function DetailPanel({
   tab,
   node,
   historyQuery,
-  statusQuery,
   neighboursQuery,
   canReadHistory,
   canEdit,
@@ -420,12 +413,6 @@ function DetailPanel({
   tab: DetailTab
   node: InventoryNode
   historyQuery: ReturnType<typeof useQuery<{ items: NodeHistory[] }>>
-  statusQuery: ReturnType<
-    typeof useQuery<{
-      status: string
-      checks: Array<{ name: string; status: string; detail: string }>
-    }>
-  >
   neighboursQuery: ReturnType<typeof useQuery<{ items: NodeNeighbour[] }>>
   canReadHistory: boolean
   canEdit: boolean
@@ -504,36 +491,7 @@ function DetailPanel({
       <EmptyState title={t('detail.noHistory')} text={t('detail.historyHint')} />
     )
   }
-  if (tab === 'status') {
-    if (statusQuery.isPending) return <LoadingSkeleton rows={4} />
-    if (statusQuery.isError)
-      return <ErrorState error={statusQuery.error} onRetry={() => void statusQuery.refetch()} />
-    return (
-      <section className={styles.card}>
-        <h2>{t('detail.status')}</h2>
-        <div className={styles.checks}>
-          {(statusQuery.data?.checks ?? []).map((check) => (
-            <div key={check.name} className={styles.checkRow}>
-              <span>
-                <strong>{check.name}</strong>
-                <br />
-                <span className={styles.muted}>{check.detail}</span>
-              </span>
-              <StatusBadge
-                status={
-                  check.status === 'passing'
-                    ? 'online'
-                    : check.status === 'degraded'
-                      ? 'degraded'
-                      : 'unknown'
-                }
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-    )
-  }
+  if (tab === 'status') return <StatusTab node={node} />
   if (tab === 'credentials')
     return (
       <EmptyState title={t('detail.credentials')} text={t('detail.credentialsHint')} icon="lock" />

@@ -229,6 +229,9 @@ func TestPreferences(t *testing.T) {
 	if me.Body["preferences"].(tm)["theme"] != "system" {
 		t.Fatalf("defaults: %s", me.Raw)
 	}
+	if me.Body["organisation_time_zone"] != "UTC" {
+		t.Fatalf("the organisation time zone defaults to UTC: %s", me.Raw)
+	}
 	r := o.Write("PATCH", "/me/preferences", tm{"theme": "dark", "time_zone": "Asia/Ho_Chi_Minh", "ui": tm{"inventory": tm{"density": "compact"}}})
 	if r.Status != 200 || r.Body["theme"] != "dark" || r.Body["time_zone"] != "Asia/Ho_Chi_Minh" {
 		t.Fatalf("set: %d %s", r.Status, r.Raw)

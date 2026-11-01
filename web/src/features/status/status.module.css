@@ -1,0 +1,267 @@
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cardHead h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uptimeRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.uptimeCell {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.uptimeCell strong {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.intervalCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intervalInput {
+  width: 90px;
+}
+
+.range {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.rangeBtn {
+  min-height: var(--ctl);
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 0;
+  border-right: 1px solid var(--border);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rangeBtn:last-child {
+  border-right: 0;
+}
+
+.rangeBtn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.rangeBtn:focus-visible,
+.segment:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.timeline {
+  display: flex;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface2);
+}
+
+.segment {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 2px;
+  cursor: default;
+  background: var(--color-unknown);
+}
+
+.segment[data-state='online'] {
+  background: var(--status-online);
+}
+
+.segment[data-state='degraded'] {
+  background: var(--status-degraded);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    rgb(255 255 255 / 35%) 4px 7px
+  );
+}
+
+.segment[data-state='offline'] {
+  background: var(--status-offline);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 3px,
+    rgb(255 255 255 / 45%) 3px 5px
+  );
+}
+
+.segment[data-state='maintenance'] {
+  background: var(--status-maintenance);
+  background-image: radial-gradient(rgb(255 255 255 / 55%) 1px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+
+.detail {
+  min-height: 2.6em;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.axis {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.avgLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.maxLine {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+
+.lossBar {
+  fill: var(--bad);
+  opacity: 0.55;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.windowActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.formGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.twoCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.nextList {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 640px) {
+  .twoCols {
+    grid-template-columns: 1fr;
+  }
+}

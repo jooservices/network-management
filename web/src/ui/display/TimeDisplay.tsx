@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOptionalSession } from '@/app/session'
 import { Tooltip } from '@/ui/overlay/Tooltip'
 import styles from './display.module.css'
 
@@ -73,8 +74,8 @@ export function chosenTimeZone(
 export function TimeDisplay({
   value,
   now,
-  timeZone = null,
-  organisationTimeZone = 'UTC',
+  timeZone,
+  organisationTimeZone,
   mode = 'relative',
 }: {
   value: string | number | Date
@@ -87,10 +88,15 @@ export function TimeDisplay({
   const date = new Date(value)
   const [mountedAt] = useState(() => Date.now())
   const clock = new Date(now ?? mountedAt)
+  // Without explicit zones the person's own choice, then the organisation's, then UTC apply everywhere times are shown.
+  const me = useOptionalSession()?.me
   if (Number.isNaN(date.getTime())) {
     return null
   }
-  const zone = chosenTimeZone(timeZone, organisationTimeZone)
+  const zone = chosenTimeZone(
+    timeZone === undefined ? me?.preferences.time_zone : timeZone,
+    organisationTimeZone ?? me?.organisation_time_zone ?? 'UTC',
+  )
   const local = formatAbsolute(date, zone)
   const utc = formatAbsolute(date, 'UTC')
   const utcText = t('time.utc', { value: utc })

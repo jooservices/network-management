@@ -44,7 +44,14 @@ func RunNow(ctx context.Context, pool *pgxpool.Pool, name, by string) (string, e
 		return "", fmt.Errorf("jobs: no schedule named %q", name)
 	}
 	id, err := Enqueue(ctx, pool, kind, rawJSON(payload), EnqueueOptions{CreatedBy: by})
-	return id.String(), err
+	if err != nil {
+		return "", err
+	}
+	// the schedule remembers this run as its last one, so "last result" on the Jobs page follows a manual run too
+	if _, err := pool.Exec(ctx, `UPDATE schedules SET last_run_at=now(), last_job_id=$2 WHERE name=$1`, name, id); err != nil {
+		return "", err
+	}
+	return id.String(), nil
 }
 
 // Scheduler turns due schedules into queued jobs. Run it in every instance; the database makes sure a schedule fires once.

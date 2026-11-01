@@ -31,8 +31,8 @@ it('shows the status checks for a device', async () => {
   renderAt('/inventory/sample-3?tab=status')
 
   expect(await screen.findByRole('heading', { name: 'sim-ds925' })).toBeVisible()
-  expect(await screen.findByText('ICMP')).toBeVisible()
-  expect(screen.getByText('HTTPS 443')).toBeVisible()
+  expect(await screen.findByText('Ping (ICMP)')).toBeVisible()
+  expect(screen.getByText('TCP port 443')).toBeVisible()
 })
 
 it('lists the devices linked to this one on the Neighbours tab, port on each side', async () => {

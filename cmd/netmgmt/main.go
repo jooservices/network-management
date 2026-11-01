@@ -181,6 +181,14 @@ func run() error {
 		return err
 	}
 	ident := identity.New(pool, kek, logger, nil)
+	ident.OrgTimeZone = func(ctx context.Context) string {
+		v, err := setts.Get(ctx, "organisation.time_zone")
+		z, _ := v.(string)
+		if err != nil {
+			return ""
+		}
+		return z
+	}
 	if v, err := catalog.New(pool).LoadPack(ctx); err != nil {
 		logger.Error("catalog pack not loaded", "err", err)
 	} else {

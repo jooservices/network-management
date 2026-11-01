@@ -75,3 +75,13 @@ func (s *Service) SetPreferences(ctx context.Context, p *Principal, in map[strin
 	}
 	return cur, nil
 }
+
+// orgTimeZone is the organisation's IANA time zone, the one people without their own preference see times in.
+func (s *Service) orgTimeZone(ctx context.Context) string {
+	if s.OrgTimeZone != nil {
+		if z := s.OrgTimeZone(ctx); z != "" {
+			return z
+		}
+	}
+	return "UTC"
+}

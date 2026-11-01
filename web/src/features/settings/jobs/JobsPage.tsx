@@ -152,10 +152,13 @@ function ScheduleRow({
   const { t } = useTranslation('settings')
   const queryClient = useQueryClient()
   const errorText = useErrorText()
+  // The switch moves at once and falls back to the server's answer when the change is refused.
+  const [wanted, setWanted] = useState<boolean | null>(null)
   const toggle = useMutation({
     mutationFn: (enabled: boolean) => toggleSchedule(schedule.name, enabled),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: schedulesKey }),
     onError: (error) => pushToast('error', errorText(error)),
+    onSettled: () => setWanted(null),
   })
 
   useQuery({
@@ -182,7 +185,7 @@ function ScheduleRow({
     dead: 'jobs.result.dead',
     running: 'jobs.result.running',
     queued: 'jobs.result.queued',
-    canceled: 'jobs.result.canceled',
+    cancelled: 'jobs.result.cancelled',
   } as const
 
   return (
@@ -222,9 +225,11 @@ function ScheduleRow({
       <td>
         <Switch
           label={<span className="sr-only">{t('jobs.toggle', { name: schedule.name })}</span>}
-          checked={schedule.enabled}
-          disabled={toggle.isPending}
-          onChange={(enabled) => toggle.mutate(enabled)}
+          checked={wanted ?? schedule.enabled}
+          onChange={(enabled) => {
+            setWanted(enabled)
+            toggle.mutate(enabled)
+          }}
         />
       </td>
       <td>

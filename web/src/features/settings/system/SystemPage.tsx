@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/ui/form/Button'
 import { UiIcon } from '@/ui/icons'
 import { ErrorState } from '@/ui/state/ErrorState'
 import { LoadingSkeleton } from '@/ui/state/LoadingSkeleton'
@@ -62,7 +63,13 @@ function SystemContent() {
           {t('system.versionLink')}
         </Link>
       </div>
-      <p className={styles.muted}>{t('system.intro')}</p>
+      <div className={styles.toolbar}>
+        <p className={styles.muted}>{t('system.intro')}</p>
+        <Button size="sm" loading={query.isFetching} onClick={() => void query.refetch()}>
+          <UiIcon name="refresh" size={14} />
+          {t('system.refresh')}
+        </Button>
+      </div>
       <dl className={styles.kv}>
         <dt>{t('system.uptime')}</dt>
         <dd>{num(info.uptimeSeconds) ? formatUptime(info.uptimeSeconds) : na}</dd>
