@@ -53,11 +53,12 @@ var Registry = []Def{
 	intDef("discovery", "discovery.rate_limit_per_second", 50, 1, 500, "probes/s", "The most probes a scan sends per second, so scans stay gentle on the network."),
 	intDef("discovery", "discovery.stale_node_days", 30, 1, 365, "days", "A device not seen by any scan for this long is marked stale."),
 
-	intDef("status", "status.check_interval_seconds", 60, 10, 3600, "s", "How often each device is checked."),
-	intDef("status", "status.failures_before_offline", 3, 1, 10, "checks", "Consecutive failed checks before a device is shown as offline."),
-	intDef("status", "status.flapping_changes", 4, 2, 20, "changes", "Status changes inside the flapping window that mark a device as flapping."),
-	intDef("status", "status.flapping_window_minutes", 30, 5, 240, "min", "The window in which status changes are counted for the flapping rule."),
-	intDef("status", "status.latency_threshold_ms", 200, 1, 10000, "ms", "A reply slower than this marks the device as degraded."),
+	intDef("status", "status.interval_seconds", 30, 10, 600, "s", "How often each device is checked."),
+	intDef("status", "status.fail_threshold", 3, 1, 10, "checks", "Consecutive failed results before a device is shown as offline."),
+	intDef("status", "status.recover_threshold", 2, 1, 10, "checks", "Consecutive good results before a device leaves offline (or changes between online and degraded)."),
+	intDef("status", "status.flap_changes", 5, 2, 20, "changes", "More confirmed status changes than this inside the flapping window mark a device as flapping."),
+	intDef("status", "status.flap_window_minutes", 10, 1, 120, "min", "The window in which confirmed status changes are counted for the flapping rule."),
+	intDef("status", "status.latency_threshold_ms", 200, 10, 5000, "ms", "A ping slower than this marks the device as degraded."),
 
 	intDef("vault", "vault.reveal_hide_seconds", 15, 5, 120, "s", "A revealed secret hides itself after this long."),
 	intDef("vault", "vault.stepup_minutes", 15, 1, 60, "min", "How long the vault stays open after an authenticator code."),
@@ -67,6 +68,8 @@ var Registry = []Def{
 	intDef("security", "security.min_password_length", 12, 8, 128, "chars", "The shortest password a person may choose."),
 
 	intDef("retention", "retention.audit_days", 365, 30, 3650, "days", "Audit entries older than this are archived."),
+	intDef("retention", "retention.check_results_days", 30, 1, 365, "days", "Raw check results older than this are removed."),
+	intDef("retention", "retention.status_events_days", 365, 30, 3650, "days", "Status change events older than this are removed."),
 	intDef("retention", "retention.metrics_days", 90, 7, 1095, "days", "Metric samples older than this are rolled up and removed."),
 	intDef("retention", "retention.vm_purge_days", 30, 1, 365, "days", "A virtual machine that disappeared from its hypervisor is purged after this long."),
 }
