@@ -281,6 +281,26 @@ select {
   border-left-color: var(--info);
 }
 
+.toast.warn {
+  border-left-color: var(--warn);
+}
+
+.toast .ico {
+  color: var(--ok);
+}
+
+.toast.info .ico {
+  color: var(--info);
+}
+
+.toast.warn .ico {
+  color: var(--warn);
+}
+
+.toast.bad .ico {
+  color: var(--bad);
+}
+
 .toast.bad {
   border-left-color: var(--bad);
 }

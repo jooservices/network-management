@@ -4,6 +4,7 @@ import common from './locales/en/common.json'
 import errors from './locales/en/errors.json'
 import pages from './locales/en/pages.json'
 import shell from './locales/en/shell.json'
+import ui from './locales/en/ui.json'
 
 export const resources = {
   en: {
@@ -11,6 +12,7 @@ export const resources = {
     errors,
     pages,
     shell,
+    ui,
   },
 } as const
 
@@ -22,6 +24,7 @@ declare module 'i18next' {
       errors: typeof errors
       pages: typeof pages
       shell: typeof shell
+      ui: typeof ui
     }
   }
 }
@@ -37,7 +40,7 @@ export function initI18n(): Promise<void> {
       lng: 'en',
       fallbackLng: 'en',
       supportedLngs: ['en'],
-      ns: ['common', 'errors', 'pages', 'shell'],
+      ns: ['common', 'errors', 'pages', 'shell', 'ui'],
       defaultNS: 'common',
       resources,
       interpolation: { escapeValue: false },

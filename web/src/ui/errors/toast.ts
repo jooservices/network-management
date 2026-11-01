@@ -1,4 +1,26 @@
-export type ToastKind = 'ok' | 'bad' | 'info'
+export type ToastKind = 'ok' | 'bad' | 'info' | 'success' | 'warning' | 'error'
+
+const DISMISS_MS = 5000
+
+export function toastTone(kind: ToastKind): 'ok' | 'info' | 'warn' | 'bad' {
+  if (kind === 'ok' || kind === 'success') {
+    return 'ok'
+  }
+  if (kind === 'warning') {
+    return 'warn'
+  }
+  if (kind === 'bad' || kind === 'error') {
+    return 'bad'
+  }
+  return 'info'
+}
+
+function dismissAfter(kind: ToastKind): number | null {
+  if (kind === 'bad' || kind === 'error') {
+    return null
+  }
+  return DISMISS_MS
+}
 
 export type ToastRecord = {
   id: number
@@ -24,7 +46,11 @@ export function pushToast(kind: ToastKind, text: string): void {
   sequence = id
   items = [...items, { id, kind, text }].slice(-4)
   emit()
-  const timeout = window.setTimeout(() => dismissToast(id), kind === 'bad' ? 7000 : 4200)
+  const lifetime = dismissAfter(kind)
+  if (lifetime === null) {
+    return
+  }
+  const timeout = window.setTimeout(() => dismissToast(id), lifetime)
   timers.set(id, timeout)
 }
 
