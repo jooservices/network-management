@@ -14,6 +14,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/jooservices/network-management/internal/auditapi"
 	"github.com/jooservices/network-management/internal/catalog"
 	"github.com/jooservices/network-management/internal/hypervisor"
 	"github.com/jooservices/network-management/internal/identity"
@@ -171,6 +172,7 @@ func run() error {
 			setts.Routes(g)
 			statusAPI.Routes(g)
 			hub.Routes(g)
+			auditapi.New(pool).Routes(g)
 			obs.NewSystem(pool, nil).Routes(g)
 			catalog.New(pool).Routes(g)
 		})
