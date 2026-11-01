@@ -228,6 +228,14 @@ paths:
     post: { operationId: cancelJob, summary: "Ask a queued or running job to stop", x-permission: settings.write, responses: { "202": { description: Requested. } } }
   /roles:
     get: { operationId: listRoles, summary: "Roles with their permission lists and whether they need an authenticator", x-permission: users.read, responses: { "200": { description: OK. } } }
+  /onboarding:
+    get: { operationId: getOnboarding, summary: "Getting-started checklist computed from existing data: steps the caller could do (profile, targets, hypervisors, first_scan, review), dismissed flag and a first-run summary", x-permission: any signed-in person, responses: { "200": { description: OK. } } }
+  /onboarding/dismiss:
+    post: { operationId: dismissOnboarding, summary: "Hide the checklist for the organisation", x-permission: discovery.run, responses: { "204": { description: Done. } } }
+  /onboarding/reopen:
+    post: { operationId: reopenOnboarding, summary: "Show the checklist again", x-permission: discovery.run, responses: { "204": { description: Done. } } }
+  /onboarding/steps/hypervisors/skip:
+    post: { operationId: skipHypervisorStep, summary: "Mark the hypervisor step as skipped", x-permission: hypervisor.manage, responses: { "204": { description: Done. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
