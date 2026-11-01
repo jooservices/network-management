@@ -258,6 +258,19 @@ paths:
   /views:
     get: { operationId: listViews, summary: "My saved list filters", x-permission: node.read, responses: { "200": { description: OK. } } }
     post: { operationId: createView, summary: "Save the current filters", x-permission: node.read, responses: { "201": { description: Created. } } }
+  /topology/graph:
+    get: { operationId: getTopologyGraph, summary: "Visible nodes and links with zone type status and tag filters and grouping", x-permission: node.read, parameters: [{ name: zone, in: query, schema: { type: string } }, { name: type, in: query, schema: { type: string } }, { name: status, in: query, schema: { type: string, enum: [online, degraded, offline, unknown, maintenance] } }, { name: tag, in: query, schema: { type: string } }, { name: group, in: query, schema: { type: string, enum: [zone, location, none], default: zone } }, { name: include_hidden, in: query, schema: { type: boolean, default: false } }], responses: { "200": { description: The caller-visible graph with an ETag. }, "304": { description: The graph has not changed. }, "403": { description: node.read is required. }, "422": { description: Invalid filter. } } }
+  /topology/path:
+    get: { operationId: getTopologyPath, summary: "Shortest visible path between two nodes", x-permission: node.read, parameters: [{ name: from, in: query, required: true, schema: { type: string, format: uuid } }, { name: to, in: query, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Ordered node and link IDs or empty arrays when no path exists. }, "403": { description: node.read is required. }, "404": { description: A node is missing or outside the caller's scope. }, "422": { description: Both node IDs are required. } } }
+  /topology/neighbours/{id}:
+    get: { operationId: getTopologyNeighbours, summary: "Visible nodes and links within one to three hops", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { name: depth, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 3 } }], responses: { "200": { description: Focus subgraph. }, "403": { description: node.read is required. }, "404": { description: Node missing or outside the caller's scope. }, "422": { description: Depth must be from 1 to 3. } } }
+  /topology/layouts:
+    get: { operationId: listTopologyLayouts, summary: "List the caller's saved layouts", x-permission: node.read, responses: { "200": { description: Layouts. }, "403": { description: node.read is required. } } }
+    post: { operationId: createTopologyLayout, summary: "Save a named set of node positions", x-permission: node.read, responses: { "201": { description: Created and audited. }, "403": { description: node.read is required. }, "409": { description: Name is already used. }, "422": { description: Invalid name or positions. } } }
+  /topology/layouts/{id}:
+    delete: { operationId: deleteTopologyLayout, summary: "Delete one of the caller's saved layouts", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "204": { description: Deleted and audited. }, "403": { description: node.read is required. }, "404": { description: Layout not found. } } }
+  /topology/layouts/{id}/apply:
+    post: { operationId: applyTopologyLayout, summary: "Apply saved positions to writable nodes", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Number of writable nodes updated. }, "403": { description: node.write is required. }, "404": { description: Layout not found. } } }
 components:
   schemas:
     Status:
