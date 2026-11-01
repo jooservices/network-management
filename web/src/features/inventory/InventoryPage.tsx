@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/api/client'
 import { usePermissions } from '@/app/permissions'
-import { registerCommand } from '@/components/command-palette/registry'
 import { StatusBadge } from '@/ui/display/StatusBadge'
 import { NodeTypeIcon } from '@/ui/display/NodeTypeIcon'
 import { Icon } from '@/app/icons'
@@ -22,6 +21,9 @@ import type { StatusName } from '@/ui/display/StatusBadge'
 import {
   exportNodes,
   fetchNodes,
+  fetchZones,
+  versionEtag,
+  zonesKey,
   fetchSavedViews,
   inventoryQueryKey,
   savedViewsKey,
@@ -34,13 +36,23 @@ import { NodeEditorDialog } from './NodeEditorDialog'
 import styles from './inventory.module.css'
 
 const pageSize = 20
-const zones = ['Lab LAN', 'Servers', 'Workstations', 'Remote', 'Unassigned']
 const statuses: NodeStatus[] = ['online', 'degraded', 'offline', 'unknown', 'maintenance']
 const sortKeys = ['name', 'type', 'zone', 'status', 'ips', 'identity', 'tags'] as const
 type SortKey = (typeof sortKeys)[number]
 
+/** The router writes a text value that looks like a number (a cursor "20", a search "10") in quotes; read it back as text. */
+function unquote(value: string): string {
+  return /^".*"$/.test(value) ? value.slice(1, -1) : value
+}
+
+function readParams(search: string): URLSearchParams {
+  const params = new URLSearchParams()
+  for (const [key, value] of new URLSearchParams(search)) params.set(key, unquote(value))
+  return params
+}
+
 function readFilters(search: string): InventoryFilters {
-  const params = new URLSearchParams(search)
+  const params = readParams(search)
   const rawStatus = params.get('status') ?? ''
   const direction = params.get('dir') === 'desc' ? 'desc' : 'asc'
   const sort = params.get('sort') ?? 'name'
@@ -89,7 +101,7 @@ export function InventoryPage() {
   const queryClient = useQueryClient()
   const locationSearch = useRouterState({ select: (state) => state.location.searchStr })
   const filters = useMemo(() => readFilters(locationSearch), [locationSearch])
-  const searchParams = useMemo(() => new URLSearchParams(locationSearch), [locationSearch])
+  const searchParams = useMemo(() => readParams(locationSearch), [locationSearch])
   const { can } = usePermissions()
   const [selection, setSelection] = useState<{ search: string; ids: ReadonlySet<string> }>({
     search: locationSearch,
@@ -119,6 +131,11 @@ export function InventoryPage() {
     queryKey: [...inventoryQueryKey, filters],
     queryFn: () => fetchNodes(filters, pageSize),
   })
+  const zonesQuery = useQuery({ queryKey: zonesKey, queryFn: fetchZones })
+  const zones = useMemo(
+    () => (zonesQuery.data?.items ?? []).map((zone) => zone.name),
+    [zonesQuery.data],
+  )
   const viewsQuery = useQuery({ queryKey: savedViewsKey, queryFn: fetchSavedViews })
   const savedViews = useMemo(() => viewsQuery.data?.items ?? [], [viewsQuery.data?.items])
   const quickViews = (nodesQuery.data?.quick_views ?? []).filter((view) => view.available)
@@ -146,6 +163,15 @@ export function InventoryPage() {
     },
     [navigate, searchParams],
   )
+
+  const addRequested = searchParams.get('add') === '1'
+  const closeEditor = useCallback(() => {
+    setEditorOpen(false)
+    if (!addRequested) return
+    const next: Record<string, string> = Object.fromEntries(searchParams.entries())
+    delete next.add
+    void navigate({ to: '/inventory', search: next as never, replace: true })
+  }, [addRequested, navigate, searchParams])
 
   useEffect(() => {
     const nodeId = searchParams.get('node')
@@ -205,7 +231,7 @@ export function InventoryPage() {
         selectedNodes.map((node) =>
           api.request<InventoryNode>(path(node), {
             method: 'POST',
-            headers: { 'If-Match': `"${node.id}-v${node.version}"` },
+            headers: { 'If-Match': versionEtag(node) },
           }),
         ),
       )
@@ -231,7 +257,7 @@ export function InventoryPage() {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
-              'If-Match': `"${node.id}-v${node.version}"`,
+              'If-Match': versionEtag(node),
             },
             body: JSON.stringify(
               kind === 'tag' ? { tags: [...new Set([...node.tags, value])] } : { zone: value },
@@ -344,32 +370,6 @@ export function InventoryPage() {
         onNext: () => updateSearch({ cursor: nodesQuery.data?.next_cursor ?? '' }),
       }
     : undefined
-
-  useEffect(() => {
-    const removeAdd = registerCommand({
-      id: 'inventory.add-node',
-      label: t('actionsRegistry.addNode'),
-      permission: 'node.write',
-      run: () => setEditorOpen(true),
-    })
-    const removeByIp = registerCommand({
-      id: 'inventory.add-by-ip',
-      label: t('actionsRegistry.addByIp'),
-      permission: 'node.write',
-      run: () => setEditorOpen(true),
-    })
-    const removeImport = registerCommand({
-      id: 'inventory.import',
-      label: t('actionsRegistry.import'),
-      permission: 'node.write',
-      run: () => pushToast('info', t('actions.importUnavailable')),
-    })
-    return () => {
-      removeAdd()
-      removeByIp()
-      removeImport()
-    }
-  }, [t])
 
   const hasFilters = Boolean(
     filters.q || filters.zone || filters.type || filters.status || filters.tag || filters.archived,
@@ -674,7 +674,7 @@ export function InventoryPage() {
         onVisibleColumnsChange={onVisibleColumns}
       />
 
-      {editorOpen ? <NodeEditorDialog open onClose={() => setEditorOpen(false)} /> : null}
+      {editorOpen || addRequested ? <NodeEditorDialog open onClose={closeEditor} /> : null}
 
       <Dialog
         open={saveViewOpen}

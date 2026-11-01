@@ -731,17 +731,20 @@ func (s *Service) Views(ctx context.Context, p *identity.Principal) ([]SavedView
 		}
 		v.ID = id.String()
 		_ = json.Unmarshal(raw, &v.Filters)
+		v.IsDefault, _ = v.Filters[defaultKey].(bool)
+		delete(v.Filters, defaultKey)
 		out = append(out, v)
 	}
 	return out, rows.Err()
 }
 
 // CreateView saves the current filters under a name.
-func (s *Service) CreateView(ctx context.Context, p *identity.Principal, name string, filters map[string]any) (*SavedView, error) {
+func (s *Service) CreateView(ctx context.Context, p *identity.Principal, name string, filters map[string]any, makeDefault bool) (*SavedView, error) {
 	name = strings.TrimSpace(name)
 	if n := len([]rune(name)); n == 0 || n > 60 {
 		return nil, apierr.Field("name", "field_invalid", "The name must be 1 to 60 characters.")
 	}
+	delete(filters, defaultKey)
 	raw, _ := json.Marshal(filters)
 	id, _ := uuid.NewV7()
 	if _, err := s.pool.Exec(ctx, `INSERT INTO saved_views (id, user_id, name, filters) VALUES ($1,$2,$3,$4)`, id, p.UserID, name, raw); err != nil {
@@ -750,7 +753,63 @@ func (s *Service) CreateView(ctx context.Context, p *identity.Principal, name st
 		}
 		return nil, err
 	}
-	return &SavedView{ID: id.String(), Name: name, Filters: filters}, nil
+	if makeDefault {
+		if err := s.SetDefaultView(ctx, p, id.String()); err != nil {
+			return nil, err
+		}
+	}
+	return &SavedView{ID: id.String(), Name: name, Filters: filters, IsDefault: makeDefault}, nil
+}
+
+// defaultKey is the reserved key inside a stored view's filters that marks the person's default view.
+const defaultKey = "_default"
+
+// SetDefaultView makes one of the caller's views the one that opens first (and clears the mark on the others).
+func (s *Service) SetDefaultView(ctx context.Context, p *identity.Principal, id string) error {
+	uid, err := uuid.Parse(id)
+	if err != nil {
+		return apierr.NotFound
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	tag, err := tx.Exec(ctx, `UPDATE saved_views SET filters = (filters - '`+defaultKey+`') || CASE WHEN id=$2 THEN '{"`+defaultKey+`":true}'::jsonb ELSE '{}'::jsonb END WHERE user_id=$1`, p.UserID, uid)
+	if err != nil {
+		return err
+	}
+	var found bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM saved_views WHERE id=$1 AND user_id=$2)`, uid, p.UserID).Scan(&found); err != nil || !found || tag.RowsAffected() == 0 {
+		return apierr.NotFound
+	}
+	return tx.Commit(ctx)
+}
+
+// DeletePreview counts what deleting a node for good would remove, for the typed confirmation.
+func (s *Service) DeletePreview(ctx context.Context, p *identity.Principal, id string) (any, error) {
+	uid, err := uuid.Parse(id)
+	if err != nil || !p.Can("node.delete") {
+		return nil, apierr.NotFound
+	}
+	var out struct {
+		Credentials int `json:"credentials"`
+		Interfaces  int `json:"interfaces"`
+		Services    int `json:"services"`
+		History     int `json:"history"`
+		Links       int `json:"links"`
+	}
+	var exists bool
+	if err := s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM nodes WHERE id=$1),
+		(SELECT count(*) FROM credentials WHERE node_id=$1), (SELECT count(*) FROM interfaces WHERE node_id=$1), (SELECT count(*) FROM node_services WHERE node_id=$1),
+		(SELECT count(*) FROM audit_events WHERE target_type='node' AND target_id=$2), (SELECT count(*) FROM links WHERE a_node=$1 OR b_node=$1)`, uid, id).
+		Scan(&exists, &out.Credentials, &out.Interfaces, &out.Services, &out.History, &out.Links); err != nil {
+		return nil, err
+	}
+	if !exists {
+		return nil, apierr.NotFound
+	}
+	return &out, nil
 }
 
 // DeleteView removes one of the caller's views.

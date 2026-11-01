@@ -30,6 +30,17 @@ it('sends 401 to sign-in with the current path and 403 to the forbidden page', (
   expect(safeNextPath('/vault')).toBe('/vault')
 })
 
+it('keeps a refused save on its page: a 403 from a mutation does not open the forbidden page', () => {
+  const seen: string[] = []
+  registerErrorNavigator(
+    (target) => seen.push(target.to),
+    () => '/inventory',
+  )
+  handleApiError(new ApiError(403, { code: 'forbidden' }), 'mutation')
+  handleApiError(new ApiError(403, { code: 'forbidden' }), 'query')
+  expect(seen).toEqual(['/forbidden'])
+})
+
 it('shows the server toast with the request id and no stack text', async () => {
   const user = userEvent.setup()
   render(<ToastRegion />)

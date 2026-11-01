@@ -237,12 +237,29 @@ func (s *Service) ApplyImport(ctx context.Context, p *identity.Principal, format
 	return res, nil
 }
 
-// ExportCSV writes every node the caller can see as CSV.
-func (s *Service) ExportCSV(ctx context.Context, p *identity.Principal, w io.Writer) error {
+// listAll pages through every node the query matches (the list endpoint caps one page at 500).
+func (s *Service) listAll(ctx context.Context, p *identity.Principal, q Query) ([]*Node, error) {
+	q.Limit = 500
+	var out []*Node
+	for {
+		page, total, err := s.List(ctx, p, q)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, page...)
+		q.Offset += len(page)
+		if len(page) == 0 || q.Offset >= total {
+			return out, nil
+		}
+	}
+}
+
+// ExportCSV writes the nodes the caller can see and the query matches as CSV.
+func (s *Service) ExportCSV(ctx context.Context, p *identity.Principal, w io.Writer, q Query) error {
 	if p == nil || !p.Can("export") {
 		return apierr.Forbidden
 	}
-	nodes, _, err := s.List(ctx, p, Query{Limit: 500})
+	nodes, err := s.listAll(ctx, p, q)
 	if err != nil {
 		return err
 	}
@@ -263,11 +280,11 @@ func (s *Service) ExportCSV(ctx context.Context, p *identity.Principal, w io.Wri
 }
 
 // ExportJSON writes nodes and links the caller can see as JSON.
-func (s *Service) ExportJSON(ctx context.Context, p *identity.Principal, w io.Writer) error {
+func (s *Service) ExportJSON(ctx context.Context, p *identity.Principal, w io.Writer, q Query) error {
 	if p == nil || !p.Can("export") {
 		return apierr.Forbidden
 	}
-	nodes, _, err := s.List(ctx, p, Query{Limit: 500})
+	nodes, err := s.listAll(ctx, p, q)
 	if err != nil {
 		return err
 	}

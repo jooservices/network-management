@@ -20,7 +20,15 @@ import type {
   NodeTypeDefinition,
   VersionedNode,
 } from './api'
-import { fetchNodeTypes, nodeTypesKey } from './api'
+import {
+  fetchNodeTypes,
+  fetchZones,
+  nodeTypesKey,
+  normalizeNode,
+  toNodeInput,
+  versionEtag,
+  zonesKey,
+} from './api'
 import type { NodeType as UiNodeType } from '@/ui/display/NodeTypeIcon'
 import styles from './inventory.module.css'
 import { CatalogIdentityPicker } from './CatalogIdentityPicker'
@@ -158,7 +166,7 @@ export function NodeEditorDialog({
   onSaved?: (node: InventoryNode, result: VersionedNode) => void
   onEditedFields?: (fields: string[]) => void
 }) {
-  const { t } = useTranslation(['inventory', 'ui'])
+  const { t } = useTranslation(['inventory', 'ui', 'errors'])
   const queryClient = useQueryClient()
   const [form, setForm] = useState<FormState>(() => formFromProposal(node, proposal))
   const [nameError, setNameError] = useState('')
@@ -169,6 +177,7 @@ export function NodeEditorDialog({
   const formRef = useRef<HTMLFormElement>(null)
   const editedFields = useRef(new Set<string>())
   const nodeTypeQuery = useQuery({ queryKey: nodeTypesKey, queryFn: fetchNodeTypes, enabled: open })
+  const zonesQuery = useQuery({ queryKey: zonesKey, queryFn: fetchZones, enabled: open })
   const definitions = nodeTypeQuery.data?.items ?? []
   const selectedType = definitions.find((item) => item.id === form.type)
   const customFields = useMemo(() => selectedType?.fields ?? [], [selectedType])
@@ -196,18 +205,17 @@ export function NodeEditorDialog({
         fieldLocks: form.fieldLocks,
       }
       const path = node ? `/api/v1/nodes/${encodeURIComponent(node.id)}` : '/api/v1/nodes'
+      const fieldTypes = Object.fromEntries(customFields.map((field) => [field.id, field.type]))
       const response = await api.requestWithMetadata<InventoryNode>(path, {
         method: node ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...(node && etag ? { 'If-Match': etag } : {}),
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(toNodeInput(payload, node, fieldTypes)),
       })
-      return {
-        node: response.data,
-        etag: response.headers.get('ETag') ?? `"${response.data.id}-v${response.data.version}"`,
-      }
+      const saved = normalizeNode(response.data)
+      return { node: saved, etag: response.headers.get('ETag') ?? versionEtag(saved) }
     },
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ['inventory'] })
@@ -240,14 +248,22 @@ export function NodeEditorDialog({
       if (error instanceof ApiError && error.status === 422) {
         const validation = error.errors?.[0]
         // The server names the field ("name", "ips[1]", "custom.poe_budget_w"); an index points at one item of a list.
-        const rawField = (validation?.field ?? 'name').replace(/\[\d+\]$/, '')
+        const rawField = (validation?.field ?? 'name')
+          .replace(/^custom\./, '')
+          .replace(/^interfaces\[\d+\].*$/, 'mac')
+          .replace(/^services\[\d+\].*$/, 'services')
+          .replace(/\[\d+\]$/, '')
         const field = rawField === 'primaryIp' || rawField === 'primary_ip' ? 'ips' : rawField
         const message = validation?.message ?? error.detail ?? t('form.validationFailed')
         if (field === 'name') setNameError(message)
         else setFieldErrors((current) => ({ ...current, [field]: message }))
         return
       }
-      setFormError(t('form.saveFailed'))
+      setFormError(
+        error instanceof ApiError && error.status === 403
+          ? t('errors:forbiddenBody')
+          : t('form.saveFailed'),
+      )
     },
   })
 
@@ -323,6 +339,15 @@ export function NodeEditorDialog({
     save.mutate()
   }
 
+  const zoneOptions = [
+    ...new Set(
+      [
+        t('form.unassigned'),
+        ...(zonesQuery.data?.items ?? []).map((zone) => zone.name),
+        form.zone,
+      ].filter(Boolean),
+    ),
+  ].map((name) => ({ value: name, label: name }))
   const passwordWarning = /(?:password|secret|token)\s*[:=]\s*\S+/i.test(form.notes)
 
   return (
@@ -344,7 +369,7 @@ export function NodeEditorDialog({
         </>
       }
     >
-      <form ref={formRef} onSubmit={submit}>
+      <form ref={formRef} onSubmit={submit} noValidate>
         {conflict ? (
           <div className={styles.conflict} role="alert">
             <p>{t('detail.conflict')}</p>
@@ -388,9 +413,9 @@ export function NodeEditorDialog({
             />
           </Field>
           <Field label={formLabel(t('form.zone'), 'zone')} error={fieldErrors.zone}>
-            <Input
-              value={form.zone}
-              placeholder={t('form.unassigned')}
+            <Select
+              value={form.zone || t('form.unassigned')}
+              options={zoneOptions}
               onChange={(event) => update('zone', event.target.value)}
             />
           </Field>

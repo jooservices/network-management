@@ -45,6 +45,13 @@ func body(w http.ResponseWriter, r *http.Request, v any) bool {
 	return true
 }
 
+// listQuery reads the list filters shared by the node list and the exports.
+func listQuery(r *http.Request) Query {
+	q := r.URL.Query()
+	return Query{Q: q.Get("q"), Zone: q.Get("zone"), Type: q.Get("type"), Status: q.Get("status"), Tag: q.Get("tag"), Archived: q.Get("archived") == "true",
+		Sort: q.Get("sort"), Desc: q.Get("dir") == "desc"}
+}
+
 func etag(v int) string { return `"` + strconv.Itoa(v) + `"` }
 
 func ifMatch(r *http.Request) int {
@@ -74,8 +81,9 @@ func (s *Service) Routes(r chi.Router) {
 		q := r.URL.Query()
 		lim, _ := strconv.Atoi(q.Get("limit"))
 		off, _ := strconv.Atoi(q.Get("cursor"))
-		list, total, err := s.List(r.Context(), p, Query{Q: q.Get("q"), Zone: q.Get("zone"), Type: q.Get("type"), Status: q.Get("status"), Tag: q.Get("tag"), Archived: q.Get("archived") == "true",
-			Sort: q.Get("sort"), Desc: q.Get("dir") == "desc", Offset: off, Limit: lim})
+		qq := listQuery(r)
+		qq.Offset, qq.Limit = off, lim
+		list, total, err := s.List(r.Context(), p, qq)
 		if err != nil {
 			fail(w, err)
 			return
@@ -102,21 +110,23 @@ func (s *Service) Routes(r chi.Router) {
 		w.Header().Set("Location", "/api/v1/nodes/"+n.ID)
 		sendNode(w, 201, n)
 	}))
-	r.Get("/nodes/export", needs("export", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+	export := needs("export", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		if r.URL.Query().Get("format") == "json" {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Content-Disposition", `attachment; filename="network-management.json"`)
-			if err := s.ExportJSON(r.Context(), p, w); err != nil {
+			if err := s.ExportJSON(r.Context(), p, w, listQuery(r)); err != nil {
 				fail(w, err)
 			}
 			return
 		}
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		w.Header().Set("Content-Disposition", `attachment; filename="network-management-devices.csv"`)
-		if err := s.ExportCSV(r.Context(), p, w); err != nil {
+		if err := s.ExportCSV(r.Context(), p, w, listQuery(r)); err != nil {
 			fail(w, err)
 		}
-	}))
+	})
+	r.Get("/nodes/export", export)
+	r.Get("/nodes/export.csv", export)
 	r.Post("/nodes/import", needs("import", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		var in struct {
 			Format string `json:"format"`
@@ -396,18 +406,34 @@ func (s *Service) Routes(r chi.Router) {
 	}))
 	r.Post("/views", needs("node.read", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		var in struct {
-			Name    string         `json:"name"`
-			Filters map[string]any `json:"filters"`
+			Name      string         `json:"name"`
+			Filters   map[string]any `json:"filters"`
+			IsDefault bool           `json:"is_default"`
 		}
 		if !body(w, r, &in) {
 			return
 		}
-		v, err := s.CreateView(r.Context(), p, in.Name, in.Filters)
+		v, err := s.CreateView(r.Context(), p, in.Name, in.Filters, in.IsDefault)
 		if err != nil {
 			fail(w, err)
 			return
 		}
 		nhttp.WriteJSON(w, 201, v)
+	}))
+	r.Post("/views/{id}/default", needs("node.read", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		if err := s.SetDefaultView(r.Context(), p, chi.URLParam(r, "id")); err != nil {
+			fail(w, err)
+			return
+		}
+		w.WriteHeader(204)
+	}))
+	r.Get("/nodes/{id}/delete-preview", needs("node.delete", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		v, err := s.DeletePreview(r.Context(), p, chi.URLParam(r, "id"))
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		nhttp.WriteJSON(w, 200, v)
 	}))
 	r.Delete("/views/{id}", needs("node.read", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		if err := s.DeleteView(r.Context(), p, chi.URLParam(r, "id")); err != nil {

@@ -6,7 +6,7 @@ export const queryClient = new QueryClient({
     onError: (error) => handleApiError(error),
   }),
   mutationCache: new MutationCache({
-    onError: (error) => handleApiError(error),
+    onError: (error) => handleApiError(error, 'mutation'),
   }),
   defaultOptions: {
     queries: {

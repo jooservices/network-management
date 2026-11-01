@@ -116,8 +116,46 @@ function responseProblem(status: number, code: string, title: string, detail: st
   )
 }
 
+/** The server's request body (snake_case, services with proto, custom values) read into the shape the mock keeps. */
+function readInput(body: Record<string, unknown>): Partial<InventoryNode> {
+  const out: Partial<InventoryNode> = {}
+  for (const key of [
+    'name',
+    'type',
+    'zone',
+    'vendor',
+    'model',
+    'platform',
+    'serial',
+    'notes',
+    'tags',
+    'ips',
+  ] as const)
+    if (body[key] !== undefined) (out as Record<string, unknown>)[key] = body[key]
+  if (Array.isArray(body.ips)) out.primaryIp = (body.ips[0] as string | undefined) ?? null
+  if (body.identity_locked !== undefined) out.identityLocked = body.identity_locked as boolean
+  if (Array.isArray(body.services))
+    out.services = (
+      body.services as Array<{
+        port: number
+        proto: string
+        name: string
+        state: 'open' | 'closed'
+      }>
+    ).map((item) => ({
+      port: item.port,
+      protocol: item.proto,
+      name: item.name,
+      state: item.state,
+    }))
+  if (body.custom) out.customFields = body.custom as Record<string, string>
+  if (Array.isArray(body.interfaces))
+    out.mac = (body.interfaces as Array<{ mac: string }>)[0]?.mac ?? ''
+  return out
+}
+
 function etag(node: InventoryNode): string {
-  return `"${node.id}-v${node.version}"`
+  return `"${node.version}"`
 }
 
 function cloneNode(node: InventoryNode): InventoryNode {
@@ -286,6 +324,16 @@ export const inventoryHandlers = [
       },
     })
   }),
+  http.get('/api/v1/links', () => HttpResponse.json({ items: [] })),
+  http.get('/api/v1/zones', () =>
+    HttpResponse.json({
+      items: ['Lab LAN', 'Servers', 'Workstations', 'Remote', 'Unassigned'].map((name) => ({
+        id: name,
+        name,
+        node_count: nodes.filter((node) => node.zone === name).length,
+      })),
+    }),
+  ),
   http.get('/api/v1/nodes/:id', ({ params }) => {
     const node = nodes.find((item) => item.id === params.id)
     if (!node)
@@ -336,7 +384,7 @@ export const inventoryHandlers = [
     })
   }),
   http.post('/api/v1/nodes', async ({ request }) => {
-    const body = (await request.json()) as Partial<InventoryNode>
+    const body = readInput((await request.json()) as Record<string, unknown>)
     const name = body.name?.trim() ?? ''
     if (!name)
       return responseProblem(422, 'validation_failed', 'Invalid device', 'Enter a device name.')
@@ -409,7 +457,7 @@ export const inventoryHandlers = [
         'Changes conflict',
         'Someone else changed this node. Reload to see their changes.',
       )
-    const body = (await request.json()) as Partial<InventoryNode>
+    const body = readInput((await request.json()) as Record<string, unknown>)
     const name = body.name?.trim()
     if (
       name &&

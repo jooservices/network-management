@@ -118,6 +118,154 @@ export const inventoryQueryKey = ['inventory', 'nodes'] as const
 export const savedViewsKey = ['inventory', 'views'] as const
 export const nodeTypesKey = ['inventory', 'node-types'] as const
 
+type ServerNode = {
+  id: string
+  name: string
+  type: string
+  zone: string
+  zone_id: string
+  vendor: string
+  model: string
+  platform: string
+  serial: string
+  notes: string
+  tags: string[] | null
+  status: NodeStatus
+  origin: string
+  identity_locked: boolean
+  provenance: Record<string, { source: string; at: string }> | null
+  custom: Record<string, unknown> | null
+  version: number
+  archived: boolean
+  archived_at: string | null
+  archived_by: string
+  first_seen_at: string
+  last_seen_at: string | null
+  ips: Array<{ ip: string; primary: boolean }> | null
+  interfaces: Array<{ id: string; name: string; mac: string; speed: string; up: boolean }> | null
+  services: Array<{ port: number; proto: string; name: string; state: string }> | null
+}
+
+/** The server's node (snake_case, addresses as objects) in the shape the screens use. Mock data already has that shape. */
+export function normalizeNode(raw: InventoryNode | ServerNode): InventoryNode {
+  if (!('zone_id' in raw)) return raw
+  const ips = raw.ips ?? []
+  const interfaces = raw.interfaces ?? []
+  const discovered = Object.values(raw.provenance ?? {})
+    .filter((entry) => entry.source === 'discovery')
+    .map((entry) => entry.at)
+    .sort()
+  return {
+    id: raw.id,
+    name: raw.name,
+    type: raw.type,
+    zone: raw.zone,
+    status: raw.status,
+    ips: ips.map((item) => item.ip),
+    primaryIp: ips.find((item) => item.primary)?.ip ?? ips[0]?.ip ?? null,
+    vendor: raw.vendor,
+    model: raw.model,
+    platform: raw.platform,
+    tags: raw.tags ?? [],
+    archived: raw.archived,
+    archivedAt: raw.archived_at,
+    archivedBy: raw.archived_by || null,
+    version: raw.version,
+    lastSeen: raw.last_seen_at ?? raw.first_seen_at,
+    lastDiscovery: discovered.length ? discovered[discovered.length - 1]! : null,
+    identityLocked: raw.identity_locked,
+    identitySource: raw.origin,
+    mac: interfaces.find((item) => item.mac)?.mac ?? '',
+    serial: raw.serial,
+    notes: raw.notes,
+    services: (raw.services ?? []).map((item) => ({
+      port: item.port,
+      protocol: item.proto,
+      name: item.name,
+      state: item.state === 'closed' ? 'closed' : 'open',
+    })),
+    interfaces: interfaces.map((item) => ({
+      name: item.name,
+      mac: item.mac,
+      ips: [],
+      speed: item.speed,
+      state: item.up ? 'up' : 'down',
+    })),
+    customFields: Object.fromEntries(
+      Object.entries(raw.custom ?? {}).map(([key, value]) => [key, String(value ?? '')]),
+    ),
+    fieldProvenance: raw.provenance ?? {},
+  }
+}
+
+/** What the server accepts when a node is created or changed (only the fields that are set are sent). */
+export function toNodeInput(
+  node: Partial<InventoryNode>,
+  current?: InventoryNode,
+  fieldTypes: Record<string, string> = {},
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {}
+  for (const key of [
+    'name',
+    'type',
+    'zone',
+    'vendor',
+    'model',
+    'platform',
+    'serial',
+    'notes',
+    'tags',
+  ] as const)
+    if (node[key] !== undefined) body[key] = node[key]
+  if (node.ips !== undefined) body.ips = node.ips
+  if (node.identityLocked !== undefined) body.identity_locked = node.identityLocked
+  if (node.services !== undefined)
+    body.services = node.services.map((item) => ({
+      port: item.port,
+      proto: item.protocol,
+      name: item.name,
+      state: item.state,
+    }))
+  if (node.customFields !== undefined)
+    body.custom = Object.fromEntries(
+      Object.entries(node.customFields)
+        .filter(([, value]) => value !== '')
+        .map(([key, value]) => [key, fieldTypes[key] === 'number' ? Number(value) : value]),
+    )
+  if (node.mac !== undefined) {
+    const interfaces = (current?.interfaces ?? []).map((item) => ({
+      name: item.name,
+      mac: item.mac,
+      speed: item.speed,
+      up: item.state === 'up',
+    }))
+    if (interfaces.length) interfaces[0]!.mac = node.mac
+    else if (node.mac) interfaces.push({ name: 'eth0', mac: node.mac, speed: '', up: true })
+    if (interfaces.length || current) body.interfaces = interfaces
+  }
+  return body
+}
+
+/** The If-Match value for a node version (the server's ETag is the quoted version number). */
+export function versionEtag(node: Pick<InventoryNode, 'version'>): string {
+  return `"${node.version}"`
+}
+
+function normalizePage(raw: NodePage, offset: number, limit: number): NodePage {
+  const items = (raw.items as Array<InventoryNode | ServerNode>).map(normalizeNode)
+  return {
+    ...raw,
+    items,
+    next_cursor: raw.next_cursor ? raw.next_cursor : null,
+    previous_cursor:
+      raw.previous_cursor !== undefined
+        ? raw.previous_cursor
+        : offset > 0
+          ? String(Math.max(0, offset - limit))
+          : null,
+  }
+}
+
 export function fetchNodes(filters: InventoryFilters, limit = 20): Promise<NodePage> {
   const params = new URLSearchParams()
   for (const key of [
@@ -140,32 +288,101 @@ export function fetchNodes(filters: InventoryFilters, limit = 20): Promise<NodeP
     if (value) params.set(key, value)
   }
   params.set('limit', String(limit))
-  return api.request<NodePage>(`/api/v1/nodes?${params.toString()}`)
+  const offset = Number(filters.cursor) || 0
+  return api
+    .request<NodePage>(`/api/v1/nodes?${params.toString()}`)
+    .then((page) => normalizePage(page, offset, limit))
 }
 
 export async function fetchNode(id: string): Promise<VersionedNode> {
-  const response = await api.requestWithMetadata<InventoryNode>(
+  const response = await api.requestWithMetadata<InventoryNode | ServerNode>(
     `/api/v1/nodes/${encodeURIComponent(id)}`,
   )
+  const node = normalizeNode(response.data)
+  return { node, etag: response.headers.get('ETag') ?? versionEtag(node) }
+}
+
+type StatusCheck = { name: string; status: string; detail: string }
+type ServerStatus = {
+  state: NodeStatus
+  reason_text?: string
+  since?: string
+  checks: Array<{
+    kind: string
+    port: number
+    last_ok: boolean | null
+    last_latency_ms: number | null
+    last_at: string | null
+    disabled: boolean
+  }>
+}
+
+export async function fetchNodeStatus(
+  id: string,
+): Promise<{ status: NodeStatus; reason?: string; checks: StatusCheck[] }> {
+  const raw = await api.request<ServerStatus | { status: NodeStatus; checks: StatusCheck[] }>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/status`,
+  )
+  if ('status' in raw) return raw
   return {
-    node: response.data,
-    etag: response.headers.get('ETag') ?? `"${response.data.id}-v${response.data.version}"`,
+    status: raw.state,
+    reason: raw.reason_text || undefined,
+    checks: raw.checks.map((check) => ({
+      name: check.port ? `${check.kind.toUpperCase()} ${check.port}` : check.kind.toUpperCase(),
+      status: check.disabled
+        ? 'unknown'
+        : check.last_ok === null
+          ? 'unknown'
+          : check.last_ok
+            ? 'passing'
+            : 'failing',
+      detail: check.disabled
+        ? 'Check turned off'
+        : check.last_ok === null
+          ? 'Not checked yet'
+          : check.last_ok
+            ? `Replied in ${check.last_latency_ms ?? 0} ms`
+            : 'No reply',
+    })),
   }
 }
 
-export function fetchNodeStatus(id: string): Promise<{
-  status: NodeStatus
-  checks: Array<{ name: string; status: string; detail: string }>
-}> {
-  return api.request<{
-    status: NodeStatus
-    checks: Array<{ name: string; status: string; detail: string }>
-  }>(`/api/v1/nodes/${encodeURIComponent(id)}/status`)
+export type NodeHistory = { id: string; actor: string; action: string; detail: string; at: string }
+type AuditEntry = {
+  id: number
+  at: string
+  actor_name: string
+  action: string
+  detail: Record<string, unknown> | null
+}
+export async function fetchNodeHistory(id: string): Promise<{ items: NodeHistory[] }> {
+  const raw = await api.request<{ items: Array<NodeHistory | AuditEntry> }>(
+    `/api/v1/nodes/${encodeURIComponent(id)}/history`,
+  )
+  return {
+    items: raw.items.map((item) =>
+      'actor_name' in item
+        ? {
+            id: String(item.id),
+            actor: item.actor_name,
+            action: item.action,
+            detail: Object.entries(item.detail ?? {})
+              .map(
+                ([key, value]) =>
+                  `${key}: ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`,
+              )
+              .join(', '),
+            at: item.at,
+          }
+        : item,
+    ),
+  }
 }
 
-export type NodeHistory = { id: string; actor: string; action: string; detail: string; at: string }
-export function fetchNodeHistory(id: string): Promise<{ items: NodeHistory[] }> {
-  return api.request<{ items: NodeHistory[] }>(`/api/v1/nodes/${encodeURIComponent(id)}/history`)
+export type ZoneSummary = { id: string; name: string; node_count: number }
+export const zonesKey = ['inventory', 'zones'] as const
+export function fetchZones(): Promise<{ items: ZoneSummary[] }> {
+  return api.request<{ items: ZoneSummary[] }>('/api/v1/zones')
 }
 
 export function fetchSavedViews(): Promise<{
@@ -175,8 +392,31 @@ export function fetchSavedViews(): Promise<{
   return api.request<{ items: SavedView[]; quick_views: NodePage['quick_views'] }>('/api/v1/views')
 }
 
-export function fetchNodeTypes(): Promise<{ items: NodeTypeDefinition[] }> {
-  return api.request<{ items: NodeTypeDefinition[] }>('/api/v1/node-types')
+type ServerNodeType = {
+  id: string
+  label: string
+  fields: Array<{ key: string; label: string; type: string; options?: string[] }>
+}
+export async function fetchNodeTypes(): Promise<{ items: NodeTypeDefinition[] }> {
+  const raw = await api.request<{ items: Array<NodeTypeDefinition | ServerNodeType> }>(
+    '/api/v1/node-types',
+  )
+  return {
+    items: raw.items.map((item) => ({
+      id: item.id,
+      label: item.label,
+      fields: item.fields.map((field) =>
+        'key' in field
+          ? {
+              id: field.key,
+              label: field.label,
+              type: field.type === 'number' || field.type === 'select' ? field.type : 'text',
+              options: field.options,
+            }
+          : field,
+      ),
+    })),
+  }
 }
 
 export function searchCatalogModelIdentities(query: string): Promise<{
@@ -203,4 +443,51 @@ export async function exportNodes(filters: InventoryFilters, columns: string[]):
     headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1] ?? 'inventory.csv'
   anchor.click()
   URL.revokeObjectURL(url)
+}
+
+export type NodeNeighbour = {
+  linkId: string
+  nodeId: string
+  name: string
+  localPort: string
+  remotePort: string
+  speed: string
+  down: boolean
+}
+
+type ServerLink = {
+  id: string
+  a: string
+  b: string
+  a_port: string
+  b_port: string
+  speed: string
+  hidden: boolean
+  down: boolean
+}
+
+/** The devices this one is linked to, with the port on each side. */
+export async function fetchNodeNeighbours(id: string): Promise<{ items: NodeNeighbour[] }> {
+  const links = await api.request<{ items: ServerLink[] }>('/api/v1/links')
+  const mine = links.items.filter((link) => !link.hidden && (link.a === id || link.b === id))
+  if (!mine.length) return { items: [] }
+  const nodes = await api.request<{ items: Array<{ id: string; name: string }> }>(
+    '/api/v1/nodes?limit=500',
+  )
+  const names = new Map(nodes.items.map((node) => [node.id, node.name]))
+  return {
+    items: mine.map((link) => {
+      const outgoing = link.a === id
+      const otherId = outgoing ? link.b : link.a
+      return {
+        linkId: link.id,
+        nodeId: otherId,
+        name: names.get(otherId) ?? otherId,
+        localPort: outgoing ? link.a_port : link.b_port,
+        remotePort: outgoing ? link.b_port : link.a_port,
+        speed: link.speed,
+        down: link.down,
+      }
+    }),
+  }
 }
