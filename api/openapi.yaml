@@ -95,6 +95,11 @@ paths:
     post: { operationId: retirePlatforms, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
   /catalog/platforms/{id}/restore:
     post: { operationId: restorePlatforms, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+  /tokens:
+    get: { operationId: listTokens, summary: "The caller's API tokens (state, permissions, last use); ?user=all lists everyone's with an owner column (users.write)", x-permission: tokens.manage, responses: { "200": { description: OK. } } }
+    post: { operationId: createToken, summary: "Create an API token; the value (nmt_...) is returned once. Permissions must be a subset of the caller's; credential.reveal, vault.admin and tokens.manage are never grantable", x-permission: tokens.manage, responses: { "201": { description: Created; includes the token value once. }, "422": { description: Invalid, or permission_not_grantable. } } }
+  /tokens/{id}:
+    delete: { operationId: revokeToken, summary: "Revoke a token at once (own tokens; others need users.write)", x-permission: tokens.manage, responses: { "204": { description: Revoked. }, "404": { description: Not found. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }

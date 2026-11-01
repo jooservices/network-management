@@ -227,6 +227,8 @@ type Principal struct {
 	Grants      []Grant
 	sessionHash []byte
 	csrfHash    []byte
+	// TokenID is set when the request was made with an API token instead of a session.
+	TokenID string
 }
 
 // Actor is how the principal appears in the audit log.
@@ -320,22 +322,33 @@ func (s *Service) Authenticate(ctx context.Context, r *http.Request) (*Principal
 		return nil, ErrSessionRevoked
 	}
 	p := &Principal{UserID: uid.String(), sessionHash: h, csrfHash: csrf}
+	if err := s.fillPrincipal(ctx, p, uid); err != nil {
+		return nil, err
+	}
+	if now.Sub(lastSeen) > time.Minute { // write last_seen at most once per minute
+		_, _ = s.pool.Exec(ctx, `UPDATE sessions SET last_seen_at=$2 WHERE id_hash=$1`, h, now)
+	}
+	return p, nil
+}
+
+// fillPrincipal loads the person and the roles they hold into p.
+func (s *Service) fillPrincipal(ctx context.Context, p *Principal, uid uuid.UUID) error {
 	if err := s.pool.QueryRow(ctx, `SELECT email, display_name, state, totp_enabled FROM users WHERE id=$1`, uid).Scan(&p.Email, &p.Name, &p.State, &p.TOTPEnabled); err != nil {
-		return nil, ErrNoSession
+		return ErrNoSession
 	}
 	if p.State == "disabled" {
-		return nil, ErrSessionRevoked
+		return ErrSessionRevoked
 	}
 	rows, err := s.pool.Query(ctx, `SELECT a.role, a.scope_type, a.scope_value, r.permissions, r.requires_totp FROM role_assignments a JOIN roles r ON r.name=a.role WHERE a.user_id=$1 ORDER BY a.id`, uid)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var g Grant
 		var perms []string
 		if err := rows.Scan(&g.Role, &g.ScopeType, &g.ScopeValue, &perms, &g.RequiresTOTP); err != nil {
-			return nil, err
+			return err
 		}
 		g.Permissions = map[string]bool{}
 		for _, x := range perms {
@@ -343,10 +356,7 @@ func (s *Service) Authenticate(ctx context.Context, r *http.Request) (*Principal
 		}
 		p.Grants = append(p.Grants, g)
 	}
-	if now.Sub(lastSeen) > time.Minute { // write last_seen at most once per minute
-		_, _ = s.pool.Exec(ctx, `UPDATE sessions SET last_seen_at=$2 WHERE id_hash=$1`, h, now)
-	}
-	return p, rows.Err()
+	return rows.Err()
 }
 
 // CSRFValid checks the double-submit token against the cookie and the hash stored with the session.
