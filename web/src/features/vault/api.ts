@@ -63,19 +63,12 @@ export type VaultFilters = {
   nodeId?: string
 }
 
+// The vault stores one secret per credential. SNMP v3 packs its two passphrases and protocols into one JSON document.
 export type CredentialInput = {
   label: string
   kind: CredentialKind
   username: string
-  service?: string
-  password?: string
-  private_key?: string
-  auth_secret?: string
-  privacy_secret?: string
-  auth_protocol?: string
-  privacy_protocol?: string
-  api_key?: string
-  notes?: string
+  secret: string
 }
 
 export type ProfileInput = {
@@ -87,9 +80,6 @@ export type ProfileInput = {
   scope: { subnets: string[]; zones: string[]; tags: string[] }
   enabled: boolean
   secret?: string
-  auth_secret?: string
-  privacy_secret?: string
-  secret_kind?: 'password' | 'private_key'
 }
 
 export type VaultStatus = { unlocked: boolean; vaultLocked?: boolean }
@@ -114,18 +104,48 @@ export const vaultKeys = {
   revealReasons: ['vault', 'reveal-reasons'] as const,
 }
 
-function queryString(filters: VaultFilters): string {
-  const query = new URLSearchParams()
-  for (const key of ['kind', 'zoneId', 'nodeId', 'health'] as const) {
-    const value = filters[key]
-    if (value) query.set(key, value)
-  }
-  const value = query.toString()
-  return value ? `?${value}` : ''
+// What the server sends for a credential (internal/vault.Credential); the page types add a few derived fields.
+type WireCredential = {
+  id: string
+  node_id: string
+  node_name: string
+  label: string
+  kind: CredentialKind
+  username: string
+  version: number
+  rotated_at: string
+  age_days: number
+  rotation_overdue: boolean
+  last_revealed_at: string | null
+  last_revealed_by: string
+  health: CredentialHealth[] | null
 }
 
-export function fetchNodeCredentials(nodeId: string): Promise<CredentialMetadata[]> {
-  return api.request(`/api/v1/nodes/${encodeURIComponent(nodeId)}/credentials`)
+function fromWire(item: WireCredential, zoneByNode?: Map<string, string>): CredentialMetadata {
+  return {
+    id: item.id,
+    node_id: item.node_id,
+    node_name: item.node_name,
+    zone_id: zoneByNode?.get(item.node_id) ?? '',
+    service: '',
+    label: item.label,
+    kind: item.kind,
+    username: item.username,
+    version: item.version,
+    age_days: item.age_days,
+    updated_at: item.rotated_at,
+    rotation_overdue: item.rotation_overdue,
+    last_revealed_by: item.last_revealed_by || null,
+    last_revealed_at: item.last_revealed_at,
+    health: item.health ?? [],
+  }
+}
+
+export async function fetchNodeCredentials(nodeId: string): Promise<CredentialMetadata[]> {
+  const result = await api.request<{ items: WireCredential[] }>(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/credentials`,
+  )
+  return result.items.map((item) => fromWire(item))
 }
 
 export function fetchVaultStatus(): Promise<VaultStatus> {
@@ -136,7 +156,7 @@ export function unlockVault(code: string): Promise<VaultStatus> {
   return api.request('/api/v1/vault/unlock', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code }),
+    body: JSON.stringify({ totp_code: code }),
   })
 }
 
@@ -144,47 +164,151 @@ export function lockVault(): Promise<void> {
   return api.request('/api/v1/vault/lock', { method: 'POST' })
 }
 
-export function fetchVaultCredentials(filters: VaultFilters): Promise<CredentialMetadata[]> {
-  return api.request(`/api/v1/vault/credentials${queryString(filters)}`)
+// The server lists every credential the person may read; the filters are applied here, on metadata only.
+export async function fetchVaultCredentials(filters: VaultFilters): Promise<CredentialMetadata[]> {
+  const [result, nodes] = await Promise.all([
+    api.request<{ items: WireCredential[] }>('/api/v1/vault/credentials'),
+    filters.zoneId ? fetchVaultNodes() : Promise.resolve([] as VaultNode[]),
+  ])
+  const zoneByNode = new Map(nodes.map((node) => [node.id, node.zone_id]))
+  return result.items
+    .map((item) => fromWire(item, zoneByNode))
+    .filter(
+      (item) =>
+        (!filters.kind || item.kind === filters.kind) &&
+        (!filters.nodeId || item.node_id === filters.nodeId) &&
+        (!filters.zoneId || item.zone_id === filters.zoneId) &&
+        (!filters.health || item.health.includes(filters.health as CredentialHealth)),
+    )
 }
 
-export function fetchCredentialProfiles(): Promise<CredentialProfile[]> {
-  return api.request('/api/v1/vault/profiles')
+type WireProfile = {
+  id: string
+  name: string
+  kind: string
+  zone_scope: string
+  priority: number
+  username: string
+  params: Record<string, unknown> | null
 }
 
-export function fetchCredentialVersions(credentialId: string): Promise<CredentialVersion[]> {
-  return api.request(`/api/v1/credentials/${encodeURIComponent(credentialId)}/versions`)
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+
+function profileFromWire(item: WireProfile): CredentialProfile {
+  const params = item.params ?? {}
+  const zones = item.zone_scope ? [item.zone_scope] : []
+  const subnets = strings(params.subnets)
+  const tags = strings(params.tags)
+  return {
+    id: item.id,
+    name: item.name,
+    protocol: item.kind,
+    scope_summary: [
+      ...subnets,
+      ...zones.map((zone) => `Zone: ${zone}`),
+      ...tags.map((tag) => `#${tag}`),
+    ].join(', '),
+    priority: item.priority,
+    enabled: params.enabled !== false,
+    last_success_at: null,
+    success_count: 0,
+    pinned_nodes: [],
+    failing: false,
+    username: item.username,
+    auth_protocol: typeof params.auth_protocol === 'string' ? params.auth_protocol : '',
+    privacy_protocol: typeof params.privacy_protocol === 'string' ? params.privacy_protocol : '',
+    scope: { subnets, zones, tags },
+  }
 }
 
-export function fetchVaultNodes(): Promise<VaultNode[]> {
-  return api
-    .request<VaultNode[] | { items: VaultNode[] }>('/api/v1/nodes')
-    .then((result) => (Array.isArray(result) ? result : result.items))
+export async function fetchCredentialProfiles(): Promise<CredentialProfile[]> {
+  const result = await api.request<{ items: WireProfile[] }>('/api/v1/vault/profiles')
+  return result.items.map(profileFromWire)
+}
+
+// The server keeps one zone per profile plus free-form params; subnets, tags and the on/off switch live in params.
+function profileBody(input: Partial<ProfileInput>, current?: CredentialProfile) {
+  const body: Record<string, unknown> = {}
+  if (input.name !== undefined) body.name = input.name
+  if (input.username !== undefined) body.username = input.username
+  const scope = input.scope ?? current?.scope
+  if (scope) body.zone_scope = scope.zones[0] ?? ''
+  if (input.scope || input.enabled !== undefined || input.auth_protocol !== undefined) {
+    body.params = {
+      enabled: input.enabled ?? current?.enabled ?? true,
+      subnets: scope?.subnets ?? [],
+      tags: scope?.tags ?? [],
+      auth_protocol: input.auth_protocol ?? current?.auth_protocol ?? '',
+      privacy_protocol: input.privacy_protocol ?? current?.privacy_protocol ?? '',
+    }
+  }
+  if (input.secret) body.secret = input.secret
+  return body
+}
+
+export function createProfile(input: ProfileInput): Promise<unknown> {
+  return api.request('/api/v1/vault/profiles', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...profileBody(input), kind: input.protocol }),
+  })
+}
+
+export async function updateProfile(
+  current: CredentialProfile,
+  input: Partial<ProfileInput>,
+): Promise<CredentialProfile> {
+  const result = await api.request<WireProfile>(
+    `/api/v1/vault/profiles/${encodeURIComponent(current.id)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profileBody(input, current)),
+    },
+  )
+  return profileFromWire(result)
+}
+
+export async function fetchCredentialVersions(credentialId: string): Promise<CredentialVersion[]> {
+  const result = await api.request<{ items: CredentialVersion[] }>(
+    `/api/v1/credentials/${encodeURIComponent(credentialId)}/versions`,
+  )
+  return result.items
+}
+
+export async function fetchVaultNodes(): Promise<VaultNode[]> {
+  const result = await api.request<{ items: VaultNode[] }>('/api/v1/nodes?limit=500')
+  return result.items
 }
 
 export function fetchVaultNode(nodeId: string): Promise<VaultNode> {
   return api.request(`/api/v1/nodes/${encodeURIComponent(nodeId)}`)
 }
 
-export function fetchRevealReasons(): Promise<string[]> {
-  return api.request('/api/v1/me/reveal-reasons')
+export async function fetchRevealReasons(): Promise<string[]> {
+  return (await api.request<{ items: string[] }>('/api/v1/me/reveal-reasons')).items
 }
 
 export function revealCredential(
   credentialId: string,
-  field: string,
+  _field: string, // one secret per credential today; kept so callers name what they reveal
   reason: string,
   authenticatorCode?: string,
 ): Promise<RevealResult> {
   return api.request(`/api/v1/credentials/${encodeURIComponent(credentialId)}/reveal`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ field, reason, authenticator_code: authenticatorCode }),
+    body: JSON.stringify({ reason, totp_code: authenticatorCode }),
   })
 }
 
+// The key file is missing on the server (503). A person who has not yet unlocked the page gets 423 instead.
 export function isVaultLockedError(error: unknown): boolean {
-  return error instanceof ApiError && (error.vaultLocked || error.code === 'vault_locked')
+  return (
+    error instanceof ApiError &&
+    (error.vaultLocked || (error.code === 'vault_locked' && error.status !== 423))
+  )
 }
 
 export function isVaultSessionLocked(error: unknown): boolean {

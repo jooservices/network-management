@@ -206,6 +206,7 @@ func run() error {
 			g.Use(ident.Protect)
 			inventory.New(pool, bus).Routes(g)
 			vlt := vault.New(pool, kek, ident, nil)
+			vlt.Prober = prober
 			vlt.Routes(g)
 			inv := inventory.New(pool, bus)
 			hv := hypervisor.New(pool, inv, vlt, bus, nil)

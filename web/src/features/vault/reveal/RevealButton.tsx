@@ -45,7 +45,8 @@ export function RevealButton({
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [authenticatorCode, setAuthenticatorCode] = useState('')
-  const [stepUp, setStepUp] = useState(false)
+  // The server wants a fresh authenticator code for every reveal, so the field is always there.
+  const [stepUp, setStepUp] = useState(true)
   const [error, setError] = useState('')
   const [secret, setSecret] = useState<string | null>(null)
   const [secondsLeft, setSecondsLeft] = useState(30)
@@ -67,6 +68,8 @@ export function RevealButton({
       ? (disabledHint ?? t('permissionReveal'))
       : undefined
 
+  const reasonProblem = error !== '' && error === t('reveal.reasonRequired')
+
   function clearSecret() {
     setSecret(null)
     setShowValue(false)
@@ -79,7 +82,7 @@ export function RevealButton({
     setOpen(false)
     setReason('')
     setAuthenticatorCode('')
-    setStepUp(false)
+    setStepUp(true)
     setError('')
     setBusy(false)
   }
@@ -217,7 +220,7 @@ export function RevealButton({
             <Field
               label={t('reveal.reason')}
               hint={t('reveal.reasonHint')}
-              error={error.includes('reason') ? error : undefined}
+              error={reasonProblem ? error : undefined}
             >
               <Input
                 value={reason}
@@ -258,7 +261,7 @@ export function RevealButton({
                 />
               </Field>
             ) : null}
-            {error ? (
+            {error && !reasonProblem ? (
               <div className={styles.formError} role="alert">
                 {error}
                 {error === t('totpRequired') ? (

@@ -19,6 +19,7 @@ import (
 	"github.com/jooservices/network-management/internal/platform/apierr"
 	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/secret"
+	"github.com/jooservices/network-management/internal/status"
 )
 
 // Kinds of credential.
@@ -38,6 +39,8 @@ type Service struct {
 	reveal map[string][]time.Time // per person: when they revealed lately (rate limit)
 	// RevealPerMinute is how many secrets one person may reveal per minute (default 5).
 	RevealPerMinute int
+	// Prober answers the "test this profile" button. Optional.
+	Prober status.Prober
 }
 
 // New returns the vault. now may be nil.
@@ -63,6 +66,8 @@ type Credential struct {
 	Overdue        bool       `json:"rotation_overdue"`
 	LastRevealedAt *time.Time `json:"last_revealed_at"`
 	LastRevealedBy string     `json:"last_revealed_by"`
+	// Health lists what is wrong with the secret: weak, reused or expired. It is computed on the server; the secret itself is not sent.
+	Health []string `json:"health"`
 }
 
 // Input creates a credential.
@@ -148,6 +153,7 @@ func (s *Service) scan(r pgx.Row) (Credential, error) {
 	c.ID, c.NodeID = id.String(), nid.String()
 	c.AgeDays = int(s.now().Sub(c.RotatedAt).Hours() / 24)
 	c.Overdue = c.AgeDays > RotationDueDays
+	c.Health = []string{}
 	return c, nil
 }
 
@@ -174,7 +180,10 @@ func (s *Service) ForNode(ctx context.Context, p *identity.Principal, nodeID str
 		}
 		out = append(out, c)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, s.attachHealth(ctx, out)
 }
 
 // Create stores a new credential on a node.
@@ -356,8 +365,11 @@ func (s *Service) Versions(ctx context.Context, p *identity.Principal, id string
 	return out, rows.Err()
 }
 
-// Restore makes an old version the newest one (the history only grows).
+// Restore makes an old version the newest one (the history only grows). Only an Owner (vault.admin) may do it.
 func (s *Service) Restore(ctx context.Context, p *identity.Principal, id string, version int) (*Credential, error) {
+	if !p.Can("vault.admin") {
+		return nil, apierr.Forbidden
+	}
 	cid, err := uuid.Parse(id)
 	if err != nil {
 		return nil, apierr.NotFound
@@ -532,5 +544,8 @@ func (s *Service) All(ctx context.Context, p *identity.Principal) ([]Credential,
 		}
 		out = append(out, c)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, s.attachHealth(ctx, out)
 }

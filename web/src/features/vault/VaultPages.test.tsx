@@ -4,7 +4,7 @@ import { HttpResponse, http } from 'msw'
 import { beforeEach, expect, it } from 'vitest'
 import { viewerMe } from '@/mocks/personas'
 import { server } from '@/mocks/server'
-import { vaultHandlers, vaultMockState } from '@/mocks/vault'
+import { vaultHandlers } from '@/mocks/vault'
 import { renderApp } from '@/test/renderApp'
 
 // The settings screens mock GET /vault/status too; in these tests the vault page's own handlers must answer.
@@ -29,8 +29,6 @@ it('unlocks the Vault, keeps URL filters in sync and never caches a revealed sec
   await user.click(within(row).getByRole('button', { name: 'Reveal' }))
   const dialog = screen.getByRole('dialog', { name: 'Reveal secret' })
   await user.type(screen.getByLabelText(/Reason/), 'Ticket review for firmware')
-  await user.click(within(dialog).getByRole('button', { name: 'Reveal secret' }))
-  await screen.findByText('Confirm your identity with a fresh authenticator code.')
   await user.type(screen.getByLabelText('Authenticator code'), '123456')
   await user.click(within(dialog).getByRole('button', { name: 'Reveal secret' }))
   const revealed = await screen.findByTestId('revealed-c1')
@@ -41,16 +39,7 @@ it('unlocks the Vault, keeps URL filters in sync and never caches a revealed sec
 })
 
 it('prompts for an unlock code when credentials answer with 423 vault_locked', async () => {
-  server.use(
-    http.get('/api/v1/vault/status', () => HttpResponse.json({ unlocked: true })),
-    http.get('/api/v1/vault/credentials', () => {
-      if (vaultMockState.unlocked) return HttpResponse.json(vaultMockState.credentials)
-      return HttpResponse.json(
-        { type: 'about:blank', status: 423, title: 'Vault is locked', code: 'vault_locked' },
-        { status: 423, headers: { 'content-type': 'application/problem+json' } },
-      )
-    }),
-  )
+  server.use(http.get('/api/v1/vault/status', () => HttpResponse.json({ unlocked: true })))
   const user = userEvent.setup()
   const app = renderApp('/vault')
   render(app.element)
@@ -115,13 +104,15 @@ it('shows the public community warning and saves a credential profile', async ()
   await user.click(screen.getByRole('button', { name: 'Add profile' }))
   await user.selectOptions(screen.getByLabelText('Protocol'), 'snmp-v2c')
   await user.type(screen.getByLabelText('Name'), 'lab-public-test')
-  await user.type(screen.getByLabelText('Username'), 'public')
-  await user.type(screen.getByLabelText('Community string'), 'private-community-value')
+  await user.type(screen.getByLabelText('Community string'), 'public')
   expect(
     screen.getByText(
       'The public community is widely known and leaves SNMP v2c devices exposed. Set a private community string before saving.',
     ),
   ).toBeInTheDocument()
+  await user.clear(screen.getByLabelText('Community string'))
+  await user.type(screen.getByLabelText('Community string'), 'private-community-value')
+  expect(screen.queryByText(/public community is widely known/)).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Save profile' }))
   expect(await screen.findByText('Profile saved')).toBeInTheDocument()
   expect(screen.getByText('lab-public-test')).toBeInTheDocument()
@@ -145,7 +136,7 @@ it('keeps SNMP v3 profile secrets empty when editing', async () => {
 it('shows the device empty state and a permission hint to a read-only viewer', async () => {
   server.use(
     http.get('/api/v1/me', () => HttpResponse.json(viewerMe)),
-    http.get('/api/v1/nodes/:nodeId/credentials', () => HttpResponse.json([])),
+    http.get('/api/v1/nodes/:nodeId/credentials', () => HttpResponse.json({ items: [] })),
   )
   const app = renderApp('/vault/node/n1')
   render(app.element)
@@ -174,7 +165,7 @@ it('shows a plain retry error and recovers when the credential request succeeds'
           },
         )
       }
-      return HttpResponse.json([])
+      return HttpResponse.json({ items: [] })
     }),
   )
   const user = userEvent.setup()

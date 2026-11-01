@@ -6,7 +6,7 @@ import { CopyButton } from '@/ui/form/CopyButton'
 import { UiIcon } from '@/ui/icons'
 import { ConfirmDialog, Dialog } from '@/ui/overlay/Dialog'
 
-// The token value exists only in this component's props. Closing, by any route, asks first.
+// The token value exists only in this component's props. Closing by Escape or the X asks first; "I have copied it" is the person saying so.
 export function TokenResultDialog({ value, onClose }: { value: string; onClose: () => void }) {
   const { t } = useTranslation('tokens')
   const [asking, setAsking] = useState(false)
@@ -33,7 +33,7 @@ export function TokenResultDialog({ value, onClose }: { value: string; onClose: 
       title={t('result.title')}
       onClose={() => setAsking(true)}
       footer={
-        <Button variant="primary" onClick={() => setAsking(true)}>
+        <Button variant="primary" onClick={onClose}>
           {t('result.done')}
         </Button>
       }

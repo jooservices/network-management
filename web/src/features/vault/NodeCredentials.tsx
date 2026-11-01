@@ -66,7 +66,6 @@ export function NodeCredentials({
     queryKey: vaultKeys.nodeCredentials(nodeId),
     queryFn: () => fetchNodeCredentials(nodeId) as Promise<NodeCredentialResponse>,
   })
-  const node = useQuery({ queryKey: vaultKeys.node(nodeId), queryFn: () => fetchVaultNode(nodeId) })
   const versions = useQuery({
     queryKey: vaultKeys.versions(selected?.id ?? ''),
     queryFn: () => fetchCredentialVersions(selected?.id ?? ''),
@@ -78,7 +77,6 @@ export function NodeCredentials({
   const viewer = role === 'Viewer'
   const locked = lockedByResponse || carriedLocked(query.data) || isVaultLockedError(query.error)
   const data = normalized(query.data)
-  const services = node.data?.services ?? []
 
   async function refresh() {
     await Promise.all([
@@ -317,7 +315,6 @@ export function NodeCredentials({
         open={form !== null}
         mode={form ?? 'add'}
         nodeId={nodeId}
-        services={services}
         credential={selected}
         locked={locked}
         canWrite={writeAllowed}

@@ -178,7 +178,12 @@ paths:
   /vault/profiles/reorder:
     post: { operationId: reorderCredentialProfiles, summary: "Set the priority order by id list", x-permission: credential.write, responses: { "200": { description: OK. } } }
   /vault/profiles/{id}:
+    patch: { operationId: updateCredentialProfile, summary: "Change a profile: name, username, zone_scope, params (enabled, subnets, tags, protocols) and optionally a new secret", x-permission: credential.write, responses: { "200": { description: The profile. }, "404": { description: Unknown profile. }, "409": { description: Name taken. }, "422": { description: Invalid. } } }
     delete: { operationId: deleteCredentialProfile, summary: "Delete a profile", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
+  /credential-profiles/{id}/test:
+    post: { operationId: testCredentialProfile, summary: "Check that an address answers on the profile's protocol (SSH port 22, SNMP by ping); result passed or failed with reason timeout or unreachable. The credential itself is not tried in version 1", x-permission: credential.write, responses: { "200": { description: The outcome. }, "422": { description: Bad address or a hypervisor profile. } } }
+  /me/reveal-reasons:
+    get: { operationId: listRevealReasons, summary: "The caller's most recent reveal reasons, newest first (up to 5)", x-permission: credential.reveal, responses: { "200": { description: items, a list of strings. } } }
   /me/preferences:
     patch: { operationId: updatePreferences, summary: "Change the caller's theme (system, light, dark), time_zone (IANA name or null) and ui object; only the keys sent change", x-permission: any signed-in person, responses: { "200": { description: The preferences. }, "422": { description: Invalid. } } }
   /discovery/targets:

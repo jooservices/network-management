@@ -127,7 +127,7 @@ describe('Create token dialog', () => {
     expect(result).toHaveTextContent('Copy this token now. It will not be shown again.')
     expect(result).toHaveTextContent(/curl -H "Authorization: Bearer nmt_mock.*\/api\/v1\/me/)
 
-    await userEvent.click(within(result).getByRole('button', { name: 'I have copied it' }))
+    await userEvent.keyboard('{Escape}')
     const confirm = await screen.findByRole('dialog', { name: 'Did you copy the token?' })
     await userEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }))
     expect(await screen.findByRole('dialog', { name: 'Copy your token now' })).toBeInTheDocument()

@@ -15,6 +15,7 @@ import (
 	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/platform/apptest"
 	"github.com/jooservices/network-management/internal/platform/crypto"
+	"github.com/jooservices/network-management/internal/status"
 	"github.com/jooservices/network-management/internal/vault"
 )
 
@@ -174,6 +175,9 @@ func TestRotateRestoreAndOverdue(t *testing.T) {
 	}
 	if got := reveal(); got != "second-secret-2" {
 		t.Fatalf("after rotate: %q", got)
+	}
+	if r := app.User("Operator", "all").Write("POST", "/credentials/"+id+"/restore", m{"version": 1}); r.Status != 403 {
+		t.Fatalf("only an Owner restores a version: %d %s", r.Status, r.Raw)
 	}
 	rs := o.Write("POST", "/credentials/"+id+"/restore", m{"version": 1})
 	if rs.Status != 200 || rs.Body["version"].(float64) != 3 {
@@ -357,5 +361,81 @@ func TestKEKRotationMovesEverythingAndIsRepeatable(t *testing.T) {
 	}
 	if _, err := svc.Use(context.Background(), uuid.MustParse(id), "old key"); err == nil {
 		t.Fatal("the old key must no longer open it")
+	}
+}
+
+func TestHealthRevealReasonsAndProfileEditAndTest(t *testing.T) {
+	app, svc := newVault(t)
+	o := app.Owner
+	n := node(t, o, "sim-health", "")
+	weak := cred(t, o, n, m{"label": "weak one", "kind": "web", "secret": "short"})
+	a := cred(t, o, n, m{"label": "reused a", "kind": "web", "secret": "Str0ng-Reused-Pass!word"})
+	b := cred(t, o, n, m{"label": "reused b", "kind": "api", "secret": "Str0ng-Reused-Pass!word"})
+	fine := cred(t, o, n, m{"label": "fine", "kind": "web", "secret": "Another-Str0ng-Pass!word"})
+	if weak.Status != 201 || a.Status != 201 || b.Status != 201 || fine.Status != 201 {
+		t.Fatalf("create: %s %s", weak.Raw, fine.Raw)
+	}
+	want := map[string]string{"weak one": "weak", "reused a": "reused", "reused b": "reused", "fine": ""}
+	l := o.Get("/nodes/" + n + "/credentials")
+	for _, it := range l.Body["items"].([]any) {
+		c := it.(m)
+		h := ""
+		for _, x := range c["health"].([]any) {
+			h += x.(string)
+		}
+		if h != want[c["label"].(string)] {
+			t.Fatalf("health of %v is %q: %s", c["label"], h, l.Raw)
+		}
+	}
+	if strings.Contains(l.Raw, "Reused-Pass") {
+		t.Fatalf("health must not leak a secret: %s", l.Raw)
+	}
+
+	id := fine.Body["id"].(string)
+	o.Write("POST", "/credentials/"+id+"/reveal", m{"reason": "first reason", "totp_code": app.OwnerCode()})
+	rr := o.Get("/me/reveal-reasons")
+	if items := rr.Body["items"].([]any); rr.Status != 200 || len(items) != 1 || items[0] != "first reason" {
+		t.Fatalf("reveal reasons: %d %s", rr.Status, rr.Raw)
+	}
+	if r := app.User("Viewer", "all").Get("/me/reveal-reasons"); r.Status != 403 {
+		t.Fatalf("a Viewer has no reveal reasons: %d", r.Status)
+	}
+
+	p := o.Write("POST", "/vault/profiles", m{"name": "lab-ssh", "kind": "ssh", "username": "ops", "secret": canary, "params": m{"enabled": true}})
+	pid := p.Body["id"].(string)
+	up := o.Write("PATCH", "/vault/profiles/"+pid, m{"name": "lab-ssh-2", "params": m{"enabled": false}, "secret": "new-" + canary})
+	if up.Status != 200 || up.Body["name"] != "lab-ssh-2" || up.Body["params"].(m)["enabled"] != false || strings.Contains(up.Raw, canary) {
+		t.Fatalf("patch: %d %s", up.Status, up.Raw)
+	}
+	sec, _ := svc.ProfileSecret(context.Background(), uuid.MustParse(pid), "test")
+	if sec.Reveal() != "new-"+canary {
+		t.Fatalf("the secret was not replaced")
+	}
+	if r := o.Write("PATCH", "/vault/profiles/"+pid, m{"name": ""}); r.Status != 422 {
+		t.Fatalf("empty name: %d", r.Status)
+	}
+	if r := app.User("Viewer", "all").Write("PATCH", "/vault/profiles/"+pid, m{"name": "x"}); r.Status != 403 {
+		t.Fatalf("viewer: %d", r.Status)
+	}
+	entries, _, _ := audit.List(context.Background(), app.Pool, audit.Filter{ActionLike: "profile."})
+	raw, _ := json.Marshal(entries)
+	if !strings.Contains(string(raw), "profile.updated") || strings.Contains(string(raw), canary) {
+		t.Fatalf("audit must record the edit, never the secret: %s", raw)
+	}
+	if r := o.Write("POST", "/credential-profiles/"+pid+"/test", m{"address": "not-an-ip"}); r.Status != 422 {
+		t.Fatalf("bad address: %d %s", r.Status, r.Raw)
+	}
+	lab := status.NewLab()
+	svc.Prober = lab
+	if r := o.Write("POST", "/credential-profiles/"+pid+"/test", m{"address": "10.99.0.5"}); r.Status != 200 || r.Body["result"] != "passed" {
+		t.Fatalf("reachable: %d %s", r.Status, r.Raw)
+	}
+	lab.SetDown("10.99.0.6", true)
+	if r := o.Write("POST", "/credential-profiles/"+pid+"/test", m{"address": "10.99.0.6"}); r.Status != 200 || r.Body["result"] != "failed" || r.Body["reason"] != "timeout" {
+		t.Fatalf("unreachable must say so in a code the page can explain: %d %s", r.Status, r.Raw)
+	}
+	hv := o.Write("POST", "/vault/profiles", m{"name": "esxi", "kind": "hypervisor-api", "secret": "x"})
+	if r := o.Write("POST", "/credential-profiles/"+hv.Body["id"].(string)+"/test", m{"address": "10.0.0.1"}); r.Status != 422 {
+		t.Fatalf("hypervisor profiles are tested elsewhere: %d %s", r.Status, r.Raw)
 	}
 }

@@ -36,6 +36,7 @@ export function AuditTable({
             <tr
               key={entry.id}
               className={styles.rowOpen}
+              data-audit-id={entry.id}
               tabIndex={0}
               onClick={() => onOpen(entry)}
               onKeyDown={(event) => {

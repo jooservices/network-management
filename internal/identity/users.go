@@ -161,6 +161,13 @@ func (s *Service) UpdateUser(ctx context.Context, by *Principal, id, role, scope
 			return &ValidationError{Errors: []FieldError{{"state", "field_invalid", "State must be active or disabled."}}}
 		}
 		newState = state
+		if state == "active" && curState == "disabled" {
+			// someone who never accepted the invitation has no password yet: they go back to waiting for it
+			var hasPassword bool
+			if err := tx.QueryRow(ctx, `SELECT password_hash IS NOT NULL AND password_hash <> '' FROM users WHERE id=$1`, uid).Scan(&hasPassword); err == nil && !hasPassword {
+				newState = "invited"
+			}
+		}
 	}
 	if curRole == "Owner" && curState == "active" && (newRole != "Owner" || newState != "active") {
 		var owners int
