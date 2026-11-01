@@ -6,7 +6,7 @@ COMMIT    ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 BUILT     ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS   := -s -w -X github.com/jooservices/network-management/internal/version.Version=$(VERSION) -X github.com/jooservices/network-management/internal/version.Commit=$(COMMIT) -X github.com/jooservices/network-management/internal/version.Built=$(BUILT)
 
-.PHONY: help dev test lint generate build web run clean ci
+.PHONY: help dev test lint lint-go test-go generate build web run clean ci
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -14,13 +14,17 @@ help: ## Show this list
 dev: ## Start PostgreSQL and Prometheus (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere), then run the backend
 	@./deploy/dev.sh
 
-test: ## Run Go tests (set NETMGMT_TEST_DATABASE_URL to include the database tests)
+test-go: ## Run Go tests with the race detector (set NETMGMT_TEST_DATABASE_URL to include the database tests)
 	$(GO) test -race -count=1 ./...
+
+test: test-go ## Go tests, then the web tests
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm test --silent; fi
 
-lint: ## go vet, gofmt check and the web linter
+lint-go: ## go vet and gofmt check (what the CI backend job runs)
 	$(GO) vet ./...
 	@test -z "$$(gofmt -l cmd internal migrations)" || (echo "gofmt needed:"; gofmt -l cmd internal migrations; exit 1)
+
+lint: lint-go ## go vet, gofmt check and the web linter
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm run lint --silent; fi
 
 ci: ## Run locally exactly what the CI runs (workflow lint, vet, gofmt, race tests, web lint/typecheck/test/build). Run it before every push.
