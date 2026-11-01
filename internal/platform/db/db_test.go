@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jooservices/network-management/internal/platform/db"
+	"github.com/jooservices/network-management/internal/platform/db/dbtest"
 	"github.com/jooservices/network-management/internal/platform/secret"
 	"github.com/jooservices/network-management/migrations"
 )
@@ -42,14 +43,7 @@ func TestOpenDoesNotLeakCredentials(t *testing.T) {
 
 func TestMigrateIsRepeatable(t *testing.T) {
 	ctx := context.Background()
-	pool, err := db.Open(ctx, testURL(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
-	if _, err := pool.Exec(ctx, "DROP TABLE IF EXISTS app_meta, goose_db_version CASCADE"); err != nil {
-		t.Fatal(err)
-	}
+	pool := dbtest.EmptyPool(t)
 	n, err := db.Migrate(ctx, pool, migrations.FS)
 	if err != nil || n < 1 {
 		t.Fatalf("first run must apply migrations: %d %v", n, err)

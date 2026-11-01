@@ -12,7 +12,9 @@ import (
 
 	"github.com/jooservices/network-management/internal/platform/config"
 	"github.com/jooservices/network-management/internal/platform/db"
+	"github.com/jooservices/network-management/internal/platform/events"
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
+	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
 	"github.com/jooservices/network-management/internal/version"
 	"github.com/jooservices/network-management/internal/webui"
@@ -52,6 +54,17 @@ func run() error {
 		}
 		logger.Info("migrations applied", "count", n)
 	}
+
+	bus := events.New()
+	runner := jobs.NewRunner(pool, logger, jobs.Options{Grace: cfg.ShutdownTimeout})
+	scheduler := jobs.NewScheduler(pool, logger, 0)
+	_ = bus // modules receive the bus when they are added
+	go func() {
+		if err := runner.Run(ctx); err != nil {
+			logger.Warn("job runner stopped", "error", err.Error())
+		}
+	}()
+	go scheduler.Run(ctx)
 
 	ready := nhttp.NewReadiness()
 	ready.Add("database", db.Ready(pool))
