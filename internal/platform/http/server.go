@@ -19,6 +19,8 @@ type Options struct {
 	Readiness *Readiness
 	// Mount adds the routes of the modules under /api/v1. It may be nil.
 	Mount func(r chi.Router)
+	// Middleware wraps every request after the built-in ones (metrics use it). It may be nil.
+	Middleware []func(http.Handler) http.Handler
 	// Web serves the built single-page app for every path that is not under /api. It may be nil.
 	Web fs.FS
 }
@@ -30,6 +32,9 @@ func NewRouter(o Options) http.Handler {
 	}
 	r := chi.NewRouter()
 	r.Use(RequestID, SecurityHeaders, Recoverer(o.Log), AccessLog(o.Log))
+	for _, mw := range o.Middleware {
+		r.Use(mw)
+	}
 	r.NotFound(NotFound)
 	r.MethodNotAllowed(MethodNotAllowed)
 	r.Route("/api/v1", func(api chi.Router) {

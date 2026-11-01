@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/live"
+	"github.com/jooservices/network-management/internal/obs"
 	"github.com/jooservices/network-management/internal/platform/config"
 	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/db"
@@ -115,6 +117,12 @@ func run() error {
 	}()
 	go scheduler.Run(ctx)
 	setts := settings.New(pool)
+	metrics := obs.New(pool)
+	go func() {
+		if err := metrics.Serve(ctx, cfg.MetricsAddr); err != nil {
+			logger.Warn("metrics listener stopped", "error", err.Error())
+		}
+	}()
 	var prober status.Prober = status.NetProber{}
 	if os.Getenv("NETMGMT_STATUS_PROBER") == "lab" { // the simulated lab: everything answers, nothing touches the network
 		prober = status.NewLab()
@@ -142,7 +150,13 @@ func run() error {
 
 	ready := nhttp.NewReadiness()
 	ready.Add("database", db.Ready(pool))
-	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Mount: func(api chi.Router) {
+	ready.Add("kek", obs.KEKCheck(kek))
+	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Middleware: []func(http.Handler) http.Handler{metrics.Middleware(func(r *http.Request) string {
+		if rc := chi.RouteContext(r.Context()); rc != nil {
+			return rc.RoutePattern()
+		}
+		return ""
+	})}, Mount: func(api chi.Router) {
 		ident.Routes(api)
 		api.With(live.BearerFromSubprotocol).Group(func(g chi.Router) {
 			g.Use(ident.Protect)
@@ -151,6 +165,7 @@ func run() error {
 			setts.Routes(g)
 			statusAPI.Routes(g)
 			hub.Routes(g)
+			obs.NewSystem(pool, nil).Routes(g)
 			catalog.New(pool).Routes(g)
 		})
 	}, Web: webui.FS()})
