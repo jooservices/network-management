@@ -25,7 +25,7 @@ CREATE TABLE catalog_vendors (
     CHECK ((source = 'pack' AND org_id IS NULL) OR (source = 'local' AND org_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX catalog_vendors_slug ON catalog_vendors (source, coalesce(org_id, '00000000-0000-0000-0000-000000000000'), slug);
-CREATE INDEX catalog_vendors_trgm ON catalog_vendors USING gin (search gin_trgm_ops);
+CREATE INDEX catalog_vendors_trgm ON catalog_vendors USING gin (search public.gin_trgm_ops);
 
 CREATE TABLE catalog_platforms (
     id           uuid PRIMARY KEY,
@@ -45,7 +45,7 @@ CREATE TABLE catalog_platforms (
     CHECK ((source = 'pack' AND org_id IS NULL) OR (source = 'local' AND org_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX catalog_platforms_slug ON catalog_platforms (source, coalesce(org_id, '00000000-0000-0000-0000-000000000000'), slug);
-CREATE INDEX catalog_platforms_trgm ON catalog_platforms USING gin (search gin_trgm_ops);
+CREATE INDEX catalog_platforms_trgm ON catalog_platforms USING gin (search public.gin_trgm_ops);
 
 CREATE TABLE catalog_series (
     id           uuid PRIMARY KEY,
@@ -65,7 +65,7 @@ CREATE TABLE catalog_series (
     CHECK ((source = 'pack' AND org_id IS NULL) OR (source = 'local' AND org_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX catalog_series_slug ON catalog_series (source, coalesce(org_id, '00000000-0000-0000-0000-000000000000'), slug);
-CREATE INDEX catalog_series_trgm ON catalog_series USING gin (search gin_trgm_ops);
+CREATE INDEX catalog_series_trgm ON catalog_series USING gin (search public.gin_trgm_ops);
 
 CREATE TABLE catalog_models (
     id                 uuid PRIMARY KEY,
@@ -94,7 +94,7 @@ CREATE TABLE catalog_models (
     CHECK ((source = 'pack' AND org_id IS NULL) OR (source = 'local' AND org_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX catalog_models_slug ON catalog_models (source, coalesce(org_id, '00000000-0000-0000-0000-000000000000'), slug);
-CREATE INDEX catalog_models_trgm ON catalog_models USING gin (search gin_trgm_ops);
+CREATE INDEX catalog_models_trgm ON catalog_models USING gin (search public.gin_trgm_ops);
 CREATE INDEX catalog_models_vendor ON catalog_models (vendor_id, series_id);
 
 UPDATE roles SET permissions = array_append(permissions, 'catalog.read') WHERE NOT 'catalog.read' = ANY(permissions);
