@@ -1,0 +1,93 @@
+package http
+
+import (
+	"context"
+	"errors"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/jooservices/network-management/internal/version"
+)
+
+// Options configures NewRouter.
+type Options struct {
+	Log       *slog.Logger
+	Readiness *Readiness
+	// Mount adds the routes of the modules under /api/v1. It may be nil.
+	Mount func(r chi.Router)
+	// Web serves the built single-page app for every path that is not under /api. It may be nil.
+	Web fs.FS
+}
+
+// NewRouter builds the router: middleware, health, version, the module routes and the web app.
+func NewRouter(o Options) http.Handler {
+	if o.Readiness == nil {
+		o.Readiness = NewReadiness()
+	}
+	r := chi.NewRouter()
+	r.Use(RequestID, SecurityHeaders, Recoverer(o.Log), AccessLog(o.Log))
+	r.NotFound(NotFound)
+	r.MethodNotAllowed(MethodNotAllowed)
+	r.Route("/api/v1", func(api chi.Router) {
+		api.Get("/health/live", Live)
+		api.Get("/health/ready", o.Readiness.Handler())
+		api.Get("/version", func(w http.ResponseWriter, _ *http.Request) { WriteJSON(w, http.StatusOK, version.Get()) })
+		if o.Mount != nil {
+			o.Mount(api)
+		}
+		api.NotFound(NotFound)
+	})
+	if o.Web != nil {
+		r.NotFound(spa(o.Web))
+	}
+	return r
+}
+
+// spa serves files from the built web app and falls back to index.html so client-side routes work on reload.
+func spa(web fs.FS) http.HandlerFunc {
+	files := http.FileServerFS(web)
+	return func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			NotFound(w, r)
+			return
+		}
+		p := strings.TrimPrefix(r.URL.Path, "/")
+		if p != "" {
+			if f, err := web.Open(p); err == nil {
+				_ = f.Close()
+				files.ServeHTTP(w, r)
+				return
+			}
+		}
+		r.URL.Path = "/"
+		files.ServeHTTP(w, r)
+	}
+}
+
+// Serve runs the server until ctx is cancelled, then stops accepting requests and waits up to timeout for running ones.
+func Serve(ctx context.Context, addr string, h http.Handler, timeout time.Duration, log *slog.Logger) error {
+	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	errc := make(chan error, 1)
+	go func() { errc <- srv.ListenAndServe() }()
+	log.Info("http server listening", "addr", addr)
+	select {
+	case err := <-errc:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+		log.Info("shutting down", "timeout", timeout.String())
+		sctx, cancel := context.WithTimeout(context.Background(), timeout)
+		defer cancel()
+		if err := srv.Shutdown(sctx); err != nil {
+			_ = srv.Close()
+			return err
+		}
+		return nil
+	}
+}

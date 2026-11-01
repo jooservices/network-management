@@ -1,0 +1,43 @@
+// Package http holds the HTTP building blocks every module uses: problem details, middleware, health and the server.
+package http
+
+import (
+	"encoding/json"
+	"net/http"
+)
+
+// Problem is an RFC 9457 problem-details body. Code is a stable machine-readable name such as "validation_failed".
+type Problem struct {
+	Type   string         `json:"type"`
+	Title  string         `json:"title"`
+	Status int            `json:"status"`
+	Detail string         `json:"detail,omitempty"`
+	Code   string         `json:"code"`
+	Extra  map[string]any `json:"-"`
+}
+
+// WriteProblem sends a problem-details response.
+func WriteProblem(w http.ResponseWriter, status int, code, title, detail string) {
+	p := Problem{Type: "about:blank", Title: title, Status: status, Detail: detail, Code: code}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(p)
+}
+
+// WriteJSON sends a JSON response with the given status.
+func WriteJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// NotFound answers 404 as a problem.
+func NotFound(w http.ResponseWriter, _ *http.Request) {
+	WriteProblem(w, http.StatusNotFound, "not_found", "Not found", "No such resource.")
+}
+
+// MethodNotAllowed answers 405 as a problem.
+func MethodNotAllowed(w http.ResponseWriter, _ *http.Request) {
+	WriteProblem(w, http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed", "This resource does not support that method.")
+}
