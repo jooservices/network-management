@@ -8,7 +8,9 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/jooservices/network-management/internal/audit"
+	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/platform/apptest"
+	"github.com/jooservices/network-management/internal/platform/db/dbtest"
 	"github.com/jooservices/network-management/internal/settings"
 )
 
@@ -146,5 +148,21 @@ func TestPermissions(t *testing.T) {
 	op := app.User("Operator", "all")
 	if r := op.Write("PATCH", "/settings", m{"values": m{"status.interval_seconds": 30}}); r.Status != 403 {
 		t.Fatalf("only the Owner changes settings: %d", r.Status)
+	}
+}
+
+func TestBeforeSetupEverySettingHasItsDefault(t *testing.T) {
+	pool := dbtest.Pool(t) // migrated, but no organisation exists yet
+	svc := settings.New(pool)
+	v, err := svc.Int(context.Background(), "status.interval_seconds")
+	if err != nil || v != 30 {
+		t.Fatalf("default before setup: %d %v", v, err)
+	}
+	tz, err := svc.Get(context.Background(), "organisation.time_zone")
+	if err != nil || tz != "UTC" {
+		t.Fatalf("time zone before setup: %v %v", tz, err)
+	}
+	if _, err := svc.Update(context.Background(), &identity.Principal{Name: "x"}, map[string]any{"status.interval_seconds": 20}); err == nil {
+		t.Fatal("changing settings before setup must be refused")
 	}
 }

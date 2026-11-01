@@ -3,10 +3,12 @@ package settings
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"strconv"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/jooservices/network-management/internal/audit"
@@ -46,9 +48,13 @@ func EnvName(key string) string {
 	return "NETMGMT_SETTING_" + strings.ToUpper(strings.NewReplacer(".", "_", "-", "_").Replace(key))
 }
 
+// orgID is the organisation's id, or "" before setup has created one: until then every setting has its default.
 func (s *Service) orgID(ctx context.Context) (string, error) {
 	var id string
 	err := s.pool.QueryRow(ctx, `SELECT id::text FROM orgs ORDER BY created_at LIMIT 1`).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
 	return id, err
 }
 
@@ -79,6 +85,9 @@ func (s *Service) pinned(d Def) (any, bool) {
 }
 
 func (s *Service) stored(ctx context.Context, org string) (map[string]any, error) {
+	if org == "" {
+		return map[string]any{}, nil
+	}
 	rows, err := s.pool.Query(ctx, `SELECT key, value FROM settings WHERE org_id=$1`, org)
 	if err != nil {
 		return nil, err
@@ -160,6 +169,9 @@ func (s *Service) Update(ctx context.Context, p *identity.Principal, changes map
 	org, err := s.orgID(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if org == "" {
+		return nil, apierr.Conflict("setup_required", "Setup is not finished", "Finish the first-run setup before changing settings.")
 	}
 	bad := &apierr.Validation{}
 	clean := map[string]any{}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/platform/apptest"
+	"github.com/jooservices/network-management/internal/platform/db/dbtest"
 	"github.com/jooservices/network-management/internal/platform/events"
 	"github.com/jooservices/network-management/internal/settings"
 	"github.com/jooservices/network-management/internal/status"
@@ -450,5 +451,13 @@ func TestDashboardSummary(t *testing.T) {
 	}
 	if hl := r.app.User("Operator", "zone:Nowhere").Get("/dashboard/summary"); hl.Status != 200 || hl.Body["empty"] != true {
 		t.Fatalf("a zone-scoped person sees only their zone: %s", hl.Raw)
+	}
+}
+
+func TestTheCheckerDoesNotCrashBeforeSetup(t *testing.T) {
+	pool := dbtest.Pool(t) // no organisation yet: the first start of a fresh install
+	eng := status.NewEngine(pool, status.NewLab(), nil, settings.New(pool), nil, nil)
+	if _, err := eng.Round(context.Background()); err != nil {
+		t.Fatalf("a round before setup must simply find nothing to do: %v", err)
 	}
 }
