@@ -251,3 +251,15 @@ func TestPreferences(t *testing.T) {
 		t.Fatalf("preferences belong to one person: %v", other)
 	}
 }
+
+func TestRolesList(t *testing.T) {
+	app := tokenApp(t)
+	r := app.Owner.Get("/roles")
+	items := r.Body["items"].([]any)
+	if r.Status != 200 || len(items) != 3 || items[0].(tm)["name"] != "Owner" || items[2].(tm)["name"] != "Viewer" || len(items[0].(tm)["permissions"].([]any)) < 20 {
+		t.Fatalf("roles: %d %s", r.Status, r.Raw)
+	}
+	if app.User("Viewer", "all").Get("/roles").Status != 403 {
+		t.Fatal("people who cannot read users cannot read roles")
+	}
+}

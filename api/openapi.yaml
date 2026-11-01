@@ -226,6 +226,8 @@ paths:
     post: { operationId: retryJob, summary: "Queue a failed or dead job again; 409 job_not_retryable otherwise", x-permission: settings.write, responses: { "202": { description: Queued. }, "409": { description: Not retryable. } } }
   /jobs/{id}/cancel:
     post: { operationId: cancelJob, summary: "Ask a queued or running job to stop", x-permission: settings.write, responses: { "202": { description: Requested. } } }
+  /roles:
+    get: { operationId: listRoles, summary: "Roles with their permission lists and whether they need an authenticator", x-permission: users.read, responses: { "200": { description: OK. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
