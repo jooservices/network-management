@@ -102,6 +102,40 @@ func (s *Service) CreateLink(ctx context.Context, p *identity.Principal, a, b, a
 	return &l, nil
 }
 
+// DeleteLink removes a manual link. Links found by discovery can only be hidden.
+func (s *Service) DeleteLink(ctx context.Context, p *identity.Principal, id string) error {
+	uid, err := uuid.Parse(id)
+	if err != nil {
+		return apierr.NotFound
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var kind, an, bn, zone string
+	if err := tx.QueryRow(ctx, `SELECT l.kind, a.name, b.name, z.name FROM links l JOIN nodes a ON a.id=l.a_node JOIN nodes b ON b.id=l.b_node JOIN zones z ON z.id=a.zone_id WHERE l.id=$1 FOR UPDATE OF l`, uid).Scan(&kind, &an, &bn, &zone); err != nil {
+		return apierr.NotFound
+	}
+	if !p.CanIn("link.write", zone) {
+		return apierr.Forbidden
+	}
+	if kind != "manual" {
+		return apierr.Conflict("link_not_manual", "Only manual links can be deleted", "Hide this link instead.")
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM links WHERE id=$1`, uid); err != nil {
+		return err
+	}
+	if err := s.record(ctx, tx, p, "link.deleted", "link", id, an+" - "+bn, map[string]any{}); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	s.publish(EventLinkChanged, map[string]any{"id": id, "action": "deleted"})
+	return nil
+}
+
 // LinkPatch changes a link. Nil means unchanged.
 type LinkPatch struct {
 	Confirmed *bool   `json:"confirmed"`

@@ -425,3 +425,44 @@ func TestGraph2000Nodes4000LinksUnder300ms(t *testing.T) {
 		t.Fatalf("2,000 nodes and 4,000 links took %s; want under %s", elapsed, budget)
 	}
 }
+
+func TestLinkDetailAndDeleteManualLink(t *testing.T) {
+	app := setup(t)
+	a := addNode(t, app, "sw-a", "", nil, "")
+	b := addNode(t, app, "sw-b", "", nil, "")
+	id := addLink(t, app, a, b)
+
+	d := app.Owner.Get("/topology/links/" + id)
+	if d.Status != 200 {
+		t.Fatalf("link detail: %d %s", d.Status, d.Raw)
+	}
+	ev, _ := d.Body["evidence"].([]any)
+	if len(ev) != 1 || !strings.Contains(ev[0].(map[string]any)["text"].(string), "Added by a person") {
+		t.Fatalf("evidence: %s", d.Raw)
+	}
+	if d.Body["first_seen_at"] == nil {
+		t.Fatalf("first_seen_at missing: %s", d.Raw)
+	}
+	if r := app.Owner.Get("/topology/links/not-a-uuid"); r.Status != 404 || r.Body["code"] != "link_not_found" {
+		t.Fatalf("bad id: %d %s", r.Status, r.Raw)
+	}
+
+	if _, err := app.Pool.Exec(context.Background(), `UPDATE links SET kind='lldp' WHERE id=$1`, id); err != nil {
+		t.Fatal(err)
+	}
+	if r := app.Owner.Write("DELETE", "/links/"+id, nil); r.Status != 409 || r.Body["code"] != "link_not_manual" {
+		t.Fatalf("delete discovered link: %d %s", r.Status, r.Raw)
+	}
+	if _, err := app.Pool.Exec(context.Background(), `UPDATE links SET kind='manual' WHERE id=$1`, id); err != nil {
+		t.Fatal(err)
+	}
+	if r := app.Owner.Write("DELETE", "/links/"+id, nil); r.Status != 204 {
+		t.Fatalf("delete manual link: %d %s", r.Status, r.Raw)
+	}
+	if r := app.Owner.Get("/topology/links/" + id); r.Status != 404 || r.Body["code"] != "link_not_found" {
+		t.Fatalf("deleted link: %d %s", r.Status, r.Raw)
+	}
+	if r := app.Owner.Write("DELETE", "/links/"+id, nil); r.Status != 404 {
+		t.Fatalf("delete twice: %d %s", r.Status, r.Raw)
+	}
+}

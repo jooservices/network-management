@@ -179,18 +179,35 @@ export function patchLink(id: string, patch: LinkPatch): Promise<TopoLink> {
   })
 }
 
-// The backend has no delete endpoint for manual links yet; the MSW handler stands in (see the feature README note in the report).
 export function deleteLink(id: string): Promise<void> {
   return api.request<void>(`/api/v1/links/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 export type NewPlaceholder = { name: string; zone: string; notes: string }
 
-// Also mocked only: POST /topology/placeholders is not implemented by the Go server yet.
-export function createPlaceholder(input: NewPlaceholder): Promise<TopoNode> {
-  return api.request<TopoNode>('/api/v1/topology/placeholders', {
-    method: 'POST',
-    headers: json,
-    body: JSON.stringify(input),
-  })
+// A placeholder is an inventory device of type "other" that has no address yet; the notes travel with it.
+export async function createPlaceholder(input: NewPlaceholder): Promise<TopoNode> {
+  const created = await api.request<{ id: string; name: string; type: string; zone: string }>(
+    '/api/v1/nodes',
+    {
+      method: 'POST',
+      headers: json,
+      body: JSON.stringify({
+        name: input.name,
+        type: 'other',
+        zone: input.zone,
+        notes: input.notes,
+      }),
+    },
+  )
+  return {
+    id: created.id,
+    name: created.name,
+    type: created.type,
+    zone: created.zone,
+    status: 'unknown',
+    flags: [],
+    position: null,
+    group: created.zone,
+  }
 }

@@ -287,14 +287,24 @@ export function InventoryPage() {
         id: 'name',
         header: t('columns.name'),
         cell: (node) => (
-          <Link
-            className={styles.tableLink}
-            to="/inventory/$nodeId"
-            params={{ nodeId: node.id }}
-            search={{ tab: 'overview' }}
-          >
-            {node.name}
-          </Link>
+          <>
+            <Link
+              className={styles.tableLink}
+              to="/inventory/$nodeId"
+              params={{ nodeId: node.id }}
+              search={{ tab: 'overview' }}
+            >
+              {node.name}
+            </Link>{' '}
+            <Link
+              className={styles.tableLink}
+              to="/topology"
+              search={{ focus: node.id }}
+              aria-label={t('actions.openNodeOnMap', { name: node.name })}
+            >
+              {t('actions.openOnMap')}
+            </Link>
+          </>
         ),
         sortValue: (node) => node.name.toLowerCase(),
       },

@@ -19,6 +19,7 @@ export function linkErrorText(t: TFunction<'topology'>, error: unknown): string 
       case 'forbidden':
         return t('error.forbidden')
       case 'name_taken':
+      case 'node_name_taken':
         return t('error.nameTaken')
       default:
         break
