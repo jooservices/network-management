@@ -22,6 +22,14 @@ func parseQuery(r *http.Request) Query {
 
 // Routes mounts the catalog endpoints. Mount it inside a group that already requires a signed-in person.
 func (s *Service) Routes(r chi.Router) {
+	r.Get("/catalog/pack", identity.Require("catalog.read", func(w http.ResponseWriter, r *http.Request) {
+		info, err := s.Pack(r.Context())
+		if err != nil {
+			apierr.Write(w, err)
+			return
+		}
+		nhttp.WriteJSON(w, 200, info)
+	}))
 	for _, kind := range []string{Vendors, Series, Models, Platforms} {
 		kind := kind
 		r.Get("/catalog/"+kind, identity.Require("catalog.read", func(w http.ResponseWriter, r *http.Request) {

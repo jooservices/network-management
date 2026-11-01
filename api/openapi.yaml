@@ -59,6 +59,8 @@ paths:
   /settings:
     get: { operationId: listSettings, summary: "Every setting grouped by screen section with its value, default, range and source (default, custom or server)", x-permission: settings.read, responses: { "200": { description: OK. } } }
     patch: { operationId: updateSettings, summary: "Change several settings at once, all or nothing; null resets one to its default", x-permission: settings.write, responses: { "200": { description: The full list after the change. }, "409": { description: The value is set by server config (setting_set_by_server). }, "422": { description: A value is outside its range or breaks a cross-setting rule. } } }
+  /catalog/pack:
+    get: { operationId: getCatalogPack, summary: "The loaded catalog pack: version, source and entry counts (pack and local)", x-permission: catalog.read, responses: { "200": { description: OK. } } }
   /catalog/vendors:
     get: { operationId: listVendors, summary: "Catalog vendors, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
     post: { operationId: createVendors, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }

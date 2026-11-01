@@ -433,3 +433,44 @@ func (s *Service) Retire(ctx context.Context, p *identity.Principal, kind, id st
 	}
 	return s.Get(ctx, kind, id)
 }
+
+// PackInfo describes the pack this server loads: its version, where it comes from and how many entries it holds.
+type PackInfo struct {
+	Version string         `json:"version"`
+	Source  string         `json:"source"` // embedded: shipped inside the binary
+	Counts  map[string]int `json:"counts"`
+	Local   map[string]int `json:"local_counts"`
+}
+
+// Pack reports the loaded pack and how many local entries the organisation added on top of it.
+func (s *Service) Pack(ctx context.Context) (*PackInfo, error) {
+	data := s.packData
+	if data == nil {
+		var err error
+		if data, err = embeddedPackData(); err != nil {
+			return nil, err
+		}
+	}
+	data, err := unpackPack(data)
+	if err != nil {
+		return nil, err
+	}
+	var p packFile
+	if err := json.Unmarshal(data, &p); err != nil {
+		return nil, err
+	}
+	info := &PackInfo{Version: p.Version, Source: "embedded", Local: map[string]int{},
+		Counts: map[string]int{Vendors: len(p.Vendors), Series: len(p.Series), Models: len(p.Models), Platforms: len(p.Platforms)}}
+	org, err := s.orgID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for kind, tbl := range table {
+		var n int
+		if err := s.pool.QueryRow(ctx, fmt.Sprintf(`SELECT count(*) FROM %s WHERE source='local' AND org_id=$1`, tbl), org).Scan(&n); err != nil {
+			return nil, err
+		}
+		info.Local[kind] = n
+	}
+	return info, nil
+}

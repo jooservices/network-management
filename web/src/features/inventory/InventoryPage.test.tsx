@@ -61,7 +61,7 @@ it('creates a node from the add dialog', async () => {
   await user.selectOptions(screen.getByRole('combobox', { name: 'Device type' }), 'router')
   const catalogIdentity = screen.getByRole('combobox', { name: 'Catalog identity' })
   await user.type(catalogIdentity, 'DrayTek')
-  await user.click(await screen.findByRole('option', { name: 'DrayTek Vigor 3912S' }))
+  await user.click(await screen.findByRole('option', { name: 'DrayTek · Vigor 3912S' }))
   expect(screen.getByRole('textbox', { name: 'Vendor' })).toHaveValue('DrayTek')
   await user.type(screen.getByRole('textbox', { name: 'IP addresses' }), '10.99.8.1')
   await user.click(screen.getByRole('button', { name: /^Add device$/ }))

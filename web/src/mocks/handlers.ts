@@ -10,6 +10,7 @@ import { inventoryHandlers } from '@/features/inventory/mocks'
 import { topologyHandlers } from '@/features/topology/mocks'
 import { discoveryHandlers } from '@/features/discovery/mocks'
 import { hypervisorHandlers } from '@/features/hypervisor/mocks'
+import { catalogHandlers } from '@/features/catalog/mocks'
 import { usersHandlers } from '@/features/users/mocks'
 import { auditHandlers } from '@/features/audit/mocks'
 import { tokensHandlers } from '@/features/tokens/mocks'
@@ -424,6 +425,7 @@ export const handlers = [
   ...vaultHandlers,
   ...metricsHandlers,
   ...usersHandlers,
+  ...catalogHandlers,
   ...tokensHandlers,
   ...auditHandlers,
   ...statusHandlers,

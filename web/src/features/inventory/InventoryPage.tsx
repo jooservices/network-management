@@ -684,7 +684,9 @@ export function InventoryPage() {
         onVisibleColumnsChange={onVisibleColumns}
       />
 
-      {editorOpen || addRequested ? <NodeEditorDialog open onClose={closeEditor} /> : null}
+      {editorOpen || addRequested ? (
+        <NodeEditorDialog open canAddCatalogEntry={can('catalog.write')} onClose={closeEditor} />
+      ) : null}
 
       <Dialog
         open={saveViewOpen}

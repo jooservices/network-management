@@ -338,6 +338,7 @@ export function NodeDetailPage() {
         <NodeEditorDialog
           key={node.id}
           open
+          canAddCatalogEntry={can('catalog.write')}
           node={node}
           etag={nodeQuery.data.etag}
           onClose={() => setEditorOpen(false)}

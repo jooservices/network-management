@@ -196,6 +196,7 @@
     "suggested": "Suggested by discovery",
     "lockField": "Lock {{field}}",
     "catalogIdentity": "Catalog identity",
+    "catalogNotInList": "Not in list? Add a local model",
     "catalogIdentityHint": "Choose a model to fill vendor, model and platform. You can adjust the fields below.",
     "catalogIdentityPlaceholder": "Search catalog models",
     "required": "Enter a device name.",

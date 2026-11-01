@@ -160,9 +160,29 @@ export function Combobox({
         />
         {open && !blocked ? (
           <ul className={styles.list} id={listId} role="listbox">
-            {busy ? <li className={styles.emptyOpt}>{t('loading')}</li> : null}
+            {busy ? (
+              <li role="presentation">
+                <span
+                  role="option"
+                  aria-selected="false"
+                  aria-disabled="true"
+                  className={styles.emptyOpt}
+                >
+                  {t('loading')}
+                </span>
+              </li>
+            ) : null}
             {!busy && options.length === 0 ? (
-              <li className={styles.emptyOpt}>{t('noMatches')}</li>
+              <li role="presentation">
+                <span
+                  role="option"
+                  aria-selected="false"
+                  aria-disabled="true"
+                  className={styles.emptyOpt}
+                >
+                  {t('noMatches')}
+                </span>
+              </li>
             ) : null}
             {options.map((option, index) => (
               <li key={option.value} role="presentation">

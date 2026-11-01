@@ -156,6 +156,7 @@ export function NodeEditorDialog({
   onReload,
   onSaved,
   onEditedFields,
+  canAddCatalogEntry = false,
 }: {
   open: boolean
   node?: InventoryNode
@@ -165,6 +166,7 @@ export function NodeEditorDialog({
   onReload?: () => void
   onSaved?: (node: InventoryNode, result: VersionedNode) => void
   onEditedFields?: (fields: string[]) => void
+  canAddCatalogEntry?: boolean
 }) {
   const { t } = useTranslation(['inventory', 'ui', 'errors'])
   const queryClient = useQueryClient()
@@ -434,6 +436,7 @@ export function NodeEditorDialog({
               <CatalogIdentityPicker
                 value={form.catalogIdentityId}
                 currentLabel={[form.vendor, form.model].filter(Boolean).join(' ')}
+                canAddEntry={canAddCatalogEntry}
                 onSelect={selectCatalogIdentity}
               />
             </Field>
