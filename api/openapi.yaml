@@ -150,6 +150,35 @@ paths:
     get: { operationId: verifyAudit, summary: "Walk the hash chain; intact true/false and the first bad id", x-permission: settings.write, responses: { "200": { description: OK. } } }
   /nodes/{id}/history:
     get: { operationId: nodeHistory, summary: "Audit entries about one node (audit.read in its zone)", x-permission: audit.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+  /nodes/{id}/credentials:
+    get: { operationId: listNodeCredentials, summary: "Credentials of a device: label, kind, username, version, age, rotation overdue, last reveal; never the secret", x-permission: credential.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createCredential, summary: "Store a credential (secret sealed with the vault key; label unique per device)", x-permission: credential.write, responses: { "201": { description: Created. }, "409": { description: Label taken. }, "422": { description: Invalid. } } }
+  /credentials/{id}:
+    patch: { operationId: updateCredential, summary: "Change label, username or notes (the version stays)", x-permission: credential.write, responses: { "200": { description: OK. } } }
+    delete: { operationId: deleteCredential, summary: "Delete a credential and its history", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
+  /credentials/{id}/rotate:
+    post: { operationId: rotateCredential, summary: "Store a new secret as a new version", x-permission: credential.write, responses: { "200": { description: OK. } } }
+  /credentials/{id}/restore:
+    post: { operationId: restoreCredentialVersion, summary: "Make an earlier version current again as a new version", x-permission: credential.write, responses: { "200": { description: OK. }, "404": { description: Unknown version. } } }
+  /credentials/{id}/versions:
+    get: { operationId: credentialVersions, summary: "Version history without secrets", x-permission: credential.read, responses: { "200": { description: OK. } } }
+  /credentials/{id}/reveal:
+    post: { operationId: revealCredential, summary: "Reveal a secret: needs credential.reveal, a reason of at least 5 characters and a fresh one-use authenticator code; audited; 429 reveal_rate_limited; hides after hide_after_seconds", x-permission: credential.reveal, responses: { "200": { description: OK. }, "422": { description: reason_required or totp_invalid. }, "429": { description: Too many reveals. } } }
+  /vault/status:
+    get: { operationId: vaultStatus, summary: "Whether the vault is unlocked for this session, the key id and secret counts", x-permission: credential.read, responses: { "200": { description: OK. } } }
+  /vault/unlock:
+    post: { operationId: unlockVault, summary: "Open the vault page for 15 minutes with an authenticator code", x-permission: credential.read, responses: { "200": { description: OK. }, "422": { description: totp_invalid. } } }
+  /vault/lock:
+    post: { operationId: lockVault, summary: "Close the vault page now", x-permission: credential.read, responses: { "204": { description: Locked. } } }
+  /vault/credentials:
+    get: { operationId: listVaultCredentials, summary: "Every credential across devices (423 vault_locked until unlocked)", x-permission: credential.read, responses: { "200": { description: OK. }, "423": { description: vault_locked. } } }
+  /vault/profiles:
+    get: { operationId: listCredentialProfiles, summary: "Profiles the service itself uses to read devices, in priority order; never secrets", x-permission: credential.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createCredentialProfile, summary: "Add a profile (snmp-v3, snmp-v2c, ssh, hypervisor-api)", x-permission: credential.write, responses: { "201": { description: Created. } } }
+  /vault/profiles/reorder:
+    post: { operationId: reorderCredentialProfiles, summary: "Set the priority order by id list", x-permission: credential.write, responses: { "200": { description: OK. } } }
+  /vault/profiles/{id}:
+    delete: { operationId: deleteCredentialProfile, summary: "Delete a profile", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
