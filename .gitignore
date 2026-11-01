@@ -25,3 +25,4 @@ backups/
 !internal/webui/dist/
 internal/webui/dist/*
 !internal/webui/dist/index.html
+*.kek
