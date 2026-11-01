@@ -5,8 +5,12 @@ VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo 0.
 COMMIT    ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 BUILT     ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS   := -s -w -X github.com/jooservices/network-management/internal/version.Version=$(VERSION) -X github.com/jooservices/network-management/internal/version.Commit=$(COMMIT) -X github.com/jooservices/network-management/internal/version.Built=$(BUILT)
+CATALOG_SOURCE ?=
+CATALOG_OVERLAY ?= catalog/overlay
+CATALOG_OUT ?= internal/catalog/pack/data
+CATALOG_VERSION ?=
 
-.PHONY: help dev test lint lint-go test-go generate build web run clean ci
+.PHONY: help dev test lint lint-go test-go generate build web run clean ci catalog-pack
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -36,6 +40,11 @@ ci: ## Run locally exactly what the CI runs (workflow lint, vet, gofmt, race tes
 
 generate: ## Regenerate code from api/openapi.yaml (added by JOONETM-290)
 	@echo "nothing to generate yet"
+
+catalog-pack: ## Build the versioned catalog pack from a local NetBox device-type-library checkout
+	@test -n "$(CATALOG_SOURCE)" || (echo "set CATALOG_SOURCE to a local device-type-library checkout"; exit 1)
+	@test -n "$(CATALOG_VERSION)" || (echo "set CATALOG_VERSION to yyyy.mm.n (for example 2026.11.1)"; exit 1)
+	$(GO) run ./tools/catalogpack -source "$(CATALOG_SOURCE)" -overlay "$(CATALOG_OVERLAY)" -out "$(CATALOG_OUT)" -version "$(CATALOG_VERSION)"
 
 web: ## Build the web app and copy it next to the binary
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm ci && npm run build && rm -rf ../internal/webui/dist && cp -r dist ../internal/webui/dist; else echo "web/ not present yet"; fi

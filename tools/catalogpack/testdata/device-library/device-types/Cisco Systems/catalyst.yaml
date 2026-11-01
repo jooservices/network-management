@@ -1,0 +1,14 @@
+manufacturer: Cisco Systems
+model: Catalyst 9300
+slug: catalyst-9300
+part_number: C9300-48P
+u_height: 1
+interfaces:
+  - name: GigabitEthernet1/0/1
+    type: 1000base-t
+  - name: GigabitEthernet1/0/2
+    type: 1000base-t
+  - name: TenGigabitEthernet1/1/1
+    type: 10gbase-x-sfpp
+  - name: TenGigabitEthernet1/1/2
+    type: 10gbase-x-sfpp

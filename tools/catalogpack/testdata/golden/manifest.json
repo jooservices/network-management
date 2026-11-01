@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "models": 2,
+    "platforms": 1,
+    "series": 1,
+    "vendors": 1
+  },
+  "licenses": [
+    {
+      "license": "CC0-1.0",
+      "source": "netbox-community/devicetype-library"
+    },
+    {
+      "license": "All rights reserved; no licence is granted until the owner decides otherwise.",
+      "source": "network-management/catalog/overlay"
+    }
+  ],
+  "pack_file": "catalog-pack-2026.11.1.json.gz",
+  "sha256": "c27c5609e2c0ee9a241f7e3e0fbb0cfce82ccbd479d9ffb06a34a9effabac87d",
+  "source_commit": "fixture-netbox-commit",
+  "source_commits": {
+    "netbox-community/devicetype-library": "fixture-netbox-commit",
+    "network-management/catalog-overlay": "fixture-overlay-commit"
+  },
+  "version": "2026.11.1"
+}

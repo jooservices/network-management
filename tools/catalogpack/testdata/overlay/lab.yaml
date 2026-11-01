@@ -1,0 +1,29 @@
+vendors:
+  - slug: cisco
+    name: Cisco
+    aliases: [Cisco Systems, Cisco Systems Inc.]
+platforms:
+  - slug: cisco-ios
+    vendor: cisco
+    name: Cisco IOS
+    aliases: [IOS]
+series:
+  - slug: cisco/catalyst-9300
+    vendor: cisco
+    name: Catalyst 9300 series
+    aliases: [Catalyst 9K]
+models:
+  - slug: cisco/catalyst-9300
+    vendor: cisco
+    series: cisco/catalyst-9300
+    platform: cisco-ios
+    name: Curated Catalyst 9300
+    aliases: [C9300 curated]
+    category: switch
+    form_factor: Curated rack entry
+    ports:
+      - {type: RJ45 PoE, speed: 1G, count: 48}
+      - {type: SFP+, speed: 10G, count: 4}
+    sysobjectid_prefixes: [1.3.6.1.4.1.9]
+    lldp_strings: [Cisco IOS]
+    oui_hints: [00:00:0C]
