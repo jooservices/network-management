@@ -1,0 +1,39 @@
+.content {
+  display: grid;
+  gap: 12px;
+}
+
+.hint {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.88em;
+}
+
+.content section {
+  display: grid;
+  gap: 4px;
+}
+
+.content h3 {
+  margin: 2px 0;
+  color: var(--muted);
+  font-size: 0.82em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.result {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 3px;
+  align-items: flex-start;
+  flex-direction: column;
+  white-space: normal;
+  min-height: 42px;
+  text-align: left;
+}
+
+.result small {
+  color: var(--muted);
+  font-weight: 400;
+}

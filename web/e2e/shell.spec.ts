@@ -47,10 +47,13 @@ test('owner shell matches navigation, keyboard access and the prototype', async 
   await expect(page.locator('#main')).toBeFocused()
 
   await page.keyboard.press('Control+k')
-  await expect(page.getByTestId('global-search')).toBeFocused()
-  await page.getByTestId('global-search').blur()
+  await expect(page.getByRole('dialog', { name: 'Search devices and actions' })).toBeVisible()
+  await expect(page.getByRole('searchbox', { name: 'Search devices or actions' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.getByTestId('nav-dashboard').focus()
   await page.keyboard.press('/')
-  await expect(page.getByTestId('global-search')).toBeFocused()
+  await expect(page.getByRole('searchbox', { name: 'Search devices or actions' })).toBeFocused()
+  await page.keyboard.press('Escape')
 
   await page.getByTestId('account-menu').click()
   await page.getByRole('menuitem', { name: 'My account' }).click()

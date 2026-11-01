@@ -30,6 +30,8 @@ import { NodeHistoryPage } from '@/features/audit/NodeHistoryPage'
 import { AcceptInvitePage } from '@/features/users/AcceptInvitePage'
 import { UsersPage } from '@/features/users/UsersPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { InventoryPage } from '@/features/inventory/InventoryPage'
+import { NodeDetailPage } from '@/features/inventory/NodeDetailPage'
 import { DiscoveryPage, validateDiscoverySearch } from '@/features/discovery/DiscoveryPage'
 import { VmSyncPage } from '@/features/hypervisor/VmSyncPage'
 import { registerErrorNavigator, safeNextPath } from '@/ui/errors/handle'
@@ -174,7 +176,37 @@ const indexRoute = createRoute({
 const inventoryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/inventory',
-  component: FeaturePage,
+  validateSearch: (search: Record<string, unknown>) => {
+    const result: Record<string, string> = {}
+    for (const key of [
+      'q',
+      'zone',
+      'type',
+      'status',
+      'tag',
+      'archived',
+      'sort',
+      'dir',
+      'view',
+      'cursor',
+      'node',
+    ]) {
+      const value = search[key]
+      if (typeof value === 'string' && value.length > 0) result[key] = value
+    }
+    return result
+  },
+  component: InventoryPage,
+  errorComponent: RouteErrorPage,
+})
+
+const inventoryDetailRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/inventory/$nodeId',
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: typeof search.tab === 'string' ? search.tab : 'overview',
+  }),
+  component: NodeDetailPage,
   errorComponent: RouteErrorPage,
 })
 
@@ -347,6 +379,7 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     gettingStartedRoute,
     inventoryRoute,
+    inventoryDetailRoute,
     topologyRoute,
     metricsRoute,
     discoveryRoute,

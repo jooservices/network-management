@@ -13,6 +13,7 @@ export function Combobox({
   onChange,
   loadOptions,
   placeholder,
+  selectedLabel,
   disabled = false,
   disabledReason,
   invalid,
@@ -21,6 +22,7 @@ export function Combobox({
   onChange: (value: string | null, option: ComboboxOption | null) => void
   loadOptions: (query: string) => Promise<readonly ComboboxOption[]>
   placeholder?: string
+  selectedLabel?: string
   disabled?: boolean
   disabledReason?: string
   invalid?: boolean
@@ -31,12 +33,18 @@ export function Combobox({
   const request = useRef(0)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [label, setLabel] = useState('')
+  const [label, setLabel] = useState(selectedLabel ?? '')
+  const [trackedLabel, setTrackedLabel] = useState(selectedLabel)
   const [tracked, setTracked] = useState(value)
   const [options, setOptions] = useState<readonly ComboboxOption[]>([])
   const [active, setActive] = useState(0)
   const [busy, setBusy] = useState(false)
   const blocked = disabled || Boolean(disabledReason)
+
+  if (selectedLabel !== trackedLabel) {
+    setTrackedLabel(selectedLabel)
+    setLabel(selectedLabel ?? '')
+  }
 
   if (value !== tracked) {
     setTracked(value)

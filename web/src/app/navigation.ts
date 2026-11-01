@@ -55,5 +55,8 @@ export function visibleNavigation(permissions: readonly string[]): NavItem[] {
 }
 
 export function navigationItemForPath(pathname: string): NavItem | undefined {
-  return navigation.find((item) => item.to === pathname)
+  return navigation.find(
+    (item) =>
+      item.to === pathname || (item.id === 'inventory' && pathname.startsWith('/inventory/')),
+  )
 }

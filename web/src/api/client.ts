@@ -126,47 +126,69 @@ export function createApiClient(dependencies: ApiClientDependencies = {}) {
     dependencies.fetchFn ?? ((input, init) => globalThis.fetch(input, init))
   const readCookie = dependencies.readCookie ?? readBrowserCookie
 
+  async function send(path: string, init: RequestInit = {}): Promise<Response> {
+    const method = (init.method ?? 'GET').toUpperCase()
+    const headers = new Headers(init.headers)
+    if (!headers.has('Accept')) {
+      headers.set('Accept', 'application/json')
+    }
+    if (MUTATING_METHODS.has(method)) {
+      const token = readCookie('nm_csrf')
+      if (token) {
+        headers.set('X-CSRF-Token', token)
+      }
+    }
+
+    const response = await fetchFn(path, {
+      ...init,
+      method,
+      headers,
+      credentials: 'include',
+    })
+
+    if (!response.ok) {
+      const requestId = response.headers.get('X-Request-ID')?.trim()
+      throw new ApiError(
+        response.status,
+        await readProblemFromResponse(response),
+        requestId ? requestId : undefined,
+        response.headers.get('Retry-After') ?? undefined,
+      )
+    }
+
+    return response
+  }
+
+  async function readJson<T>(response: Response): Promise<T> {
+    if (response.status === 204) {
+      return undefined as T
+    }
+
+    const contentType = response.headers.get('content-type') ?? ''
+    if (!contentType.includes('json')) {
+      return undefined as T
+    }
+
+    return (await response.json()) as T
+  }
+
   return {
     async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-      const method = (init.method ?? 'GET').toUpperCase()
-      const headers = new Headers(init.headers)
-      if (!headers.has('Accept')) {
-        headers.set('Accept', 'application/json')
-      }
-      if (MUTATING_METHODS.has(method)) {
-        const token = readCookie('nm_csrf')
-        if (token) {
-          headers.set('X-CSRF-Token', token)
-        }
-      }
-
-      const response = await fetchFn(path, {
-        ...init,
-        method,
-        headers,
-        credentials: 'include',
-      })
-
-      if (!response.ok) {
-        const requestId = response.headers.get('X-Request-ID')?.trim()
-        throw new ApiError(
-          response.status,
-          await readProblemFromResponse(response),
-          requestId ? requestId : undefined,
-          response.headers.get('Retry-After') ?? undefined,
-        )
-      }
-
-      if (response.status === 204) {
-        return undefined as T
-      }
-
-      const contentType = response.headers.get('content-type') ?? ''
-      if (!contentType.includes('json')) {
-        return undefined as T
-      }
-
-      return (await response.json()) as T
+      return readJson<T>(await send(path, init))
+    },
+    async requestWithMetadata<T>(
+      path: string,
+      init: RequestInit = {},
+    ): Promise<{ data: T; headers: Headers }> {
+      const response = await send(path, init)
+      return { data: await readJson<T>(response), headers: response.headers }
+    },
+    async requestBlob(
+      path: string,
+      init: RequestInit = {},
+    ): Promise<{ data: Blob; headers: Headers }> {
+      const response = await send(path, init)
+      return { data: await response.blob(), headers: response.headers }
     },
   }
 }

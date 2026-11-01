@@ -41,7 +41,7 @@ export function Field({
   optional = false,
   children,
 }: {
-  label: string
+  label: ReactNode
   hint?: string
   error?: string
   optional?: boolean
