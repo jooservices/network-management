@@ -119,6 +119,8 @@ paths:
     delete: { operationId: deleteMaintenance, summary: "Delete a window", x-permission: node.write, responses: { "204": { description: Deleted. } } }
   /maintenance/{id}/end:
     post: { operationId: endMaintenance, summary: "End a window now", x-permission: node.write, responses: { "200": { description: OK. } } }
+  /dashboard/summary:
+    get: { operationId: dashboardSummary, summary: "Home screen data in one call: tiles, problems (offline and degraded, longest first, powered-off excluded), breakdown by type and zone, audit highlights (audit.read), tab title", x-permission: node.read, responses: { "200": { description: OK. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }

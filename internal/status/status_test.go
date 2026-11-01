@@ -410,3 +410,45 @@ func TestFirstChecksAreSpreadAcrossTheInterval(t *testing.T) {
 		t.Fatalf("jitter must spread %d checks (the busiest second has %d)", total, most)
 	}
 }
+
+func TestDashboardSummary(t *testing.T) {
+	r := newRig(t)
+	d0 := r.app.Owner.Get("/dashboard/summary")
+	if d0.Status != 200 || d0.Body["empty"] != true || d0.Body["tab_title"] != "Dashboard" || len(d0.Body["problems"].([]any)) != 0 {
+		t.Fatalf("empty state: %d %s", d0.Status, d0.Raw)
+	}
+	a := r.node(t, "sw-a", "10.99.3.1", nil)
+	r.node(t, "sw-b", "10.99.3.2", nil)
+	vm := r.node(t, "vm-c", "10.99.3.3", nil)
+	r.round(t)
+	r.lab.SetDown("10.99.3.1", true)
+	r.rounds(t, 3)
+	r.lab.SetDown("10.99.3.2", true)
+	r.rounds(t, 3)
+	if err := r.eng.SetPower(r.ctx, vm, "off"); err != nil {
+		t.Fatal(err)
+	}
+	r.round(t)
+	d := r.app.Owner.Get("/dashboard/summary").Body
+	tiles := d["tiles"].(m)
+	if tiles["total"].(float64) != 3 || tiles["offline"].(float64) != 3 || tiles["powered_off"].(float64) != 1 {
+		t.Fatalf("tiles: %v", tiles)
+	}
+	probs := d["problems"].([]any)
+	if len(probs) != 2 || probs[0].(m)["node_id"] != a || probs[0].(m)["duration_seconds"].(float64) <= probs[1].(m)["duration_seconds"].(float64) {
+		t.Fatalf("problems: longest first, powered-off excluded: %v", probs)
+	}
+	if d["tab_title"] != "(2) Dashboard" || d["by_type"].(m)["server"].(float64) != 3 || d["by_zone"].(m)["Default"] == nil && len(d["by_zone"].(m)) == 0 {
+		t.Fatalf("tab title and breakdowns: %v", d)
+	}
+	if len(d["audit_highlights"].([]any)) == 0 {
+		t.Fatal("an Owner sees audit highlights")
+	}
+	vw := r.app.User("Viewer", "all").Get("/dashboard/summary").Body
+	if vw["tiles"].(m)["total"].(float64) != 3 {
+		t.Fatalf("viewer: %v", vw)
+	}
+	if hl := r.app.User("Operator", "zone:Nowhere").Get("/dashboard/summary"); hl.Status != 200 || hl.Body["empty"] != true {
+		t.Fatalf("a zone-scoped person sees only their zone: %s", hl.Raw)
+	}
+}
