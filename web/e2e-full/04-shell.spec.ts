@@ -30,6 +30,7 @@ test('every navigation entry opens its page without an error', async ({ page }) 
 test('keyboard: skip link, Ctrl+K and / focus the search', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByTestId('realtime-indicator')).toContainText(/live/i) // the page has finished its first renders
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Control+k')
