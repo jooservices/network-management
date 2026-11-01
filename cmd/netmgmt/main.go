@@ -16,6 +16,7 @@ import (
 
 	"github.com/jooservices/network-management/internal/auditapi"
 	"github.com/jooservices/network-management/internal/catalog"
+	"github.com/jooservices/network-management/internal/discovery"
 	"github.com/jooservices/network-management/internal/hypervisor"
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
@@ -168,6 +169,9 @@ func run() error {
 			inv := inventory.New(pool, bus)
 			hv := hypervisor.New(pool, inv, vlt, bus, nil)
 			hv.Routes(g)
+			disc := discovery.New(pool, bus, inv, setts, prober, logger)
+			disc.Routes(g)
+			go disc.Run(ctx)
 			go hv.Run(ctx)
 			setts.Routes(g)
 			statusAPI.Routes(g)

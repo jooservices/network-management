@@ -51,6 +51,9 @@ var Registry = []Def{
 	intDef("discovery", "discovery.review_confidence", 60, 10, 99, "%", "A discovered host at or above this confidence (and below auto-accept) waits in the review queue; lower ones are listed as unknown."),
 	{Key: "discovery.default_schedule", Section: "discovery", Kind: Enum, Default: "off", Options: []string{"off", "daily", "weekly"}, Description: "How often the default scan runs on its own."},
 	intDef("discovery", "discovery.rate_limit_per_second", 50, 1, 500, "probes/s", "The most probes a scan sends per second, so scans stay gentle on the network."),
+	{Key: "discovery.auto_create_unknown", Section: "discovery", Kind: Bool, Default: false, Description: "Add hosts that cannot be recognised to the inventory as unnamed devices instead of waiting in the review queue."},
+	intDef("discovery", "discovery.limits.global_concurrency", 256, 1, 256, "probes", "The most probes all scans together may have in flight."),
+	intDef("discovery", "discovery.limits.global_pps", 1000, 1, 1000, "packets/s", "The most packets all scans together may send per second."),
 	intDef("discovery", "discovery.stale_node_days", 30, 1, 365, "days", "A device not seen by any scan for this long is marked stale."),
 
 	intDef("status", "status.interval_seconds", 30, 10, 600, "s", "How often each device is checked."),

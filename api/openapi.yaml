@@ -181,6 +181,37 @@ paths:
     delete: { operationId: deleteCredentialProfile, summary: "Delete a profile", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
   /me/preferences:
     patch: { operationId: updatePreferences, summary: "Change the caller's theme (system, light, dark), time_zone (IANA name or null) and ui object; only the keys sent change", x-permission: any signed-in person, responses: { "200": { description: The preferences. }, "422": { description: Invalid. } } }
+  /discovery/targets:
+    get: { operationId: listScanTargets, summary: "Scan targets in the caller's zones", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createScanTarget, summary: "Create a target: name, zone, cidrs, excludes, methods, tcp_ports, schedule (interval or cron), limits", x-permission: discovery.manage, responses: { "201": { description: Created. }, "422": { description: Invalid. } } }
+  /discovery/targets/suggestions:
+    get: { operationId: scanTargetSuggestions, summary: "Networks of the server's interfaces and inventory subnets that no target covers yet", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+  /discovery/targets/{id}:
+    get: { operationId: getScanTarget, summary: "One target", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    patch: { operationId: updateScanTarget, summary: "Change a target (If-Match)", x-permission: discovery.manage, responses: { "200": { description: OK. } } }
+    delete: { operationId: deleteScanTarget, summary: "Delete a target", x-permission: discovery.manage, responses: { "204": { description: Deleted. } } }
+  /discovery/targets/{id}/run:
+    post: { operationId: runScanNow, summary: "Start a scan now; 409 run_in_progress when one is running", x-permission: discovery.run, responses: { "202": { description: Started. }, "409": { description: run_in_progress. } } }
+  /discovery/targets/{id}/runs:
+    get: { operationId: listTargetRuns, summary: "Run history of a target", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+  /discovery/runs:
+    get: { operationId: listScanRuns, summary: "Recent runs", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+  /discovery/runs/{id}:
+    get: { operationId: getScanRun, summary: "One run with counts and warnings", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+  /discovery/runs/{id}/hosts:
+    get: { operationId: listRunHosts, summary: "Per-host outcomes of a run (created, updated, queued, ignored, failed)", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+  /discovery/runs/{id}/cancel:
+    post: { operationId: cancelScanRun, summary: "Cancel a running scan", x-permission: discovery.run, responses: { "200": { description: OK. } } }
+  /discovery/candidates:
+    get: { operationId: listCandidates, summary: "Review queue; tab = unrecognised, suggested, conflicts, ignored; tab_counts for the badges", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+  /discovery/candidates/{id}/accept:
+    post: { operationId: acceptCandidate, summary: "Add the host to the inventory (optional name, type, zone)", x-permission: discovery.review, responses: { "201": { description: Created device. } } }
+  /discovery/candidates/{id}/merge:
+    post: { operationId: mergeCandidate, summary: "Add what was found to an existing device (node_id)", x-permission: discovery.review, responses: { "200": { description: OK. } } }
+  /discovery/candidates/{id}/ignore:
+    post: { operationId: ignoreCandidate, summary: "Keep the host out of the queue for good, by ip or mac", x-permission: discovery.review, responses: { "200": { description: OK. } } }
+  /discovery/probe:
+    post: { operationId: probeAddress, summary: "Add by IP: identify one address now; the result lands in the queue", x-permission: discovery.run, responses: { "200": { description: OK. }, "422": { description: host_unreachable. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }

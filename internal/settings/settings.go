@@ -247,3 +247,13 @@ func (s *Service) Update(ctx context.Context, p *identity.Principal, changes map
 
 // WithEnv replaces how server-pinned values are looked up (tests use it; the default is os.Getenv).
 func (s *Service) WithEnv(get func(string) string) *Service { s.env = get; return s }
+
+// Bool is Get for on/off settings.
+func (s *Service) Bool(ctx context.Context, key string) (bool, error) {
+	v, err := s.Get(ctx, key)
+	if err != nil {
+		return false, err
+	}
+	b, _ := v.(bool)
+	return b, nil
+}
