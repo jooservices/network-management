@@ -20,7 +20,7 @@ import { SettingsFormPage } from '@/features/settings/SettingsFormPage'
 import { SettingsLayout } from '@/features/settings/SettingsLayout'
 import { JobsPage } from '@/features/settings/jobs/JobsPage'
 import { SystemPage } from '@/features/settings/system/SystemPage'
-import { VaultPage } from '@/features/settings/vault/VaultPage'
+import { VaultPage as VaultStatusPage } from '@/features/settings/vault/VaultPage'
 import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
@@ -30,6 +30,9 @@ import { NodeHistoryPage } from '@/features/audit/NodeHistoryPage'
 import { AcceptInvitePage } from '@/features/users/AcceptInvitePage'
 import { UsersPage } from '@/features/users/UsersPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { VaultPage } from '@/features/vault/VaultPage'
+import { NodeCredentialsPage } from '@/features/vault/NodeCredentials'
+import { CredentialProfilesPage } from '@/features/vault/CredentialProfilesPage'
 import { InventoryPage } from '@/features/inventory/InventoryPage'
 import { NodeDetailPage } from '@/features/inventory/NodeDetailPage'
 import { DiscoveryPage, validateDiscoverySearch } from '@/features/discovery/DiscoveryPage'
@@ -255,10 +258,37 @@ const vmSyncNewRoute = createRoute({
   errorComponent: RouteErrorPage,
 })
 
+type VaultSearch = { kind?: string; zoneId?: string; nodeId?: string; health?: string }
+
+function validateVaultSearch(search: Record<string, unknown>): VaultSearch {
+  return {
+    kind: typeof search.kind === 'string' ? search.kind : undefined,
+    zoneId: typeof search.zoneId === 'string' ? search.zoneId : undefined,
+    nodeId: typeof search.nodeId === 'string' ? search.nodeId : undefined,
+    health: typeof search.health === 'string' ? search.health : undefined,
+  }
+}
+
 const vaultRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/vault',
-  component: FeaturePage,
+  validateSearch: validateVaultSearch,
+  component: VaultPage,
+  errorComponent: RouteErrorPage,
+})
+
+const vaultNodeRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/vault/node/$nodeId',
+  validateSearch: (search: Record<string, unknown>) => ({ add: search.add === true }),
+  component: NodeCredentialsPage,
+  errorComponent: RouteErrorPage,
+})
+
+const vaultProfilesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/vault/profiles',
+  component: CredentialProfilesPage,
   errorComponent: RouteErrorPage,
 })
 
@@ -315,7 +345,7 @@ const settingsSystemRoute = createRoute({
 const settingsVaultRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: 'vault',
-  component: VaultPage,
+  component: VaultStatusPage,
   errorComponent: RouteErrorPage,
 })
 
@@ -386,6 +416,8 @@ const routeTree = rootRoute.addChildren([
     vmSyncRoute,
     vmSyncNewRoute,
     vaultRoute,
+    vaultNodeRoute,
+    vaultProfilesRoute,
     auditRoute,
     auditNodeRoute,
     usersRoute,

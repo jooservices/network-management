@@ -15,6 +15,7 @@ import shell from './locales/en/shell.json'
 import topology from './locales/en/topology.json'
 import tokens from './locales/en/tokens.json'
 import ui from './locales/en/ui.json'
+import vault from './locales/en/vault.json'
 import inventory from './locales/en/inventory.json'
 import users from './locales/en/users.json'
 
@@ -35,6 +36,7 @@ export const resources = {
     topology,
     tokens,
     ui,
+    vault,
     inventory,
     users,
   },
@@ -59,6 +61,7 @@ declare module 'i18next' {
       topology: typeof topology
       tokens: typeof tokens
       ui: typeof ui
+      vault: typeof vault
       inventory: typeof inventory
       users: typeof users
     }
@@ -87,6 +90,7 @@ export function initI18n(): Promise<void> {
         'setup',
         'shell',
         'ui',
+        'vault',
         'topology',
         'discovery',
         'hypervisor',

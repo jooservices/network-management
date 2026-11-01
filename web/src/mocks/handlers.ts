@@ -3,6 +3,7 @@ import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } 
 import type { Me } from '@/api/me'
 import { settingsHandlers } from '@/features/settings/mocks'
 import { ownerMe, personaByName } from './personas'
+import { vaultHandlers } from './vault'
 import { inventoryHandlers } from '@/features/inventory/mocks'
 import { topologyHandlers } from '@/features/topology/mocks'
 import { discoveryHandlers } from '@/features/discovery/mocks'
@@ -418,6 +419,7 @@ export const handlers = [
     else if (body.time_zone) store(timeZoneKey, body.time_zone)
     return HttpResponse.json(preferences())
   }),
+  ...vaultHandlers,
   ...usersHandlers,
   ...tokensHandlers,
   ...auditHandlers,

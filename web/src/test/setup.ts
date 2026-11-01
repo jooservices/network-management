@@ -3,7 +3,9 @@ import { afterAll, afterEach, beforeAll } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { initI18n } from '@/i18n'
 import { server } from '@/mocks/server'
+import { resetVaultMockState } from '@/mocks/vault'
 import { FakeWebSocket } from '@/mocks/fakeWebSocket'
+import { resetToasts } from '@/ui/errors/toast'
 
 beforeAll(() => {
   server.listen()
@@ -20,7 +22,9 @@ afterAll(() => {
 
 afterEach(() => {
   cleanup()
+  resetToasts()
   server.resetHandlers()
+  resetVaultMockState()
 })
 
 window.scrollTo = () => undefined

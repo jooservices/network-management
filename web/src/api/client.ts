@@ -9,6 +9,8 @@ export type ProblemDetails = {
   detail?: string
   code?: string
   errors?: FieldProblem[]
+  vaultLocked?: boolean
+  profileName?: string
 }
 
 export type FieldProblem = { field: string; code: string; message: string }
@@ -22,6 +24,8 @@ export class ApiError extends Error {
   readonly errors: FieldProblem[]
   readonly requestId: string | undefined
   readonly retryAfter: string | undefined
+  readonly vaultLocked: boolean
+  readonly profileName: string | undefined
 
   constructor(status: number, problem: ProblemDetails, requestId?: string, retryAfter?: string) {
     super(problem.detail ?? problem.title ?? `Request failed with status ${status}`)
@@ -32,8 +36,12 @@ export class ApiError extends Error {
     this.detail = problem.detail
     this.code = problem.code
     this.errors = problem.errors ?? []
+    this.vaultLocked = problem.vaultLocked === true
+    this.profileName = problem.profileName
     this.requestId = requestId
     this.retryAfter = retryAfter
+    this.vaultLocked = problem.vaultLocked === true
+    this.profileName = problem.profileName
   }
 }
 
@@ -83,6 +91,7 @@ function readProblem(value: unknown): ProblemDetails {
   const title = readString(value.title)
   const detail = readString(value.detail)
   const code = readString(value.code)
+  const profileName = readString(value.profileName) ?? readString(value.profile_name)
   if (type !== undefined) {
     problem.type = type
   }
@@ -97,6 +106,12 @@ function readProblem(value: unknown): ProblemDetails {
   }
   if (code !== undefined) {
     problem.code = code
+  }
+  if (value.vaultLocked === true || value.vault_locked === true) {
+    problem.vaultLocked = true
+  }
+  if (profileName !== undefined) {
+    problem.profileName = profileName
   }
   if (Array.isArray(value.errors)) {
     problem.errors = value.errors.filter(isRecord).map((item) => ({

@@ -83,7 +83,7 @@ test('operator keeps discovery and users, viewer does not', async ({ page }) => 
   await expect(page.getByTestId('nav-discovery')).toHaveCount(0)
   await expect(page.getByTestId('nav-vmsync')).toHaveCount(0)
   await expect(page.getByTestId('nav-users')).toHaveCount(0)
-  await expect(page.getByTestId('nav-vault')).toBeVisible()
+  await expect(page.getByTestId('nav-vault')).toHaveCount(0)
   const add = page.getByRole('button', { name: 'Add a device' })
   await expect(add).toBeDisabled()
   await expect(add).toHaveAttribute('title', 'Requires permission node.write')
@@ -95,7 +95,8 @@ test('operator keeps discovery and users, viewer does not', async ({ page }) => 
   await expect(page.getByTestId('shell')).toBeVisible()
 
   await page.goto('/vault')
-  await expect(page.getByRole('heading', { name: 'Vault' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'You do not have access' })).toBeVisible()
+  await expect(page.getByText('Requires permission vault.read_meta')).toBeVisible()
 })
 
 test('failed account load shows the request id and retry recovers', async ({ page }) => {
