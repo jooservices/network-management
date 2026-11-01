@@ -93,8 +93,9 @@ func (e *Engine) config(ctx context.Context) (state.Config, time.Duration, *time
 	cfg := state.Config{FailThreshold: get("status.fail_threshold"), RecoverThreshold: get("status.recover_threshold"), FlapChanges: get("status.flap_changes"),
 		FlapWindow: time.Duration(get("status.flap_window_minutes")) * time.Minute, LatencyMs: get("status.latency_threshold_ms")}
 	tz, _ := e.settings.Get(ctx, "organisation.time_zone")
-	loc, err := time.LoadLocation(tz.(string))
-	if err != nil {
+	name, _ := tz.(string)
+	loc, err := time.LoadLocation(name)
+	if err != nil || name == "" {
 		loc = time.UTC
 	}
 	return cfg, time.Duration(get("status.interval_seconds")) * time.Second, loc, nil
