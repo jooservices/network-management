@@ -22,6 +22,7 @@ type Config struct {
 	MigrateOnStart  bool          // NETMGMT_MIGRATE_ON_START, default true
 	PrometheusURL   string        // NETMGMT_PROMETHEUS_URL, optional
 	Environment     string        // NETMGMT_ENV: local, develop, production (default local)
+	KEKFile         string        // NETMGMT_KEK_FILE: path of the vault key file (created on first start when ENV is local)
 }
 
 type fileConfig struct {
@@ -32,6 +33,7 @@ type fileConfig struct {
 	MigrateOnStart  *bool   `json:"migrate_on_start"`
 	PrometheusURL   *string `json:"prometheus_url"`
 	Environment     *string `json:"environment"`
+	KEKFile         *string `json:"kek_file"`
 }
 
 // Defaults returns the configuration used when nothing is set.
@@ -76,6 +78,9 @@ func Load(getenv func(string) string) (Config, error) {
 		if f.Environment != nil {
 			c.Environment = *f.Environment
 		}
+		if f.KEKFile != nil {
+			c.KEKFile = *f.KEKFile
+		}
 	}
 	if v := getenv("NETMGMT_HTTP_ADDR"); v != "" {
 		c.HTTPAddr = v
@@ -105,6 +110,9 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if v := getenv("NETMGMT_ENV"); v != "" {
 		c.Environment = v
+	}
+	if v := getenv("NETMGMT_KEK_FILE"); v != "" {
+		c.KEKFile = v
 	}
 	return c, c.Validate()
 }

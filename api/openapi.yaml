@@ -30,6 +30,39 @@ paths:
       x-permission: public
       responses:
         "200": { description: The build identity., content: { application/json: { schema: { $ref: "#/components/schemas/Version" } } } }
+  /setup/status:
+    get: { operationId: setupStatus, summary: Does the installation still need its first Owner?, x-permission: public, responses: { "200": { description: OK. } } }
+  /setup/begin:
+    post: { operationId: setupBegin, summary: Check the first-run form and return the authenticator secret, x-permission: public, responses: { "201": { description: Created. }, "401": { description: Wrong setup token (setup_token_invalid). }, "409": { description: Already set up (setup_completed). }, "422": { description: Invalid field. } } }
+  /setup/complete:
+    post: { operationId: setupComplete, summary: Confirm the authenticator code and create the organisation and the Owner, x-permission: public, responses: { "201": { description: Created; sets the session cookies and returns 10 recovery codes once. }, "410": { description: The pending request expired. }, "422": { description: Wrong code (totp_invalid). } } }
+  /auth/login:
+    post: { operationId: login, summary: Check email and password, x-permission: public, responses: { "200": { description: Signed in, or totp_required with a login_challenge. }, "401": { description: invalid_credentials. }, "429": { description: Too many attempts; see Retry-After. } } }
+  /auth/login/totp:
+    post: { operationId: loginTotp, summary: Finish sign-in with an authenticator or recovery code, x-permission: public, responses: { "200": { description: Signed in. }, "401": { description: invalid_credentials. } } }
+  /auth/logout:
+    post: { operationId: logout, summary: End the current session, x-permission: authenticated, responses: { "204": { description: Signed out. } } }
+  /auth/sessions:
+    get: { operationId: listSessions, summary: The caller's active sessions, x-permission: authenticated, responses: { "200": { description: OK. } } }
+  /auth/sessions/{id}:
+    delete: { operationId: revokeSession, summary: End one of the caller's own sessions, x-permission: authenticated, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Ended. }, "404": { description: Not found. } } }
+  /auth/accept-invite:
+    post: { operationId: acceptInvite, summary: Set a password for an invitation, x-permission: public, responses: { "204": { description: Done. }, "404": { description: Unknown or used invitation. }, "422": { description: Weak password. } } }
+  /me:
+    get: { operationId: getMe, summary: Who am I and what may I do?, x-permission: authenticated, responses: { "200": { description: OK. } } }
+  /me/password:
+    post: { operationId: changePassword, summary: Change my password, x-permission: authenticated, responses: { "204": { description: Changed; other sessions end. }, "422": { description: Wrong current or weak new password. } } }
+  /me/totp/begin:
+    post: { operationId: totpBegin, summary: Start authenticator enrolment, x-permission: authenticated, responses: { "200": { description: Secret and otpauth URI. } } }
+  /me/totp/enable:
+    post: { operationId: totpEnable, summary: Finish authenticator enrolment, x-permission: authenticated, responses: { "200": { description: Ten recovery codes, shown once. }, "422": { description: Wrong code. } } }
+  /users:
+    get: { operationId: listUsers, summary: People in the organisation, x-permission: users.read, responses: { "200": { description: OK. } } }
+    post: { operationId: inviteUser, summary: Invite a person, x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
+  /users/{id}:
+    patch: { operationId: updateUser, summary: Change role, scope or state, x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Updated. }, "422": { description: Invalid, or the last Owner. } } }
+  /users/{id}/reset-totp:
+    post: { operationId: resetTotp, summary: Remove a person's authenticator, x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Reset. } } }
 components:
   schemas:
     Status:

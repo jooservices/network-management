@@ -3,14 +3,19 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/platform/config"
+	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/db"
 	"github.com/jooservices/network-management/internal/platform/events"
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
@@ -25,6 +30,13 @@ func main() {
 	if len(os.Args) > 1 && (os.Args[1] == "version" || os.Args[1] == "--version") {
 		v := version.Get()
 		fmt.Printf("netmgmt %s (commit %s, built %s)\n", v.Version, v.Commit, v.Built)
+		return
+	}
+	if len(os.Args) > 2 && os.Args[1] == "setup" && os.Args[2] == "token" {
+		if err := setupToken(); err != nil {
+			fmt.Fprintln(os.Stderr, "netmgmt:", err)
+			os.Exit(1)
+		}
 		return
 	}
 	if err := run(); err != nil {
@@ -66,9 +78,76 @@ func run() error {
 	}()
 	go scheduler.Run(ctx)
 
+	kek, err := loadKEK(cfg, logger)
+	if err != nil {
+		return err
+	}
+	ident := identity.New(pool, kek, logger, nil)
+	if req, err := ident.SetupRequired(ctx); err == nil && req {
+		if tok, err := ident.RotateSetupToken(ctx); err == nil {
+			logger.Warn("Setup token: " + tok + " (valid until setup is completed)")
+		}
+	}
+
 	ready := nhttp.NewReadiness()
 	ready.Add("database", db.Ready(pool))
-	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Mount: func(chi.Router) {}, Web: webui.FS()})
+	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Mount: func(api chi.Router) { ident.Routes(api) }, Web: webui.FS()})
 	logger.Info("netmgmt starting", "version", version.Version, "commit", version.Commit, "env", cfg.Environment)
 	return nhttp.Serve(ctx, cfg.HTTPAddr, h, cfg.ShutdownTimeout, logger)
+}
+
+// loadKEK reads the vault key. On a local machine a missing key file is created; anywhere else it is an error, because a new key
+// would make every stored secret unreadable.
+func loadKEK(cfg config.Config, logger *slog.Logger) (*crypto.KEK, error) {
+	path := cfg.KEKFile
+	if path == "" {
+		if cfg.Environment != "local" {
+			return nil, fmt.Errorf("NETMGMT_KEK_FILE is required outside the local environment")
+		}
+		path = ".tmp/netmgmt.kek"
+	}
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		if cfg.Environment != "local" {
+			return nil, fmt.Errorf("KEK file %s does not exist; create it once with the documented key ceremony", path)
+		}
+		k, err := crypto.GenerateKEK()
+		if err != nil {
+			return nil, err
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			return nil, err
+		}
+		if err := crypto.SaveKEKFile(path, k); err != nil {
+			return nil, err
+		}
+		logger.Warn("created a new local KEK file; back it up if this data matters", "path", path, "kek_id", k.ID)
+	}
+	return crypto.LoadKEKFile(path)
+}
+
+// setupToken implements `netmgmt setup token`: it prints a fresh setup token, or refuses once setup is done.
+func setupToken() error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	ctx := context.Background()
+	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	kek, err := loadKEK(cfg, log.New(os.Stderr, "warn"))
+	if err != nil {
+		return err
+	}
+	tok, err := identity.New(pool, kek, log.New(os.Stderr, "warn"), nil).RotateSetupToken(ctx)
+	if errors.Is(err, identity.ErrSetupCompleted) {
+		return errors.New("Setup already completed")
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Println(tok)
+	return nil
 }
