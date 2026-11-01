@@ -20,7 +20,7 @@ export type Column<Row> = {
   defaultHidden?: boolean
 }
 
-type SortState = { id: string; direction: 'asc' | 'desc' } | null
+export type SortState = { id: string; direction: 'asc' | 'desc' } | null
 type TableState = 'ready' | 'loading' | 'empty' | 'filtered' | 'error'
 type Density = 'comfortable' | 'compact'
 
@@ -35,9 +35,18 @@ export function DataTable<Row>({
   error,
   onRetry,
   onClearFilters,
+  emptyTitle,
+  emptyText,
+  emptyAction,
+  filteredTitle,
+  filteredText,
   paging,
   selected: selectedProp,
   onSelectedChange,
+  sort: sortProp,
+  onSortChange,
+  onVisibleColumnsChange,
+  selectionDisabled = false,
   persistColumns = true,
   virtualize = true,
   initialDensity = 'comfortable',
@@ -52,9 +61,18 @@ export function DataTable<Row>({
   error?: unknown
   onRetry?: () => void
   onClearFilters?: () => void
+  emptyTitle?: string
+  emptyText?: string
+  emptyAction?: ReactNode
+  filteredTitle?: string
+  filteredText?: string
   paging?: TablePaging
   selected?: ReadonlySet<string>
   onSelectedChange?: (selected: ReadonlySet<string>) => void
+  sort?: SortState
+  onSortChange?: (sort: SortState) => void
+  onVisibleColumnsChange?: (columnIds: string[]) => void
+  selectionDisabled?: boolean
   persistColumns?: boolean
   virtualize?: boolean
   initialDensity?: Density
@@ -63,7 +81,8 @@ export function DataTable<Row>({
   const scrollRef = useRef<HTMLDivElement>(null)
   const chooserRef = useRef<HTMLDivElement>(null)
   const keyboardMove = useRef(false)
-  const [sort, setSort] = useState<SortState>(null)
+  const [internalSort, setInternalSort] = useState<SortState>(null)
+  const sort = sortProp === undefined ? internalSort : sortProp
   const [density, setDensity] = useState<Density>(initialDensity)
   const [chooserOpen, setChooserOpen] = useState(false)
   const [scrollTop, setScrollTop] = useState(0)
@@ -89,6 +108,7 @@ export function DataTable<Row>({
   const ordered = columns.map((column) => column.id).filter((id) => picked.has(id))
   const shown = ordered.length > 0 ? ordered : defaultIds
   const visible = columns.filter((column) => shown.includes(column.id))
+  const visibleSignature = shown.join(',')
   const rowHeight = rowHeightFor(density)
 
   const sorted = useMemo(() => {
@@ -132,6 +152,10 @@ export function DataTable<Row>({
     keyboardMove.current = false
     scrollRef.current?.querySelector<HTMLElement>(`[data-row-index="${focused}"]`)?.focus()
   }, [focused])
+
+  useEffect(() => {
+    onVisibleColumnsChange?.(visibleSignature ? visibleSignature.split(',') : [])
+  }, [onVisibleColumnsChange, visibleSignature])
 
   useEffect(() => {
     if (!chooserOpen) {
@@ -195,7 +219,8 @@ export function DataTable<Row>({
   }
 
   function cycleSort(id: string) {
-    setSort((current) => {
+    const next: SortState = (() => {
+      const current = sort
       if (!current || current.id !== id) {
         return { id, direction: 'asc' }
       }
@@ -203,7 +228,9 @@ export function DataTable<Row>({
         return { id, direction: 'desc' }
       }
       return null
-    })
+    })()
+    if (sortProp === undefined) setInternalSort(next)
+    onSortChange?.(next)
   }
 
   const allSelected = sorted.length > 0 && sorted.every((row) => selected.has(getRowId(row)))
@@ -269,6 +296,7 @@ export function DataTable<Row>({
                   type="checkbox"
                   aria-label={t('table.selectAll')}
                   checked={allSelected}
+                  disabled={selectionDisabled}
                   ref={(node) => {
                     if (node) {
                       node.indeterminate = !allSelected && someSelected
@@ -370,8 +398,8 @@ export function DataTable<Row>({
               <tr>
                 <td colSpan={colSpan}>
                   <EmptyState
-                    title={t('table.filteredTitle')}
-                    text={t('table.filteredText')}
+                    title={filteredTitle ?? t('table.filteredTitle')}
+                    text={filteredText ?? t('table.filteredText')}
                     action={
                       onClearFilters ? (
                         <Button onClick={onClearFilters}>{t('table.clearFilters')}</Button>
@@ -384,7 +412,11 @@ export function DataTable<Row>({
             {state === 'empty' || (state === 'ready' && sorted.length === 0) ? (
               <tr>
                 <td colSpan={colSpan}>
-                  <EmptyState title={t('table.emptyTitle')} text={t('table.emptyText')} />
+                  <EmptyState
+                    title={emptyTitle ?? t('table.emptyTitle')}
+                    text={emptyText ?? t('table.emptyText')}
+                    action={emptyAction}
+                  />
                 </td>
               </tr>
             ) : null}
@@ -416,6 +448,7 @@ export function DataTable<Row>({
                           tabIndex={-1}
                           aria-label={t('table.selectRow', { name: rowLabel(row) })}
                           checked={selected.has(id)}
+                          disabled={selectionDisabled}
                           onChange={() => toggleRow(id)}
                         />
                       </td>

@@ -3,6 +3,7 @@ import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } 
 import type { Me } from '@/api/me'
 import { settingsHandlers } from '@/features/settings/mocks'
 import { ownerMe, personaByName } from './personas'
+import { inventoryHandlers } from '@/features/inventory/mocks'
 import { topologyHandlers } from '@/features/topology/mocks'
 import { discoveryHandlers } from '@/features/discovery/mocks'
 import { hypervisorHandlers } from '@/features/hypervisor/mocks'
@@ -420,4 +421,6 @@ export const handlers = [
   ...usersHandlers,
   ...tokensHandlers,
   ...auditHandlers,
+  // Inventory mocks answer the most generic URLs (GET /nodes/:id ...): they go last so the features that need their own shape win.
+  ...inventoryHandlers,
 ]

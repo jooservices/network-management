@@ -100,7 +100,7 @@ it('the dialog traps focus, names itself and closes on Escape', async () => {
           onClose={() => setOpen(false)}
           footer={<button type="button">Save</button>}
         >
-          <input aria-label="Name" />
+          <input aria-label="Name" data-dialog-autofocus />
         </Dialog>
       </>
     )
@@ -109,7 +109,7 @@ it('the dialog traps focus, names itself and closes on Escape', async () => {
   await user.click(screen.getByRole('button', { name: 'Open' }))
   const dialog = screen.getByRole('dialog', { name: 'Rename device' })
   expect(dialog).toBeVisible()
-  expect(dialog.contains(document.activeElement)).toBe(true)
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
   for (let i = 0; i < 6; i++) {
     await user.tab()
     expect(dialog.contains(document.activeElement)).toBe(true)

@@ -11,6 +11,7 @@ import { ServerThemeSource } from '@/ui/theme/ThemeProvider'
 import { ThemeSwitch } from '@/ui/theme/ThemeSwitch'
 import { ConnectionIndicator } from '@/realtime/ConnectionIndicator'
 import { RealtimeProvider } from '@/realtime/RealtimeProvider'
+import { CommandPalette } from '@/components/command-palette/CommandPalette'
 import { useDashboardSummary } from '@/features/dashboard/useDashboardSummary'
 import { Icon } from './icons'
 import { shellNavKey } from './labels'
@@ -103,13 +104,14 @@ function ShellChrome({
 }) {
   const { t } = useTranslation(['shell', 'common', 'errors'])
   const searchRef = useRef<HTMLInputElement>(null)
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const command = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
       if (command || (event.key === '/' && !isTypingTarget(event.target))) {
         event.preventDefault()
-        searchRef.current?.focus()
+        setPaletteOpen(true)
       }
     }
     document.addEventListener('keydown', onKey)
@@ -163,6 +165,14 @@ function ShellChrome({
                 placeholder={t('shell:searchPlaceholder')}
                 data-testid="global-search"
                 autoComplete="off"
+                readOnly
+                onClick={() => setPaletteOpen(true)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setPaletteOpen(true)
+                  }
+                }}
               />
             </form>
             <span className={styles.grow} />
@@ -190,6 +200,7 @@ function ShellChrome({
           </main>
         </div>
       </div>
+      {paletteOpen ? <CommandPalette open onClose={() => setPaletteOpen(false)} /> : null}
     </>
   )
 }

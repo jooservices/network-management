@@ -26,7 +26,10 @@ async function expectHeaderScreenshots(page: Page, state: string) {
         documentWidth,
         `${state} ${width}px ${colorScheme} horizontal overflow`,
       ).toBeLessThanOrEqual(viewportWidth)
-      await expect(header).toHaveScreenshot(`header-${state}-${width}-${colorScheme}.png`)
+      await expect(header).toHaveScreenshot(`header-${state}-${width}-${colorScheme}.png`, {
+        // The retry countdown changes while this test captures all viewport and theme variants.
+        maxDiffPixels: state === 'reconnecting' ? 64 : 0,
+      })
     }
   }
 }

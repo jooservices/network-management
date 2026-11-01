@@ -25,7 +25,11 @@ export function useFocusTrap(
     }
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
-    container.focus()
+    const initialFocus = container.querySelector<HTMLElement>(
+      '[data-dialog-autofocus], [autofocus]',
+    )
+    if (initialFocus) initialFocus.focus()
+    else container.focus()
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
