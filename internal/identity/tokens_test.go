@@ -221,3 +221,33 @@ func TestListingAndRevokingOthersNeedsUserAdmin(t *testing.T) {
 		t.Fatalf("revoke is audited with the revoking actor: %+v", entries)
 	}
 }
+
+func TestPreferences(t *testing.T) {
+	app := tokenApp(t)
+	o := app.Owner
+	me := o.Get("/me")
+	if me.Body["preferences"].(tm)["theme"] != "system" {
+		t.Fatalf("defaults: %s", me.Raw)
+	}
+	r := o.Write("PATCH", "/me/preferences", tm{"theme": "dark", "time_zone": "Asia/Ho_Chi_Minh", "ui": tm{"inventory": tm{"density": "compact"}}})
+	if r.Status != 200 || r.Body["theme"] != "dark" || r.Body["time_zone"] != "Asia/Ho_Chi_Minh" {
+		t.Fatalf("set: %d %s", r.Status, r.Raw)
+	}
+	if got := o.Get("/me").Body["preferences"].(tm); got["theme"] != "dark" || got["ui"].(tm)["inventory"] == nil {
+		t.Fatalf("stored: %v", got)
+	}
+	if r := o.Write("PATCH", "/me/preferences", tm{"theme": "dark"}); r.Body["time_zone"] != "Asia/Ho_Chi_Minh" {
+		t.Fatalf("only the keys sent change: %s", r.Raw)
+	}
+	if r := o.Write("PATCH", "/me/preferences", tm{"time_zone": nil}); r.Body["time_zone"] != nil {
+		t.Fatalf("null follows the organisation: %s", r.Raw)
+	}
+	for k, body := range map[string]tm{"theme": {"theme": "neon"}, "time_zone": {"time_zone": "Mars/Base"}, "ui": {"ui": "text"}, "colour": {"colour": "red"}} {
+		if r := o.Write("PATCH", "/me/preferences", body); r.Status != 422 || !strings.Contains(r.Raw, k) {
+			t.Errorf("%s: %d %s", k, r.Status, r.Raw)
+		}
+	}
+	if other := app.User("Viewer", "all").Get("/me").Body["preferences"].(tm); other["theme"] != "system" {
+		t.Fatalf("preferences belong to one person: %v", other)
+	}
+}
