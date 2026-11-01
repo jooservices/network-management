@@ -1,0 +1,154 @@
+{
+  "title": "Users & tokens",
+  "intro": "Owners invite people, choose a role and limit what they can see. API tokens let scripts call the API.",
+  "tabsLabel": "Users and tokens sections",
+  "tabs": {
+    "people": "People",
+    "roles": "Roles",
+    "tokens": "API tokens"
+  },
+  "invite": "Invite user",
+  "readOnlyHint": "You can see who has access. Only Owners can change it.",
+  "filters": {
+    "search": "Search people",
+    "searchPlaceholder": "Name or email",
+    "state": "State",
+    "role": "Role",
+    "allStates": "All states",
+    "allRoles": "All roles"
+  },
+  "columns": {
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "scope": "Scope",
+    "state": "State",
+    "totp": "Two-factor",
+    "lastSignIn": "Last sign-in",
+    "actions": "Actions"
+  },
+  "scope": {
+    "all": "All",
+    "zone": "Zone: {{name}}"
+  },
+  "state": {
+    "active": "Active",
+    "invited": "Invited",
+    "disabled": "Disabled"
+  },
+  "totp": {
+    "on": "Enabled",
+    "off": "Not enrolled"
+  },
+  "never": "Never",
+  "empty": {
+    "title": "Only you have access",
+    "text": "Invite an Operator or a Viewer.",
+    "action": "Invite user"
+  },
+  "filtered": {
+    "title": "No users match these filters",
+    "text": "Clear the filters to see everyone.",
+    "action": "Clear filters"
+  },
+  "row": {
+    "edit": "Edit",
+    "editFor": "Edit {{name}}",
+    "disable": "Disable",
+    "disableFor": "Disable {{name}}",
+    "enable": "Enable",
+    "enableFor": "Enable {{name}}",
+    "resetTotp": "Reset two-factor",
+    "resetTotpFor": "Reset two-factor for {{name}}"
+  },
+  "invitePanel": {
+    "title": "Invite a user",
+    "email": "Email",
+    "name": "Name",
+    "role": "Role",
+    "scope": "Scope",
+    "scopeHint": "Limits what the person can see and change.",
+    "scopeAll": "All",
+    "scopeZone": "A single zone",
+    "zone": "Zone",
+    "zoneChoose": "Choose a zone",
+    "send": "Create invitation",
+    "cancel": "Cancel",
+    "doneTitle": "Invitation ready",
+    "doneText": "Send this link to {{name}} yourself; the app does not send email.",
+    "valid": "Valid for {{days}} days. Shown only once.",
+    "link": "Invitation link",
+    "copy": "Copy link",
+    "close": "Done"
+  },
+  "editPanel": {
+    "title": "Edit {{name}}",
+    "save": "Save changes",
+    "cancel": "Cancel"
+  },
+  "disablePanel": {
+    "title": "Disable {{name}}?",
+    "text": "They are signed out at once and cannot sign in until you enable them again.",
+    "confirm": "Disable"
+  },
+  "enablePanel": {
+    "title": "Enable {{name}}?",
+    "text": "They can sign in again with their current role and scope.",
+    "confirm": "Enable"
+  },
+  "resetPanel": {
+    "title": "Reset two-factor for {{name}}?",
+    "text": "They must enrol an authenticator again at their next sign-in.",
+    "confirm": "Reset two-factor"
+  },
+  "toast": {
+    "invited": "Invitation created for {{email}}.",
+    "updated": "{{name}} updated.",
+    "disabled": "{{name}} disabled.",
+    "enabled": "{{name}} enabled.",
+    "reset": "Two-factor reset for {{name}}."
+  },
+  "errors": {
+    "email_taken": "A user with this email already exists.",
+    "email_invalid": "Enter a valid email address.",
+    "field_invalid": "Enter a name of up to 100 characters.",
+    "role_unknown": "Choose Owner, Operator or Viewer.",
+    "last_owner": "At least one active Owner must remain.",
+    "password_weak": "Use at least 12 characters.",
+    "name_required": "Enter a name.",
+    "zone_required": "Choose a zone.",
+    "generic": "That did not work. Try again."
+  },
+  "roles": {
+    "intro": "Roles are fixed. Each one is a list of permissions; scope limits where they apply.",
+    "totpRequired": "Needs an authenticator",
+    "totpOptional": "Authenticator optional",
+    "permissions": "Permissions",
+    "empty": "No roles were returned.",
+    "table": "What each role can do"
+  },
+  "tokensNoPermission": "Requires permission tokens.manage",
+  "accept": {
+    "brand": "Network Management",
+    "title": "Set your password",
+    "lead": "You were invited to Network Management. Choose a password to finish.",
+    "password": "Password",
+    "passwordHint": "At least 12 characters. Longer is better.",
+    "confirm": "Repeat the password",
+    "mismatch": "The passwords do not match.",
+    "submit": "Set password and continue",
+    "missingTitle": "This link is incomplete",
+    "expired": "This link has expired or was already used. Ask the Owner for a new one.",
+    "doneTitle": "Password set",
+    "doneText": "Your account is ready. Sign in with your email and the new password.",
+    "signIn": "Sign in",
+    "strengthTitle": "Use at least 12 characters",
+    "strength": {
+      "0": "",
+      "1": "Too short",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Strong"
+    }
+  }
+}

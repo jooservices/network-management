@@ -19,6 +19,7 @@ export function Dialog({
   children,
   footer,
   size = 'md',
+  closeOnBackdrop = true,
 }: {
   open: boolean
   title: string
@@ -26,12 +27,19 @@ export function Dialog({
   children: ReactNode
   footer?: ReactNode
   size?: Size
+  closeOnBackdrop?: boolean
 }) {
   if (!open) {
     return null
   }
   return (
-    <DialogOpen title={title} onClose={onClose} footer={footer} size={size}>
+    <DialogOpen
+      title={title}
+      onClose={onClose}
+      footer={footer}
+      size={size}
+      closeOnBackdrop={closeOnBackdrop}
+    >
       {children}
     </DialogOpen>
   )
@@ -43,12 +51,14 @@ function DialogOpen({
   children,
   footer,
   size,
+  closeOnBackdrop,
 }: {
   title: string
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
   size: Size
+  closeOnBackdrop: boolean
 }) {
   const { t } = useTranslation('ui')
   const titleId = useId()
@@ -60,7 +70,7 @@ function DialogOpen({
       // The backdrop click is a convenience; Escape and the close button are the keyboard ways out. NOSONAR
       className={styles.back}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (closeOnBackdrop && event.target === event.currentTarget) {
           onClose()
         }
       }}
