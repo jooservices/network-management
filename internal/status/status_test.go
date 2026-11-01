@@ -461,3 +461,39 @@ func TestTheCheckerDoesNotCrashBeforeSetup(t *testing.T) {
 		t.Fatalf("a round before setup must simply find nothing to do: %v", err)
 	}
 }
+
+func TestMetricsOverviewShowsLatencyLossUptimeAndSparkline(t *testing.T) {
+	r := newRig(t)
+	o := r.app.Owner
+	a := r.node(t, "sim-fast", "10.99.8.1", nil)
+	r.node(t, "sim-lossy", "10.99.8.2", nil)
+	r.lab.SetLatency("10.99.8.1", 40*time.Millisecond)
+	r.rounds(t, 4)
+	r.lab.SetDown("10.99.8.2", true)
+	r.rounds(t, 4)
+	ov := o.Get("/metrics/overview?limit=50")
+	if ov.Status != 200 || ov.Body["total"].(float64) != 2 {
+		t.Fatalf("overview: %d %s", ov.Status, ov.Raw)
+	}
+	items := ov.Body["items"].([]any)
+	fast, lossy := items[0].(m), items[1].(m)
+	if fast["name"] != "sim-fast" || fast["latency_ms"].(float64) != 40 || fast["avg_ms"].(float64) != 40 || fast["loss_pct"].(float64) != 0 || fast["samples"].(float64) < 4 {
+		t.Fatalf("fast: %v", fast)
+	}
+	if len(fast["spark"].([]any)) != 24 || fast["spark"].([]any)[23] == nil {
+		t.Fatalf("sparkline has 24 hourly points, the newest filled: %v", fast["spark"])
+	}
+	if lossy["loss_pct"].(float64) <= 0 || lossy["loss_pct"].(float64) >= 100 {
+		t.Fatalf("lossy: %v", lossy)
+	}
+	if got := o.Get("/metrics/overview?q=lossy").Body["total"].(float64); got != 1 {
+		t.Fatalf("search: %v", got)
+	}
+	if got := o.Get("/metrics/overview?status=offline").Body["total"].(float64); got != 1 {
+		t.Fatalf("status filter: %v", got)
+	}
+	_ = a
+	if x := r.app.User("Operator", "zone:Nowhere").Get("/metrics/overview"); x.Status != 200 || x.Body["total"].(float64) != 0 {
+		t.Fatalf("a zone-scoped person sees only their zone: %s", x.Raw)
+	}
+}

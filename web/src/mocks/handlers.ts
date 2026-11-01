@@ -4,6 +4,7 @@ import type { Me } from '@/api/me'
 import { settingsHandlers } from '@/features/settings/mocks'
 import { ownerMe, personaByName } from './personas'
 import { vaultHandlers } from './vault'
+import { metricsHandlers } from '@/features/metrics/mocks'
 import { inventoryHandlers } from '@/features/inventory/mocks'
 import { topologyHandlers } from '@/features/topology/mocks'
 import { discoveryHandlers } from '@/features/discovery/mocks'
@@ -420,6 +421,7 @@ export const handlers = [
     return HttpResponse.json(preferences())
   }),
   ...vaultHandlers,
+  ...metricsHandlers,
   ...usersHandlers,
   ...tokensHandlers,
   ...auditHandlers,

@@ -532,6 +532,7 @@ func (a *API) visible(ctx context.Context, p *identity.Principal, typ, val strin
 // Routes mounts the status endpoints. Mount it inside a group that already requires a signed-in person.
 func (a *API) Routes(r chi.Router) {
 	a.DashboardRoutes(r)
+	a.OverviewRoutes(r)
 	// a permission held in any scope opens the door; the handlers then check the zone of what they touch
 	needs := func(perm string, h func(w http.ResponseWriter, r *http.Request, p *identity.Principal)) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {

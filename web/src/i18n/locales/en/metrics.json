@@ -1,0 +1,36 @@
+{
+  "title": "Metrics",
+  "lead": "How every device answers pings over the last 24 hours. Updated every 30 seconds.",
+  "caption": "Ping metrics per device",
+  "columns": {
+    "device": "Device",
+    "zone": "Zone",
+    "status": "Status",
+    "latency": "Latest",
+    "average": "Average",
+    "slowest": "Slowest",
+    "loss": "Lost pings",
+    "uptime": "Uptime 24 h",
+    "trend": "Last 24 hours"
+  },
+  "filters": {
+    "search": "Search devices",
+    "searchPlaceholder": "Name",
+    "zone": "Zone",
+    "anyZone": "All zones",
+    "status": "Status",
+    "anyStatus": "Any status"
+  },
+  "status": {
+    "online": "Online",
+    "degraded": "Degraded",
+    "offline": "Offline",
+    "unknown": "Unknown",
+    "maintenance": "Maintenance"
+  },
+  "notChecked": "Not checked yet",
+  "noTrend": "No data",
+  "trendLabel": "Ping trend of {{name}} over the last 24 hours",
+  "count": "Showing {{shown}} of {{total}} devices",
+  "more": "Show more"
+}

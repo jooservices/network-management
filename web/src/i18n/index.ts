@@ -6,6 +6,7 @@ import discovery from './locales/en/discovery.json'
 import hypervisor from './locales/en/hypervisor.json'
 import account from './locales/en/account.json'
 import audit from './locales/en/audit.json'
+import metrics from './locales/en/metrics.json'
 import auth from './locales/en/auth.json'
 import errors from './locales/en/errors.json'
 import pages from './locales/en/pages.json'
@@ -23,6 +24,7 @@ export const resources = {
   en: {
     account,
     audit,
+    metrics,
     auth,
     common,
     dashboard,
@@ -51,6 +53,7 @@ declare module 'i18next' {
       discovery: typeof discovery
       hypervisor: typeof hypervisor
       audit: typeof audit
+      metrics: typeof metrics
       auth: typeof auth
       account: typeof account
       errors: typeof errors
@@ -80,6 +83,7 @@ export function initI18n(): Promise<void> {
       fallbackLng: 'en',
       supportedLngs: ['en'],
       ns: [
+        'metrics',
         'account',
         'auth',
         'common',

@@ -25,6 +25,7 @@ import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
 import { TopologyPage } from '@/features/topology/TopologyPage'
+import { MetricsPage } from '@/features/metrics/MetricsPage'
 import { AuditPage } from '@/features/audit/AuditPage'
 import { NodeHistoryPage } from '@/features/audit/NodeHistoryPage'
 import { AcceptInvitePage } from '@/features/users/AcceptInvitePage'
@@ -223,7 +224,7 @@ const topologyRoute = createRoute({
 const metricsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/metrics',
-  component: FeaturePage,
+  component: MetricsPage,
   errorComponent: RouteErrorPage,
 })
 
