@@ -177,9 +177,9 @@ func TestStatusEventsArriveInOrderAndRespectPermissionAndScope(t *testing.T) {
 	}
 	viewer, _, _ := r.dial(t, r.app.User("Viewer", "all"), nil)
 	defer viewer.CloseNow()
-	send(t, viewer, m{"type": "subscribe", "id": "c", "topics": []string{"discovery.candidates"}})
+	send(t, viewer, m{"type": "subscribe", "id": "c", "topics": []string{"discovery.probe.1"}})
 	if got := recv(t, viewer); got["type"] != "error" || got["code"] != "forbidden" {
-		t.Fatalf("a Viewer cannot follow discovery: %v", got)
+		t.Fatalf("a Viewer cannot follow a probe (needs discovery.run): %v", got)
 	}
 	a := r.node(t, "srv", "10.99.5.1", "Servers")
 	b := r.node(t, "rem", "10.98.5.1", "Remote")
