@@ -12,6 +12,7 @@ import pages from './locales/en/pages.json'
 import settings from './locales/en/settings.json'
 import setup from './locales/en/setup.json'
 import shell from './locales/en/shell.json'
+import topology from './locales/en/topology.json'
 import tokens from './locales/en/tokens.json'
 import ui from './locales/en/ui.json'
 import users from './locales/en/users.json'
@@ -30,6 +31,7 @@ export const resources = {
     settings,
     setup,
     shell,
+    topology,
     tokens,
     ui,
     users,
@@ -52,6 +54,7 @@ declare module 'i18next' {
       settings: typeof settings
       setup: typeof setup
       shell: typeof shell
+      topology: typeof topology
       tokens: typeof tokens
       ui: typeof ui
       users: typeof users
@@ -75,13 +78,14 @@ export function initI18n(): Promise<void> {
         'auth',
         'common',
         'dashboard',
-        'discovery',
         'errors',
-        'hypervisor',
         'pages',
         'setup',
         'shell',
+        'topology',
         'ui',
+        'discovery',
+        'hypervisor',
         'settings',
         'tokens',
         'users',

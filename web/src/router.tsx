@@ -24,6 +24,7 @@ import { VaultPage } from '@/features/settings/vault/VaultPage'
 import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
+import { TopologyPage } from '@/features/topology/TopologyPage'
 import { AuditPage } from '@/features/audit/AuditPage'
 import { NodeHistoryPage } from '@/features/audit/NodeHistoryPage'
 import { AcceptInvitePage } from '@/features/users/AcceptInvitePage'
@@ -180,7 +181,7 @@ const inventoryRoute = createRoute({
 const topologyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/topology',
-  component: FeaturePage,
+  component: TopologyPage,
   errorComponent: RouteErrorPage,
 })
 
