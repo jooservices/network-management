@@ -1,0 +1,23 @@
+# Go
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+# Node
+node_modules/
+web/dist/
+# Secrets and local state
+.env
+.env.*
+!.env.example
+deploy/lab/.env
+*.kek
+*.key
+backups/
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+# Local work areas
+.tmp/
