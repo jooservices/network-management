@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from 'msw'
 import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } from './dashboard'
 import type { Me } from '@/api/me'
+import { settingsHandlers } from '@/features/settings/mocks'
 import { ownerMe, personaByName } from './personas'
 import { usersHandlers } from '@/features/users/mocks'
 import { auditHandlers } from '@/features/audit/mocks'
@@ -137,6 +138,7 @@ function authenticatorUri(email: string, secret = 'JBSWY3DPEHPK3PXP'): string {
 }
 
 export const handlers = [
+  ...settingsHandlers,
   http.get('/api/v1/version', () => HttpResponse.json(devBackendVersion)),
   http.get('/api/v1/setup/status', () =>
     HttpResponse.json({ setup_required: stored(setupRequiredKey) === 'true' }),

@@ -228,7 +228,7 @@ function SideNav({ me }: { me: Me }) {
           to={item.to}
           className={styles.navLink}
           data-testid={`nav-${item.id}`}
-          activeOptions={{ exact: true }}
+          activeOptions={{ exact: item.to === '/' }}
           activeProps={{ 'aria-current': 'page' }}
         >
           <Icon name={item.icon} />
