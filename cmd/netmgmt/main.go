@@ -24,6 +24,7 @@ import (
 	"github.com/jooservices/network-management/internal/jobsapi"
 	"github.com/jooservices/network-management/internal/live"
 	"github.com/jooservices/network-management/internal/obs"
+	"github.com/jooservices/network-management/internal/onboarding"
 	"github.com/jooservices/network-management/internal/platform/config"
 	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/db"
@@ -202,6 +203,7 @@ func run() error {
 			hub.Routes(g)
 			auditapi.New(pool).Routes(g)
 			jobsapi.New(pool).Routes(g)
+			onboarding.New(pool, true).Routes(g)
 			obs.NewSystem(pool, nil).Routes(g)
 			catalog.New(pool).Routes(g)
 		})
