@@ -1,0 +1,9 @@
+{
+  "title": "Network Management",
+  "intro": "The service reports its own build so you can confirm which backend you are talking to.",
+  "loading": "Loading version",
+  "unreachable": "Could not reach the server.",
+  "versionLabel": "Version",
+  "commitLabel": "Commit",
+  "builtLabel": "Built"
+}

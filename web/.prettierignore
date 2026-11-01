@@ -1,0 +1,8 @@
+dist
+node_modules
+coverage
+playwright-report
+test-results
+blob-report
+public/mockServiceWorker.js
+e2e/**/*-snapshots
