@@ -228,7 +228,10 @@ function MainSkeleton() {
 
 function SideNav({ me }: { me: Me }) {
   const { t } = useTranslation('shell')
-  const items = visibleNavigation(me.permissions)
+  const items = visibleNavigation(me.permissions).filter(
+    (item) =>
+      item.id !== 'vault' || (me.role !== 'Viewer' && me.permissions.includes('credential.read')),
+  )
   const dashboard = useDashboardSummary(me.permissions.includes('node.read'))
   const reviewCount = dashboard.data?.review_queue.total ?? 0
   return (
@@ -295,8 +298,18 @@ function GuardedOutlet() {
   if (session.me?.totp_enrolment_required && pathname !== '/account/enrol-totp') {
     return <MainSkeleton />
   }
-  if (item && session.me && !session.me.permissions.includes(item.permission)) {
-    return <NoPermission permission={item.permission} />
+  if (item && session.me) {
+    const vaultBlocked =
+      item.id === 'vault' &&
+      (session.me.role === 'Viewer' ||
+        (!session.me.permissions.includes('credential.read') &&
+          !session.me.permissions.includes('vault.read_meta')))
+    if (vaultBlocked) {
+      return <NoPermission permission="vault.read_meta" />
+    }
+    if (!session.me.permissions.includes(item.permission)) {
+      return <NoPermission permission={item.permission} />
+    }
   }
   return <Outlet />
 }
