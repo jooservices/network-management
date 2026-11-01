@@ -21,3 +21,7 @@ backups/
 .DS_Store
 # Local work areas
 .tmp/
+# the committed placeholder page stays; the real build is copied over it by `make web`
+!internal/webui/dist/
+internal/webui/dist/*
+!internal/webui/dist/index.html

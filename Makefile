@@ -1,0 +1,39 @@
+# Network Management. Run `make help`.
+GO        ?= go
+NODE_DIR  := web
+VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo 0.0.0-dev)
+COMMIT    ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
+BUILT     ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+LDFLAGS   := -s -w -X github.com/jooservices/network-management/internal/version.Version=$(VERSION) -X github.com/jooservices/network-management/internal/version.Commit=$(COMMIT) -X github.com/jooservices/network-management/internal/version.Built=$(BUILT)
+
+.PHONY: help dev test lint generate build web run clean
+
+help: ## Show this list
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
+
+dev: ## Start PostgreSQL and Prometheus (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere), then run the backend
+	@./deploy/dev.sh
+
+test: ## Run Go tests (set NETMGMT_TEST_DATABASE_URL to include the database tests)
+	$(GO) test -race -count=1 ./...
+	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm test --silent; fi
+
+lint: ## go vet, gofmt check and the web linter
+	$(GO) vet ./...
+	@test -z "$$(gofmt -l cmd internal migrations)" || (echo "gofmt needed:"; gofmt -l cmd internal migrations; exit 1)
+	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm run lint --silent; fi
+
+generate: ## Regenerate code from api/openapi.yaml (added by JOONETM-290)
+	@echo "nothing to generate yet"
+
+web: ## Build the web app and copy it next to the binary
+	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm ci && npm run build && rm -rf ../internal/webui/dist && cp -r dist ../internal/webui/dist; else echo "web/ not present yet"; fi
+
+build: web ## Build the single binary into bin/netmgmt
+	$(GO) build -trimpath -ldflags "$(LDFLAGS)" -o bin/netmgmt ./cmd/netmgmt
+
+run: ## Run the binary (needs NETMGMT_DATABASE_URL)
+	$(GO) run ./cmd/netmgmt
+
+clean:
+	rm -rf bin web/dist

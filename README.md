@@ -19,5 +19,12 @@ Version 1 is a rewrite in Go (backend), PostgreSQL (data) and React (web). The w
 
 ## Run it
 
-Instructions are added by JOONETM-306 (local environment) and JOONETM-304 (backend skeleton). Until then this repository only
-contains the skeleton.
+```
+make dev      # starts PostgreSQL and Prometheus (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere) and the backend
+make test     # Go tests; set NETMGMT_TEST_DATABASE_URL to include the database tests
+make lint     # go vet, gofmt check and the web linter
+make build    # web app + single binary in bin/netmgmt
+```
+
+Open http://localhost:8080/api/v1/health/ready to see that the service is up. Configuration is read from the environment
+(`.env.example` lists every `NETMGMT_*` variable) and optionally from a JSON file named by `NETMGMT_CONFIG`.
