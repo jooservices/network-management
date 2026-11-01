@@ -345,17 +345,33 @@ export const inventoryHandlers = [
     if (!node)
       return responseProblem(404, 'node_not_found', 'Not found', 'This device could not be found.')
     return HttpResponse.json({
-      status: node.status,
+      node_id: node.id,
+      state: node.status,
+      flags: [],
+      reason: node.status === 'online' ? '' : 'no_reply',
+      reason_text: node.status === 'online' ? '' : 'No reply to ping',
+      since: '2026-11-01T08:00:00Z',
+      last_check_at: '2026-11-02T08:00:00Z',
       checks: [
         {
-          name: 'ICMP',
-          status: node.status === 'online' ? 'passing' : node.status,
-          detail: node.status === 'online' ? 'Replies received' : 'No recent reply',
+          kind: 'icmp',
+          port: 0,
+          critical: true,
+          disabled: false,
+          interval_seconds: null,
+          last_ok: node.status === 'online',
+          last_latency_ms: 1.4,
+          last_at: '2026-11-02T08:00:00Z',
         },
         ...node.services.map((service) => ({
-          name: `${service.name} ${service.port}`,
-          status: service.state === 'open' ? 'passing' : 'unknown',
-          detail: `${service.protocol.toUpperCase()} port ${service.port}`,
+          kind: 'tcp',
+          port: service.port,
+          critical: false,
+          disabled: false,
+          interval_seconds: null,
+          last_ok: service.state === 'open',
+          last_latency_ms: null,
+          last_at: null,
         })),
       ],
     })

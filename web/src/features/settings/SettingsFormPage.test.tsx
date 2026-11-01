@@ -135,3 +135,17 @@ it('is read-only for an Operator', async () => {
     within(screen.getByTestId('section-status')).getByRole('button', { name: 'Save' }),
   ).toBeDisabled()
 })
+
+it('clears the field message once the value is fixed after a failed Save', async () => {
+  const user = userEvent.setup()
+  renderAt('/settings')
+  const input = await screen.findByLabelText('Interval seconds')
+  const card = screen.getByTestId('section-status')
+  await user.clear(input)
+  await user.type(input, '5')
+  await user.click(within(card).getByRole('button', { name: 'Save' }))
+  expect(await within(card).findByText('Enter a number from 10 to 600.')).toBeInTheDocument()
+  await user.clear(input)
+  await user.type(input, '45')
+  await waitFor(() => expect(within(card).queryByRole('alert')).not.toBeInTheDocument())
+})

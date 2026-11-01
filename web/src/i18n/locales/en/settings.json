@@ -122,7 +122,7 @@
       "dead": "Failed for good",
       "running": "Running",
       "queued": "Queued",
-      "canceled": "Canceled"
+      "cancelled": "Cancelled"
     },
     "duration": "in {{value}}",
     "runNow": "Run now",

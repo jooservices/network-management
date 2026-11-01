@@ -12,6 +12,7 @@ import errors from './locales/en/errors.json'
 import pages from './locales/en/pages.json'
 import settings from './locales/en/settings.json'
 import setup from './locales/en/setup.json'
+import status from './locales/en/status.json'
 import shell from './locales/en/shell.json'
 import topology from './locales/en/topology.json'
 import tokens from './locales/en/tokens.json'
@@ -35,6 +36,7 @@ export const resources = {
     settings,
     setup,
     shell,
+    status,
     topology,
     tokens,
     ui,
@@ -60,6 +62,7 @@ declare module 'i18next' {
       pages: typeof pages
       settings: typeof settings
       setup: typeof setup
+      status: typeof status
       shell: typeof shell
       topology: typeof topology
       tokens: typeof tokens

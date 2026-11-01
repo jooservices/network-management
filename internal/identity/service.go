@@ -66,6 +66,8 @@ type Service struct {
 	audit  audit.Writer
 	Issuer string
 	rl     *limiter
+	// OrgTimeZone returns the organisation's time zone for GET /me (nil or empty means UTC).
+	OrgTimeZone func(context.Context) string
 }
 
 // New returns a service. now may be nil (real time).

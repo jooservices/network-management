@@ -2,6 +2,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } from './dashboard'
 import type { Me } from '@/api/me'
 import { settingsHandlers } from '@/features/settings/mocks'
+import { statusHandlers } from '@/features/status/mocks'
 import { ownerMe, personaByName } from './personas'
 import { vaultHandlers } from './vault'
 import { metricsHandlers } from '@/features/metrics/mocks'
@@ -425,6 +426,7 @@ export const handlers = [
   ...usersHandlers,
   ...tokensHandlers,
   ...auditHandlers,
+  ...statusHandlers,
   // Inventory mocks answer the most generic URLs (GET /nodes/:id ...): they go last so the features that need their own shape win.
   ...inventoryHandlers,
 ]

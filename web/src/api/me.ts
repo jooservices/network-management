@@ -10,6 +10,7 @@ export type Me = {
   role: string
   scope: string
   permissions: string[]
+  organisation_time_zone?: string
   preferences: {
     time_zone: string | null
     theme: string
