@@ -45,18 +45,6 @@ export function ForbiddenPage() {
   )
 }
 
-export function SignInPage() {
-  const { t } = useTranslation('errors')
-  return (
-    <div className="panel-wrap">
-      <div className="panel">
-        <h1>{t('signInTitle')}</h1>
-        <p>{t('signInBody')}</p>
-      </div>
-    </div>
-  )
-}
-
 export function NoPermission({ permission }: { permission: string }) {
   const { t } = useTranslation('errors')
   return (

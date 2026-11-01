@@ -3,22 +3,34 @@ import {
   createRoute,
   createRouter,
   Outlet,
+  useNavigate,
   useRouter,
+  useRouterState,
   type RouterHistory,
 } from '@tanstack/react-router'
-import { useLayoutEffect } from 'react'
-import { AccountPage, FeaturePage } from '@/app/FeaturePage'
+import { useEffect, useLayoutEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { fetchSetupStatus } from '@/api/setup'
+import { FeaturePage } from '@/app/FeaturePage'
 import { Shell } from '@/app/Shell'
+import { AccountPage, ForcedTotpPage } from '@/features/account/AccountPage'
+import { SignInPage } from '@/features/auth/SignInPage'
+import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
-import { registerErrorNavigator } from '@/ui/errors/handle'
-import { ForbiddenPage, NotFoundPage, RouteErrorPage, SignInPage } from '@/ui/errors/pages'
+import { registerErrorNavigator, safeNextPath } from '@/ui/errors/handle'
+import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/ui/errors/pages'
 import { OfflineBanner } from '@/ui/errors/OfflineBanner'
 import { ToastRegion } from '@/ui/errors/ToastRegion'
 import { ThemeProvider } from '@/ui/theme/ThemeProvider'
+import { ErrorState } from '@/ui/state/ErrorState'
+import { LoadingSkeleton } from '@/ui/state/LoadingSkeleton'
 
 function AppRoot() {
   const router = useRouter()
+  const navigate = useNavigate()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const setup = useQuery({ queryKey: ['setup-status'], queryFn: fetchSetupStatus })
 
   useLayoutEffect(() => {
     registerErrorNavigator(
@@ -27,11 +39,50 @@ function AppRoot() {
           void router.navigate({ to: '/sign-in', search: target.search })
           return
         }
+        if (target.to === '/account/enrol-totp') {
+          void router.navigate({ to: '/account/enrol-totp', search: target.search })
+          return
+        }
         void router.navigate({ to: '/forbidden' })
       },
       () => `${router.state.location.pathname}${router.state.location.searchStr}`,
     )
   }, [router])
+
+  useEffect(() => {
+    if (setup.data?.setup_required && pathname !== '/setup') {
+      void navigate({ to: '/setup', replace: true })
+    }
+  }, [navigate, pathname, setup.data?.setup_required])
+
+  if (setup.isPending) {
+    return (
+      <div className="panel-wrap">
+        <LoadingSkeleton rows={4} />
+      </div>
+    )
+  }
+  if (setup.isError) {
+    return (
+      <div className="panel-wrap">
+        <ErrorState error={setup.error} onRetry={() => void setup.refetch()} />
+      </div>
+    )
+  }
+  if (setup.data.setup_required && pathname !== '/setup') {
+    return (
+      <div className="panel-wrap">
+        <LoadingSkeleton rows={4} />
+      </div>
+    )
+  }
+  if (!setup.data.setup_required && pathname === '/setup') {
+    return (
+      <ThemeProvider>
+        <NotFoundPage />
+      </ThemeProvider>
+    )
+  }
 
   return (
     <ThemeProvider>
@@ -40,6 +91,11 @@ function AppRoot() {
       <ToastRegion />
     </ThemeProvider>
   )
+}
+
+function safeSearch(search: Record<string, unknown>): { next?: string } {
+  const next = typeof search.next === 'string' ? safeNextPath(search.next) : undefined
+  return next && next !== '/account/enrol-totp' ? { next } : {}
 }
 
 const rootRoute = createRootRoute({
@@ -51,14 +107,23 @@ const rootRoute = createRootRoute({
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/sign-in',
-  validateSearch: (search: Record<string, unknown>): { next?: string } => {
-    const next = search.next
-    if (typeof next === 'string' && next.startsWith('/') && !next.startsWith('//')) {
-      return { next }
-    }
-    return {}
-  },
+  validateSearch: safeSearch,
   component: SignInPage,
+  errorComponent: RouteErrorPage,
+})
+
+const setupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/setup',
+  component: SetupPage,
+  errorComponent: RouteErrorPage,
+})
+
+const forcedTotpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/account/enrol-totp',
+  validateSearch: safeSearch,
+  component: ForcedTotpPage,
   errorComponent: RouteErrorPage,
 })
 
@@ -160,6 +225,13 @@ const accountRoute = createRoute({
   errorComponent: RouteErrorPage,
 })
 
+const gettingStartedRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/getting-started',
+  component: FeaturePage,
+  errorComponent: RouteErrorPage,
+})
+
 // Component gallery: the surface the component tests and the axe check run against. Development builds only.
 const galleryRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -184,9 +256,12 @@ const missingRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   signInRoute,
+  setupRoute,
+  forcedTotpRoute,
   forbiddenRoute,
   shellRoute.addChildren([
     indexRoute,
+    gettingStartedRoute,
     inventoryRoute,
     topologyRoute,
     metricsRoute,

@@ -4,13 +4,12 @@ import { pushToast } from '@/ui/errors/toast'
 import { pageKey, shellNavKey } from './labels'
 import { navigationItemForPath } from './navigation'
 import { Can } from './permissions'
-import { useSession } from './session'
 import styles from './Shell.module.css'
 
 export function FeaturePage() {
   const { t } = useTranslation(['shell', 'pages'])
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const item = navigationItemForPath(pathname)
+  const item = navigationItemForPath(pathname === '/getting-started' ? '/' : pathname)
   if (!item) {
     return null
   }
@@ -40,35 +39,6 @@ export function FeaturePage() {
             {t('shell:invite')}
           </button>
         </Can>
-      ) : null}
-    </article>
-  )
-}
-
-export function AccountPage() {
-  const { t } = useTranslation(['shell', 'pages'])
-  const session = useSession()
-  const me = session.me
-
-  return (
-    <article className={styles.page}>
-      <h1>{t('shell:myAccount')}</h1>
-      <p className={styles.intro}>{t('pages:account')}</p>
-      {me ? (
-        <dl>
-          <div>
-            <dt>{t('shell:nameLabel')}</dt>
-            <dd>{me.display_name}</dd>
-          </div>
-          <div>
-            <dt>{t('shell:emailLabel')}</dt>
-            <dd>{me.email}</dd>
-          </div>
-          <div>
-            <dt>{t('shell:roleLabel')}</dt>
-            <dd>{me.role}</dd>
-          </div>
-        </dl>
       ) : null}
     </article>
   )

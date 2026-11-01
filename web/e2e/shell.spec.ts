@@ -56,6 +56,11 @@ test('owner shell matches navigation, keyboard access and the prototype', async 
   await page.getByRole('menuitem', { name: 'My account' }).click()
   await expect(page.getByRole('heading', { name: 'My account' })).toBeVisible()
   await expect(page.getByText('jooservices@gmail.com')).toBeVisible()
+  await page
+    .getByRole('dialog', { name: 'My account' })
+    .getByRole('button', { name: 'Close', exact: true })
+    .last()
+    .click()
   await page.getByTestId('nav-dashboard').click()
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
 
