@@ -26,7 +26,6 @@ jobs:
       - run: make test
   frontend:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('web/package.json') != '' }}
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +38,6 @@ jobs:
       - run: npm run build
   image:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('web/package.json') != '' }}
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t netmgmt:ci .
