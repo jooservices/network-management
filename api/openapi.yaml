@@ -212,6 +212,20 @@ paths:
     post: { operationId: ignoreCandidate, summary: "Keep the host out of the queue for good, by ip or mac", x-permission: discovery.review, responses: { "200": { description: OK. } } }
   /discovery/probe:
     post: { operationId: probeAddress, summary: "Add by IP: identify one address now; the result lands in the queue", x-permission: discovery.run, responses: { "200": { description: OK. }, "422": { description: host_unreachable. } } }
+  /jobs/schedules:
+    get: { operationId: listJobSchedules, summary: "Recurring jobs with next run and the last result", x-permission: settings.write, responses: { "200": { description: OK. } } }
+  /jobs/schedules/{name}:
+    patch: { operationId: toggleJobSchedule, summary: "Enable or disable a schedule ({enabled})", x-permission: settings.write, responses: { "204": { description: Done. } } }
+  /jobs/schedules/{name}/run:
+    post: { operationId: runJobNow, summary: "Queue the schedule's job now; 409 job_in_progress while one is queued or running", x-permission: settings.write, responses: { "202": { description: Queued; returns jobId. }, "409": { description: job_in_progress. } } }
+  /jobs:
+    get: { operationId: listJobs, summary: "Jobs newest first; filters state, state2, kind, limit", x-permission: settings.write, responses: { "200": { description: OK. } } }
+  /jobs/{id}:
+    get: { operationId: getJob, summary: "One job with progress and the last error", x-permission: settings.write, responses: { "200": { description: OK. } } }
+  /jobs/{id}/retry:
+    post: { operationId: retryJob, summary: "Queue a failed or dead job again; 409 job_not_retryable otherwise", x-permission: settings.write, responses: { "202": { description: Queued. }, "409": { description: Not retryable. } } }
+  /jobs/{id}/cancel:
+    post: { operationId: cancelJob, summary: "Ask a queued or running job to stop", x-permission: settings.write, responses: { "202": { description: Requested. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
