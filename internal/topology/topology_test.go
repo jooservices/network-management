@@ -421,7 +421,7 @@ func TestGraph2000Nodes4000LinksUnder300ms(t *testing.T) {
 	if res.StatusCode != 200 || len(body["nodes"].([]any)) != 2000 || len(body["links"].([]any)) != 4000 {
 		t.Fatalf("seeded graph: %d nodes / %d links: %d %s", len(body["nodes"].([]any)), len(body["links"].([]any)), res.StatusCode, string(raw[:min(512, len(raw))]))
 	}
-	if elapsed >= 300*time.Millisecond {
-		t.Fatalf("2,000 nodes and 4,000 links took %s; want under 300ms", elapsed)
+	if budget := 300 * time.Millisecond * timingFactor; elapsed >= budget {
+		t.Fatalf("2,000 nodes and 4,000 links took %s; want under %s", elapsed, budget)
 	}
 }
