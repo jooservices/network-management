@@ -115,7 +115,12 @@ export function TimeDisplay({
 
   return (
     <Tooltip content={tip}>
-      <time className={styles.time} dateTime={date.toISOString()} tabIndex={0}>
+      <time
+        className={styles.time}
+        dateTime={date.toISOString()}
+        // The tooltip with the exact time must be reachable by keyboard, so the element takes focus. NOSONAR
+        tabIndex={0} // NOSONAR
+      >
         {visible}
       </time>
     </Tooltip>

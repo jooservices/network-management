@@ -10,6 +10,9 @@ Written while building v1 without AI Flow (Jira JOONETM-639). Improve the hand-o
 | 4 | Quota | Codex hit its usage limit mid-day. | Run `scripts/ai/quota-check` before every hand-over. If Codex is out, hand to Grok; if both are out, Claude builds it. Record the fallback in the ticket. |
 | 5 | Sonar / gitleaks | The scan picked up generated and vendored files (`node_modules`, the built prototype) and a sample-data string that looked like a key. | Keep `sonar-project.properties` exclusions in the repository; keep sample data free of key-like strings next to the word "credential". |
 | 6 | OpenAPI file | The hand-written flow-style YAML was invalid for weeks because a summary contained `?` and `,`. | Validate the file with a YAML parser in CI; require double quotes around summaries. |
+| 7 | JOONETM-404, 625 (Grok) | The agent's usage balance ran out (HTTP 402) after thousands of lines but before the first commit, leaving code that did not compile or pass lint. | Ask for a commit after every file group. When the quota check passes but the job is long, split it into two tickets of at most 60 turns each. Claude finishes whatever is left and records it. |
+| 8 | JOONETM-481 vs 404 | Two agents working in parallel both took migration number 00011; the clash showed only when the second branch merged. | Give each hand-over its own migration number range up front (discovery 0011-0019, topology 0012..., hypervisor 0020+), or let Claude assign the number at merge. |
+| 9 | Merge of 625 | Sonar was not run on the web code before merging, so 12 findings reached develop. | The review checklist always runs gitleaks AND Sonar on the final merged tree, and `make ci` before every push. |
 
 ## Method in one paragraph
 

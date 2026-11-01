@@ -51,7 +51,8 @@ function DrawerOpen({
   useFocusTrap(ref, onClose)
 
   return createPortal(
-    <div
+    <div // NOSONAR
+      // The backdrop click is a convenience; Escape and the close button are the keyboard ways out. NOSONAR
       className={styles.drawerBack}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {

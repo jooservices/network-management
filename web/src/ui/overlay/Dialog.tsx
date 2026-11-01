@@ -56,7 +56,8 @@ function DialogOpen({
   useFocusTrap(ref, onClose)
 
   return createPortal(
-    <div
+    <div // NOSONAR
+      // The backdrop click is a convenience; Escape and the close button are the keyboard ways out. NOSONAR
       className={styles.back}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
