@@ -76,6 +76,7 @@ test('sign out, then a wrong password and a wrong code are refused, the right on
   page,
 }) => {
   await signIn(page)
+  await page.waitForTimeout(8000) // the sign-in rate limit refills slowly: stay inside it
   await page.getByTestId('account-menu').click()
   await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
@@ -98,6 +99,7 @@ test('an unauthenticated visit to a deep link returns there after sign-in', asyn
   context,
 }) => {
   await context.clearCookies()
+  await page.waitForTimeout(12000)
   await page.goto('/inventory')
   await expect(page).toHaveURL(/sign-in\?next=%2Finventory/)
   await signIn(page, '/inventory')
