@@ -29,6 +29,8 @@ import { NodeHistoryPage } from '@/features/audit/NodeHistoryPage'
 import { AcceptInvitePage } from '@/features/users/AcceptInvitePage'
 import { UsersPage } from '@/features/users/UsersPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { DiscoveryPage, validateDiscoverySearch } from '@/features/discovery/DiscoveryPage'
+import { VmSyncPage } from '@/features/hypervisor/VmSyncPage'
 import { registerErrorNavigator, safeNextPath } from '@/ui/errors/handle'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/ui/errors/pages'
 import { OfflineBanner } from '@/ui/errors/OfflineBanner'
@@ -192,14 +194,31 @@ const metricsRoute = createRoute({
 const discoveryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/discovery',
-  component: FeaturePage,
+  validateSearch: validateDiscoverySearch,
+  component: DiscoveryPage,
   errorComponent: RouteErrorPage,
 })
 
 const vmSyncRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/vm-sync',
-  component: FeaturePage,
+  component: () => <VmSyncPage />,
+  errorComponent: RouteErrorPage,
+})
+
+// Opens the add wizard pre-filled (JOONETM-453 AC7): /vm-sync/connections/new?type=&endpoint=&hostNodeId=
+const vmSyncNewRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/vm-sync/connections/new',
+  validateSearch: (search: Record<string, unknown>) => ({
+    type: typeof search.type === 'string' ? search.type : undefined,
+    endpoint: typeof search.endpoint === 'string' ? search.endpoint : undefined,
+    hostNodeId: typeof search.hostNodeId === 'string' ? search.hostNodeId : undefined,
+  }),
+  component: function VmSyncNew() {
+    const prefill = vmSyncNewRoute.useSearch()
+    return <VmSyncPage openNew prefill={prefill} />
+  },
   errorComponent: RouteErrorPage,
 })
 
@@ -331,6 +350,7 @@ const routeTree = rootRoute.addChildren([
     metricsRoute,
     discoveryRoute,
     vmSyncRoute,
+    vmSyncNewRoute,
     vaultRoute,
     auditRoute,
     auditNodeRoute,

@@ -3,6 +3,8 @@ import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } 
 import type { Me } from '@/api/me'
 import { settingsHandlers } from '@/features/settings/mocks'
 import { ownerMe, personaByName } from './personas'
+import { discoveryHandlers } from '@/features/discovery/mocks'
+import { hypervisorHandlers } from '@/features/hypervisor/mocks'
 import { usersHandlers } from '@/features/users/mocks'
 import { auditHandlers } from '@/features/audit/mocks'
 import { tokensHandlers } from '@/features/tokens/mocks'
@@ -138,6 +140,8 @@ function authenticatorUri(email: string, secret = 'JBSWY3DPEHPK3PXP'): string {
 }
 
 export const handlers = [
+  ...discoveryHandlers,
+  ...hypervisorHandlers,
   ...settingsHandlers,
   http.get('/api/v1/version', () => HttpResponse.json(devBackendVersion)),
   http.get('/api/v1/setup/status', () =>
