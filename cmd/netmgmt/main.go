@@ -14,6 +14,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/jooservices/network-management/internal/identity"
+	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/platform/config"
 	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/db"
@@ -70,7 +71,6 @@ func run() error {
 	bus := events.New()
 	runner := jobs.NewRunner(pool, logger, jobs.Options{Grace: cfg.ShutdownTimeout})
 	scheduler := jobs.NewScheduler(pool, logger, 0)
-	_ = bus // modules receive the bus when they are added
 	go func() {
 		if err := runner.Run(ctx); err != nil {
 			logger.Warn("job runner stopped", "error", err.Error())
@@ -91,7 +91,13 @@ func run() error {
 
 	ready := nhttp.NewReadiness()
 	ready.Add("database", db.Ready(pool))
-	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Mount: func(api chi.Router) { ident.Routes(api) }, Web: webui.FS()})
+	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Mount: func(api chi.Router) {
+		ident.Routes(api)
+		api.Group(func(g chi.Router) {
+			g.Use(ident.Protect)
+			inventory.New(pool, bus).Routes(g)
+		})
+	}, Web: webui.FS()})
 	logger.Info("netmgmt starting", "version", version.Version, "commit", version.Commit, "env", cfg.Environment)
 	return nhttp.Serve(ctx, cfg.HTTPAddr, h, cfg.ShutdownTimeout, logger)
 }
