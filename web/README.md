@@ -38,6 +38,10 @@ The dev server listens on [http://127.0.0.1:5173](http://127.0.0.1:5173).
 
 Leave `VITE_USE_MSW` unset, or set it to anything other than `true`, to call a real backend on the same origin.
 
+## Discovery and VM sync
+
+`/discovery` (tabs Targets, Review queue, Runs; `?run=<id>` opens the live run and its per-host results) lives in `src/features/discovery/`, `/vm-sync` (and `/vm-sync/connections/new?type=&endpoint=&hostNodeId=`) in `src/features/hypervisor/`. Each has its own i18n namespace (`discovery`, `hypervisor`) and an MSW handler file (`mocks.ts`) that follows the Go handlers. Extra mock headers: `x-nm-discovery: 500|empty|busy`, `x-nm-hypervisor: 500|empty`, `x-nm-vault: locked`. Set `E2E_PORT` to run Playwright on another port when several worktrees share the machine.
+
 ## Scripts
 
 | Command             | What it does                                                                                     |

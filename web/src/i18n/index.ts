@@ -2,6 +2,8 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
 import dashboard from './locales/en/dashboard.json'
+import discovery from './locales/en/discovery.json'
+import hypervisor from './locales/en/hypervisor.json'
 import account from './locales/en/account.json'
 import audit from './locales/en/audit.json'
 import auth from './locales/en/auth.json'
@@ -21,7 +23,9 @@ export const resources = {
     auth,
     common,
     dashboard,
+    discovery,
     errors,
+    hypervisor,
     pages,
     settings,
     setup,
@@ -38,6 +42,8 @@ declare module 'i18next' {
     resources: {
       common: typeof common
       dashboard: typeof dashboard
+      discovery: typeof discovery
+      hypervisor: typeof hypervisor
       audit: typeof audit
       auth: typeof auth
       account: typeof account
@@ -69,12 +75,14 @@ export function initI18n(): Promise<void> {
         'auth',
         'common',
         'dashboard',
+        'discovery',
         'errors',
+        'hypervisor',
         'pages',
-        'settings',
         'setup',
         'shell',
         'ui',
+        'settings',
         'tokens',
         'users',
       ],

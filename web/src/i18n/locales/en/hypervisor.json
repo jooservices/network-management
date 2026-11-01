@@ -1,0 +1,119 @@
+{
+  "title": "VM sync",
+  "intro": "Read-only connections that bring virtual machines and hosts into the inventory.",
+  "add": "Add connection",
+  "ownerOnly": "Only the Owner can manage connections (hypervisor.manage)",
+  "vaultLocked": "The vault is locked; connections cannot be tested or synced",
+  "emptyTitle": "No hypervisor connections yet",
+  "emptyText": "Connect ESXi, TrueNAS, Synology or VirtualBox to list their virtual machines.",
+  "common": {
+    "cancel": "Cancel"
+  },
+  "type": {
+    "esxi": "VMware ESXi",
+    "vcenter": "VMware vCenter",
+    "truenas": "TrueNAS",
+    "synology": "Synology DSM",
+    "virtualbox": "VirtualBox"
+  },
+  "status": {
+    "ok": "Synced",
+    "failed": "Needs attention",
+    "never": "Not synced yet",
+    "off": "Switched off"
+  },
+  "card": {
+    "vms": "VMs",
+    "duration": "Duration",
+    "lastSync": "Last sync",
+    "never": "Never",
+    "none": "None",
+    "enabled": "Enabled",
+    "syncNow": "Sync now",
+    "syncNowFor": "Sync now for {{name}}",
+    "history": "History",
+    "historyFor": "History of {{name}}",
+    "edit": "Edit",
+    "editFor": "Edit {{name}}",
+    "delete": "Delete",
+    "deleteFor": "Delete {{name}}",
+    "enabledFor": "Enabled for {{name}}",
+    "typeEndpoint": "{{type}} at {{endpoint}}"
+  },
+  "toast": {
+    "syncStarted": "Sync started",
+    "syncFailed": "The sync finished with an error",
+    "enabled": "Connection enabled",
+    "disabled": "Connection disabled",
+    "deleted": "Connection deleted"
+  },
+  "delete": {
+    "title": "Delete {{name}}?",
+    "text": "The host device stays in the inventory.",
+    "choice": "What happens to its VMs?",
+    "keep": "Keep VMs as manual nodes",
+    "archive": "Archive VMs",
+    "confirm": "Delete connection"
+  },
+  "history": {
+    "title": "Sync history of {{name}}",
+    "caption": "Syncs of {{name}}",
+    "empty": "No syncs yet",
+    "when": "Started",
+    "result": "Result",
+    "diff": "Changes",
+    "counts": "{{created}} created, {{updated}} updated, {{gone}} gone, {{unchanged}} unchanged"
+  },
+  "wizard": {
+    "addTitle": "Add a connection",
+    "editTitle": "Edit connection",
+    "steps": "Wizard steps",
+    "step": {
+      "details": "Details",
+      "test": "Test connection",
+      "save": "Save"
+    },
+    "next": "Test connection",
+    "back": "Back",
+    "testAgain": "Test again",
+    "save": "Save connection",
+    "saved": "Connection saved",
+    "name": "Name",
+    "nameRequired": "Enter a name.",
+    "type": "Type",
+    "endpoint": "Address",
+    "endpointHint": "For example https://10.99.10.3:443",
+    "endpointRequired": "Enter the address of the system.",
+    "credential": "Credential",
+    "credentialHint": "A read-only account of the system.",
+    "noCredential": "None",
+    "tls": "Certificate check",
+    "tlsVerify": "Verify the certificate",
+    "tlsPin": "Pin a fingerprint",
+    "tlsSkip": "Do not check",
+    "fingerprint": "Certificate fingerprint",
+    "fingerprintHint": "SHA-256 fingerprint of the certificate you trust.",
+    "pinRequired": "Enter the fingerprint to pin.",
+    "interval": "Sync every (minutes)",
+    "intervalInvalid": "Choose 1 to 60 minutes.",
+    "hostNode": "Host device id",
+    "enabled": "Sync on schedule",
+    "testing": "Testing {{endpoint}}…",
+    "testResult": "Test result",
+    "testOk": "The connection works.",
+    "version": "Version",
+    "hostName": "Host name",
+    "vmCount": "Virtual machines",
+    "missing": "Missing permissions",
+    "noMissing": "None",
+    "hostKey": "SSH host key fingerprint",
+    "confirmFingerprint": "Confirm fingerprint"
+  },
+  "readOnlyHelp": {
+    "esxi": "Create a read-only account with the System.View and System.Read privileges.",
+    "vcenter": "Create a read-only account with the System.View and System.Read privileges.",
+    "truenas": "Use an API key whose scope is read-only.",
+    "synology": "Use an account in a group that may only view; DSM needs no admin rights.",
+    "virtualbox": "Use an SSH user that may run VBoxManage list; no other rights are needed."
+  }
+}
