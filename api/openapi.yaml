@@ -127,6 +127,21 @@ paths:
     get: { operationId: systemInfo, summary: "Uptime, database size, job queue depth, checker lag, metrics sink status and the last backup time", x-permission: settings.write, responses: { "200": { description: OK. }, "403": { description: Owners only. } } }
   /system/backup-heartbeat:
     post: { operationId: backupHeartbeat, summary: "Record that a backup just succeeded (optional at, never in the future); called by the backup script with an Owner API token", x-permission: settings.write, responses: { "200": { description: Recorded. }, "422": { description: Time in the future. } } }
+  /hypervisor/connections:
+    get: { operationId: listHypervisorConnections, summary: "Connections with last sync time, result, duration, VM count and errors, plus the available types", x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createHypervisorConnection, summary: "Add a connection; the host device is linked by address or created (409 host_ambiguous when several match; send host_node_id)", x-permission: hypervisor.manage, responses: { "201": { description: Created. }, "409": { description: Name taken or host ambiguous. }, "422": { description: Invalid. } } }
+  /hypervisor/connections/test:
+    post: { operationId: testUnsavedHypervisor, summary: "Test a connection before saving it: version, host name, VM count, missing permissions", x-permission: hypervisor.manage, responses: { "200": { description: OK. }, "502": { description: The system did not answer (connection_failed). } } }
+  /hypervisor/connections/{id}:
+    get: { operationId: getHypervisorConnection, summary: "One connection", x-permission: node.read, responses: { "200": { description: OK. } } }
+    patch: { operationId: updateHypervisorConnection, summary: "Change a connection (If-Match with the version)", x-permission: hypervisor.manage, responses: { "200": { description: OK. }, "412": { description: Stale. }, "428": { description: If-Match required. } } }
+    delete: { operationId: deleteHypervisorConnection, summary: "Delete a connection; ?vms=keep keeps its VMs as manual devices, ?vms=archive archives them (required when it has VMs); the host device is kept", x-permission: hypervisor.manage, responses: { "204": { description: Deleted. }, "422": { description: vms must be chosen. } } }
+  /hypervisor/connections/{id}/test:
+    post: { operationId: testHypervisorConnection, summary: "Test a saved connection", x-permission: hypervisor.manage, responses: { "200": { description: OK. } } }
+  /hypervisor/connections/{id}/sync:
+    post: { operationId: syncHypervisorNow, summary: "Sync now; one run per connection at a time (409 sync_in_progress), disabled connections refuse (409 connection_disabled)", x-permission: hypervisor.sync, responses: { "200": { description: Result of the sync. } } }
+  /hypervisor/connections/{id}/syncs:
+    get: { operationId: hypervisorSyncHistory, summary: "The last 50 syncs", x-permission: node.read, responses: { "200": { description: OK. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
