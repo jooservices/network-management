@@ -15,6 +15,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/jooservices/network-management/internal/catalog"
+	"github.com/jooservices/network-management/internal/hypervisor"
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
 	"github.com/jooservices/network-management/internal/live"
@@ -161,7 +162,12 @@ func run() error {
 		api.With(live.BearerFromSubprotocol).Group(func(g chi.Router) {
 			g.Use(ident.Protect)
 			inventory.New(pool, bus).Routes(g)
-			vault.New(pool, kek, ident, nil).Routes(g)
+			vlt := vault.New(pool, kek, ident, nil)
+			vlt.Routes(g)
+			inv := inventory.New(pool, bus)
+			hv := hypervisor.New(pool, inv, vlt, bus, nil)
+			hv.Routes(g)
+			go hv.Run(ctx)
 			setts.Routes(g)
 			statusAPI.Routes(g)
 			hub.Routes(g)
