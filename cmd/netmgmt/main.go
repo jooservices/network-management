@@ -32,6 +32,7 @@ import (
 	"github.com/jooservices/network-management/internal/seed"
 	"github.com/jooservices/network-management/internal/settings"
 	"github.com/jooservices/network-management/internal/status"
+	"github.com/jooservices/network-management/internal/topology"
 	"github.com/jooservices/network-management/internal/vault"
 	"github.com/jooservices/network-management/internal/version"
 	"github.com/jooservices/network-management/internal/webui"
@@ -132,6 +133,7 @@ func run() error {
 	}
 	go status.NewEngine(pool, prober, bus, setts, logger, nil).Run(ctx)
 	statusAPI := status.NewAPI(pool, nil)
+	topologyAPI := topology.New(pool, bus)
 	hub := live.New(statusAPI, bus, statusAPI.Summary, nil, logger)
 	go hub.Run(ctx)
 
@@ -175,6 +177,7 @@ func run() error {
 			go hv.Run(ctx)
 			setts.Routes(g)
 			statusAPI.Routes(g)
+			topologyAPI.Routes(g)
 			hub.Routes(g)
 			auditapi.New(pool).Routes(g)
 			obs.NewSystem(pool, nil).Routes(g)
