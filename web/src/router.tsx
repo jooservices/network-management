@@ -15,6 +15,12 @@ import { FeaturePage } from '@/app/FeaturePage'
 import { Shell } from '@/app/Shell'
 import { AccountPage, ForcedTotpPage } from '@/features/account/AccountPage'
 import { SignInPage } from '@/features/auth/SignInPage'
+import { AboutPage } from '@/features/settings/AboutPage'
+import { SettingsFormPage } from '@/features/settings/SettingsFormPage'
+import { SettingsLayout } from '@/features/settings/SettingsLayout'
+import { JobsPage } from '@/features/settings/jobs/JobsPage'
+import { SystemPage } from '@/features/settings/system/SystemPage'
+import { VaultPage } from '@/features/settings/vault/VaultPage'
 import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
@@ -236,7 +242,42 @@ const catalogRoute = createRoute({
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/settings',
-  component: FeaturePage,
+  component: SettingsLayout,
+  errorComponent: RouteErrorPage,
+})
+
+const settingsIndexRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: '/',
+  component: SettingsFormPage,
+  errorComponent: RouteErrorPage,
+})
+
+const settingsSystemRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'system',
+  component: SystemPage,
+  errorComponent: RouteErrorPage,
+})
+
+const settingsVaultRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'vault',
+  component: VaultPage,
+  errorComponent: RouteErrorPage,
+})
+
+const settingsJobsRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'jobs',
+  component: JobsPage,
+  errorComponent: RouteErrorPage,
+})
+
+const settingsAboutRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'about',
+  component: AboutPage,
   errorComponent: RouteErrorPage,
 })
 
@@ -295,7 +336,13 @@ const routeTree = rootRoute.addChildren([
     auditNodeRoute,
     usersRoute,
     catalogRoute,
-    settingsRoute,
+    settingsRoute.addChildren([
+      settingsIndexRoute,
+      settingsSystemRoute,
+      settingsVaultRoute,
+      settingsJobsRoute,
+      settingsAboutRoute,
+    ]),
     accountRoute,
     ...(import.meta.env.DEV ? [galleryRoute, galleryInventoryRoute] : []),
     missingRoute,

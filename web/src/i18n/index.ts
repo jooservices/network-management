@@ -7,6 +7,7 @@ import audit from './locales/en/audit.json'
 import auth from './locales/en/auth.json'
 import errors from './locales/en/errors.json'
 import pages from './locales/en/pages.json'
+import settings from './locales/en/settings.json'
 import setup from './locales/en/setup.json'
 import shell from './locales/en/shell.json'
 import tokens from './locales/en/tokens.json'
@@ -22,6 +23,7 @@ export const resources = {
     dashboard,
     errors,
     pages,
+    settings,
     setup,
     shell,
     tokens,
@@ -41,6 +43,7 @@ declare module 'i18next' {
       account: typeof account
       errors: typeof errors
       pages: typeof pages
+      settings: typeof settings
       setup: typeof setup
       shell: typeof shell
       tokens: typeof tokens
@@ -68,10 +71,11 @@ export function initI18n(): Promise<void> {
         'dashboard',
         'errors',
         'pages',
+        'settings',
         'setup',
         'shell',
-        'tokens',
         'ui',
+        'tokens',
         'users',
       ],
       defaultNS: 'common',
