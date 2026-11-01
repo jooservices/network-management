@@ -36,6 +36,27 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
+/** The theme switch, remembering the choice on the account so it survives a reload and follows the person to other browsers. */
+function PersistedThemeSwitch() {
+  const { t } = useTranslation('shell')
+  const queryClient = useQueryClient()
+  return (
+    <ThemeSwitch
+      onChanged={(next) => {
+        api
+          .request('/api/v1/me/preferences', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ theme: next }),
+          })
+          .then(() => queryClient.invalidateQueries({ queryKey: ['me'] }))
+          .then(() => pushToast('ok', t('themeSaved')))
+          .catch(() => pushToast('error', t('themeSaveFailed')))
+      }}
+    />
+  )
+}
+
 export function Shell() {
   const me = useQuery({
     queryKey: ['me'],
@@ -147,11 +168,7 @@ function ShellChrome({
             <span className={styles.grow} />
             {mode === 'ready' ? <ConnectionIndicator /> : null}
             <EnvironmentBadge />
-            <ThemeSwitch
-              onChanged={() => {
-                pushToast('ok', t('shell:themeSaved'))
-              }}
-            />
+            <PersistedThemeSwitch />
             {mode === 'ready' && me ? (
               <AccountMenu me={me} />
             ) : (

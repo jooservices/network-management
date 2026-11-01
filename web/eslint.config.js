@@ -12,6 +12,8 @@ export default tseslint.config(
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
+      'test-results-full/**',
+      'e2e-full-report/**',
       'blob-report/**',
       'public/mockServiceWorker.js',
       'node_modules/**',

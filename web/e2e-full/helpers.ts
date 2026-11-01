@@ -24,9 +24,8 @@ function base32(input: string): Buffer {
   return Buffer.from(bytes)
 }
 
-/** RFC 6238 code (SHA-1, 6 digits, 30 s) for a base32 secret. `stepOffset` shifts by whole steps. */
-export function totp(secret: string, stepOffset = 0): string {
-  const counter = Math.floor(Date.now() / 30_000) + stepOffset
+/** RFC 6238 code (SHA-1, 6 digits, 30 s) for a base32 secret at a given step counter. */
+export function codeAtStep(secret: string, counter: number): string {
   const buf = Buffer.alloc(8)
   buf.writeBigUInt64BE(BigInt(counter))
   const h = createHmac('sha1', base32(secret)).update(buf).digest()
@@ -35,14 +34,23 @@ export function totp(secret: string, stepOffset = 0): string {
   return String(code).padStart(6, '0')
 }
 
-/** A code the server has not seen yet: each code is accepted once, so wait for the next step when the current one was used. */
-let lastUsed = ''
+/**
+ * The server accepts a code once, in increasing order, and tolerates one step either side of now. So at most three codes
+ * (previous, current, next step) are available at any moment; when they are used up the helper waits for the clock.
+ */
+const LAST_STEP_FILE = process.env.E2E_STATE_FILE ? `${process.env.E2E_STATE_FILE}.laststep` : ''
+function readLast(): number {
+  return LAST_STEP_FILE && existsSync(LAST_STEP_FILE)
+    ? Number(readFileSync(LAST_STEP_FILE, 'utf8'))
+    : 0
+}
 export async function freshCode(): Promise<string> {
-  for (let i = 0; i < 70; i++) {
-    const c = totp(state.totpSecret)
-    if (c !== lastUsed) {
-      lastUsed = c
-      return c
+  for (let i = 0; i < 100; i++) {
+    const cur = Math.floor(Date.now() / 30_000)
+    const step = Math.max(readLast() + 1, cur - 1)
+    if (step <= cur + 1) {
+      if (LAST_STEP_FILE) writeFileSync(LAST_STEP_FILE, String(step))
+      return codeAtStep(state.totpSecret, step)
     }
     await new Promise((r) => setTimeout(r, 1000))
   }
@@ -100,4 +108,31 @@ export async function signIn(page: Page, next = '/'): Promise<void> {
   await page.getByLabel('Authenticator code').fill(await freshCode())
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).not.toHaveURL(/sign-in/)
+}
+
+/** The signed-in Owner session saved by 02-login.spec.ts, shared by every later spec file. */
+export const AUTH_FILE = process.env.E2E_AUTH ?? 'e2e-auth.json'
+
+/** Create a person through the API as the signed-in Owner and return a page signed in as them. */
+export async function apiJson(
+  page: Page,
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE' | 'PUT',
+  path: string,
+  data?: unknown,
+) {
+  const csrf = (await page.context().cookies()).find((c) => c.name === 'nm_csrf')?.value ?? ''
+  const res = await page.request.fetch(`/api/v1${path}`, {
+    method,
+    data,
+    headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' },
+  })
+  const text = await res.text()
+  let body: unknown = null
+  try {
+    body = text ? JSON.parse(text) : null
+  } catch {
+    body = text
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: responses are asserted field by field
+  return { status: res.status(), body: body as Record<string, any> }
 }
