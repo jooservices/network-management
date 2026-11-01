@@ -1,15 +1,20 @@
 package topology
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/platform/apierr"
@@ -135,6 +140,14 @@ func (a *API) Routes(r chi.Router) {
 			}
 			nhttp.WriteJSON(w, http.StatusOK, path)
 		}))
+		t.Get("/links/{id}", needs("node.read", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+			d, err := a.LinkDetail(r.Context(), p, chi.URLParam(r, "id"))
+			if err != nil {
+				fail(w, err)
+				return
+			}
+			nhttp.WriteJSON(w, http.StatusOK, d)
+		}))
 		t.Get("/neighbours/{id}", needs("node.read", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 			depthText := strings.TrimSpace(r.URL.Query().Get("depth"))
 			depth, err := strconv.Atoi(depthText)
@@ -206,3 +219,67 @@ func (a *API) Routes(r chi.Router) {
 		}))
 	})
 }
+
+// LinkEvidence is one plain-language reason the map believes a link exists.
+type LinkEvidence struct {
+	Source     string `json:"source"`
+	Text       string `json:"text"`
+	Detail     string `json:"detail,omitempty"`
+	ObservedAt string `json:"observedAt"`
+}
+
+// LinkDetail is the link side-panel payload.
+type LinkDetail struct {
+	ID          string         `json:"id"`
+	Evidence    []LinkEvidence `json:"evidence"`
+	Conflict    bool           `json:"conflict"`
+	Stale       bool           `json:"stale"`
+	FirstSeenAt *string        `json:"first_seen_at"`
+	LastSeenAt  *string        `json:"last_seen_at"`
+}
+
+// LinkDetail explains a link the caller can see; a deleted or invisible link is not found.
+func (a *API) LinkDetail(ctx context.Context, p *identity.Principal, id string) (LinkDetail, error) {
+	uid, err := uuid.Parse(id)
+	if err != nil {
+		return LinkDetail{}, linkNotFound
+	}
+	var kind, aPort, bPort, aName, bName, aZone, bZone string
+	var created time.Time
+	err = a.pool.QueryRow(ctx, `
+		SELECT l.kind, l.a_port, l.b_port, a.name, b.name, za.name, zb.name, l.created_at
+		FROM links l
+		JOIN nodes a ON a.id=l.a_node JOIN nodes b ON b.id=l.b_node
+		JOIN zones za ON za.id=a.zone_id JOIN zones zb ON zb.id=b.zone_id
+		WHERE l.id=$1`, uid).Scan(&kind, &aPort, &bPort, &aName, &bName, &aZone, &bZone, &created)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return LinkDetail{}, linkNotFound
+		}
+		return LinkDetail{}, err
+	}
+	if !p.CanIn("node.read", aZone) && !p.CanIn("node.read", bZone) {
+		return LinkDetail{}, linkNotFound
+	}
+	port := func(name, p string) string {
+		if p == "" {
+			return name
+		}
+		return name + " port " + p
+	}
+	at := created.UTC().Format(time.RFC3339)
+	ev := LinkEvidence{ObservedAt: at}
+	switch kind {
+	case "lldp":
+		ev.Source, ev.Text = "lldp", "LLDP from "+port(aName, aPort)+" sees "+port(bName, bPort)
+	case "fdb":
+		ev.Source, ev.Text = "fdb", "MAC address of "+bName+" learned on "+port(aName, aPort)
+	case "hypervisor":
+		ev.Source, ev.Text = "hypervisor", bName+" runs on "+aName+" according to the hypervisor"
+	default:
+		ev.Source, ev.Text = "manual", "Added by a person between "+port(aName, aPort)+" and "+port(bName, bPort)
+	}
+	return LinkDetail{ID: uid.String(), Evidence: []LinkEvidence{ev}, FirstSeenAt: &at, LastSeenAt: &at}, nil
+}
+
+var linkNotFound = apierr.New(http.StatusNotFound, "link_not_found", "This link no longer exists", "It may have been deleted.")

@@ -245,6 +245,14 @@ func (s *Service) Routes(r chi.Router) {
 		nhttp.WriteJSON(w, 200, l)
 	}))
 
+	r.Delete("/links/{id}", needs("link.write", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		if err := s.DeleteLink(r.Context(), p, chi.URLParam(r, "id")); err != nil {
+			fail(w, err)
+			return
+		}
+		w.WriteHeader(204)
+	}))
+
 	r.Get("/zones", needs("node.read", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		list, err := s.Zones(r.Context())
 		if err != nil {

@@ -274,6 +274,9 @@ export function NodeDetailPage() {
             {t('actions.archive')}
           </Button>
         ) : null}
+        <Link className="btn" to="/topology" search={{ focus: node.id }}>
+          {t('actions.openOnMap')}
+        </Link>
         {sshCommand ? (
           <Button
             onClick={() => {

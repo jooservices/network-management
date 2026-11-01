@@ -475,8 +475,8 @@ export const topologyHandlers = [
     }
     return HttpResponse.json(detail)
   }),
-  // Not in the Go server yet (JOONETM-490).
-  http.post('/api/v1/topology/placeholders', async ({ request }) => {
+  // A placeholder is an ordinary inventory device of type "other".
+  http.post('/api/v1/nodes', async ({ request }) => {
     const refused = denied(request, 'link.write')
     if (refused) return refused
     const body = (await request.json()) as { name: string; zone: string; notes: string }
@@ -487,7 +487,7 @@ export const topologyHandlers = [
         (n) => n.name.toLowerCase() === body.name.toLowerCase() && n.zone === body.zone,
       )
     ) {
-      return problem(409, 'name_taken', 'Name in use', 'Choose another name.')
+      return problem(409, 'node_name_taken', 'Name in use', 'Choose another name.')
     }
     const store = load()
     const node: TopoNode = {

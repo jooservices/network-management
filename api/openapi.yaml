@@ -276,6 +276,7 @@ paths:
     post: { operationId: createLink, summary: "Add a manual link", x-permission: link.write, responses: { "201": { description: Created. }, "409": { description: link_exists. } } }
   /links/{id}:
     patch: { operationId: updateLink, summary: "Confirm, lock, hide or re-label a link", x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "409": { description: link_locked. } } }
+    delete: { operationId: deleteLink, summary: "Delete a manual link (discovered links can only be hidden)", x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deleted and audited. }, "404": { description: Link not found. }, "409": { description: link_not_manual. } } }
   /zones:
     get: { operationId: listZones, summary: "Zones with device counts", x-permission: node.read, responses: { "200": { description: OK. } } }
     post: { operationId: createZone, summary: "Add a zone", x-permission: node.write, responses: { "201": { description: Created. } } }
@@ -297,6 +298,8 @@ paths:
     get: { operationId: getTopologyPath, summary: "Shortest visible path between two nodes", x-permission: node.read, parameters: [{ name: from, in: query, required: true, schema: { type: string, format: uuid } }, { name: to, in: query, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Ordered node and link IDs or empty arrays when no path exists. }, "403": { description: node.read is required. }, "404": { description: A node is missing or outside the caller's scope. }, "422": { description: Both node IDs are required. } } }
   /topology/neighbours/{id}:
     get: { operationId: getTopologyNeighbours, summary: "Visible nodes and links within one to three hops", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { name: depth, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 3 } }], responses: { "200": { description: Focus subgraph. }, "403": { description: node.read is required. }, "404": { description: Node missing or outside the caller's scope. }, "422": { description: Depth must be from 1 to 3. } } }
+  /topology/links/{id}:
+    get: { operationId: getTopologyLink, summary: "Why the map shows a link: evidence, first and last seen, stale and conflict flags", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: "Link detail with evidence [{source, text, detail, observedAt}]." }, "403": { description: node.read is required. }, "404": { description: link_not_found. } } }
   /topology/layouts:
     get: { operationId: listTopologyLayouts, summary: "List the caller's saved layouts", x-permission: node.read, responses: { "200": { description: Layouts. }, "403": { description: node.read is required. } } }
     post: { operationId: createTopologyLayout, summary: "Save a named set of node positions", x-permission: node.read, responses: { "201": { description: Created and audited. }, "403": { description: node.read is required. }, "409": { description: Name is already used. }, "422": { description: Invalid name or positions. } } }

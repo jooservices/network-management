@@ -165,6 +165,11 @@
   pointer-events: none;
 }
 
+/* React Flow gives connectable handles pointer-events: all with higher specificity; the 1px centre handle must never block clicks on what is under it. */
+.centerHandle:global(.connectable) {
+  pointer-events: none;
+}
+
 .centerHandle {
   width: 1px;
   height: 1px;

@@ -96,6 +96,17 @@ export function TopologyCanvas(props: CanvasProps) {
     }
   }, [flow])
 
+  // A new arrangement (first layout, grouping change, layout applied) is fitted once React Flow has measured it,
+  // unless the person has already panned or zoomed. Status updates keep the same arrangement and do not refit.
+  const arrangement = props.nodes.map((n) => `${n.id}@${n.position.x},${n.position.y}`).join('|')
+  useEffect(() => {
+    if (userMoved.current) return
+    const frame = window.requestAnimationFrame(() => {
+      if (!userMoved.current) void flow.fitView({ padding: 0.1, duration: 0 })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [arrangement, flow])
+
   useImperativeHandle(
     props.handle,
     () => ({
@@ -103,11 +114,18 @@ export function TopologyCanvas(props: CanvasProps) {
         userMoved.current = false
         void flow.fitView({ padding: 0.1, duration: 0 })
       },
-      zoomIn: () => void flow.zoomIn({ duration: 0 }),
-      zoomOut: () => void flow.zoomOut({ duration: 0 }),
+      zoomIn: () => {
+        userMoved.current = true
+        void flow.zoomIn({ duration: 0 })
+      },
+      zoomOut: () => {
+        userMoved.current = true
+        void flow.zoomOut({ duration: 0 })
+      },
       centerOn: (id: string) => {
         const target = flow.getNode(id)
         if (!target) return
+        userMoved.current = true
         const width = target.measured?.width ?? target.initialWidth ?? 0
         const height = target.measured?.height ?? target.initialHeight ?? 0
         void flow.setCenter(target.position.x + width / 2, target.position.y + height / 2, {
@@ -188,6 +206,7 @@ export function TopologyCanvas(props: CanvasProps) {
             current.position.y +
             (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0),
         }
+        userMoved.current = true
         setNodes((list) => list.map((item) => (item.id === id ? { ...item, position } : item)))
         props.onMoveNode(id, position)
         return
@@ -239,7 +258,9 @@ export function TopologyCanvas(props: CanvasProps) {
             if (event) userMoved.current = true
           }}
           onNodeDragStop={(_event, node) => {
-            if (node.type === 'device') props.onMoveNode(node.id, node.position)
+            if (node.type !== 'device') return
+            userMoved.current = true
+            props.onMoveNode(node.id, node.position)
           }}
           nodesDraggable={props.draggable && !props.editMode}
           nodesConnectable={props.editMode}

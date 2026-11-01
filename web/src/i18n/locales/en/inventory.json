@@ -4,6 +4,8 @@
   "actions": {
     "add": "Add a device",
     "edit": "Edit",
+    "openOnMap": "Open on map",
+    "openNodeOnMap": "Open {{name}} on the map",
     "archive": "Archive",
     "restore": "Restore",
     "export": "Export",
