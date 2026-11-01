@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/jooservices/network-management/internal/platform/apierr"
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
 )
 
@@ -295,7 +296,22 @@ func (s *Service) Routes(r chi.Router) {
 			role, scope := p.RoleAndScope()
 			nhttp.WriteJSON(w, http.StatusOK, map[string]any{"id": p.UserID, "email": p.Email, "display_name": p.Name, "state": p.State, "totp_enabled": p.TOTPEnabled,
 				"totp_enrolment_required": p.EnrolmentRequired(), "role": role, "scope": scope, "permissions": p.Permissions(),
-				"preferences": map[string]any{"time_zone": nil, "theme": "system", "ui": map[string]any{}}})
+				"preferences": s.preferences(r.Context(), p.UserID)})
+		})
+		r.Patch("/me/preferences", func(w http.ResponseWriter, r *http.Request) {
+			var in map[string]any
+			r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
+			dec := json.NewDecoder(r.Body)
+			if err := dec.Decode(&in); err != nil {
+				nhttp.WriteProblem(w, http.StatusBadRequest, "bad_request", "The request could not be read", "Send an object with theme, time_zone and/or ui.")
+				return
+			}
+			prefs, err := s.SetPreferences(r.Context(), PrincipalFrom(r.Context()), in)
+			if err != nil {
+				apierr.Write(w, err)
+				return
+			}
+			nhttp.WriteJSON(w, http.StatusOK, prefs)
 		})
 		r.Post("/me/password", func(w http.ResponseWriter, r *http.Request) {
 			var b struct {

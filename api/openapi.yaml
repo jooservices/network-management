@@ -179,6 +179,8 @@ paths:
     post: { operationId: reorderCredentialProfiles, summary: "Set the priority order by id list", x-permission: credential.write, responses: { "200": { description: OK. } } }
   /vault/profiles/{id}:
     delete: { operationId: deleteCredentialProfile, summary: "Delete a profile", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
+  /me/preferences:
+    patch: { operationId: updatePreferences, summary: "Change the caller's theme (system, light, dark), time_zone (IANA name or null) and ui object; only the keys sent change", x-permission: any signed-in person, responses: { "200": { description: The preferences. }, "422": { description: Invalid. } } }
   /users:
     get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
     post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
