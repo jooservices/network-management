@@ -24,6 +24,7 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: {
       animations: 'disabled',
+      maxDiffPixelRatio: 0.02, // anti-aliasing and the map's canvas move a few pixels between runs
     },
   },
   webServer: {

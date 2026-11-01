@@ -284,7 +284,10 @@ export const discoveryHandlers = [
     HttpResponse.json({ items: [{ id: 'profile-1', name: 'snmp-lab', kind: 'snmp-v2c' }] }),
   ),
   http.get('/api/v1/nodes', ({ request }) => {
-    const q = (new URL(request.url).searchParams.get('q') ?? '').toLowerCase()
+    const params = new URL(request.url).searchParams
+    // The merge dialog asks for 20 devices; other features (the map search) ask differently and are answered by their own mocks.
+    if (params.get('limit') !== '20') return undefined
+    const q = (params.get('q') ?? '').toLowerCase()
     return HttpResponse.json({
       items: nodes.filter((n) => n.name.includes(q)),
       total: nodes.length,

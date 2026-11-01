@@ -141,8 +141,8 @@ function authenticatorUri(email: string, secret = 'JBSWY3DPEHPK3PXP'): string {
 }
 
 export const handlers = [
-  ...topologyHandlers,
   ...discoveryHandlers,
+  ...topologyHandlers,
   ...hypervisorHandlers,
   ...settingsHandlers,
   http.get('/api/v1/version', () => HttpResponse.json(devBackendVersion)),
