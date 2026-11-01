@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"syscall"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/jooservices/network-management/internal/hypervisor"
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
+	"github.com/jooservices/network-management/internal/jobsapi"
 	"github.com/jooservices/network-management/internal/live"
 	"github.com/jooservices/network-management/internal/obs"
 	"github.com/jooservices/network-management/internal/platform/config"
@@ -29,6 +31,7 @@ import (
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
 	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
+	"github.com/jooservices/network-management/internal/platform/retention"
 	"github.com/jooservices/network-management/internal/seed"
 	"github.com/jooservices/network-management/internal/settings"
 	"github.com/jooservices/network-management/internal/status"
@@ -121,6 +124,24 @@ func run() error {
 	}()
 	go scheduler.Run(ctx)
 	setts := settings.New(pool)
+	retention.RegisterBuiltins(pool, 30)
+	retention.Register("status.check_results", func(c context.Context) (int, error) { return setts.Int(c, "retention.check_results_days") },
+		func(c context.Context, t time.Time) (int, error) {
+			return retention.DeleteBatch(c, pool, "check_results", "at", "", t)
+		})
+	retention.Register("status.events", func(c context.Context) (int, error) { return setts.Int(c, "retention.status_events_days") },
+		func(c context.Context, t time.Time) (int, error) {
+			return retention.DeleteBatch(c, pool, "status_events", "ended_at", "AND ended_at IS NOT NULL", t)
+		})
+	runner.Register("platform.retention", func(c context.Context, _ jobs.Job, _ jobs.Progress) error {
+		for _, r := range retention.RunAll(c, time.Now()) {
+			logger.Info("retention", "handler", r.Name, "deleted", r.Deleted, "error", r.Error)
+		}
+		return nil
+	})
+	if err := jobs.EnsureSchedule(ctx, pool, jobs.Schedule{Name: "platform.retention", JobKind: "platform.retention", Every: 24 * time.Hour, Description: "Delete rows older than their retention period (the audit log is never touched)"}); err != nil {
+		logger.Warn("retention schedule not created", "error", err.Error())
+	}
 	metrics := obs.New(pool)
 	go func() {
 		if err := metrics.Serve(ctx, cfg.MetricsAddr); err != nil {
@@ -180,6 +201,7 @@ func run() error {
 			topologyAPI.Routes(g)
 			hub.Routes(g)
 			auditapi.New(pool).Routes(g)
+			jobsapi.New(pool).Routes(g)
 			obs.NewSystem(pool, nil).Routes(g)
 			catalog.New(pool).Routes(g)
 		})

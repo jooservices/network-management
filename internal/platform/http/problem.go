@@ -60,3 +60,15 @@ func NotFound(w http.ResponseWriter, _ *http.Request) {
 func MethodNotAllowed(w http.ResponseWriter, _ *http.Request) {
 	WriteProblem(w, http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed", "This resource does not support that method.")
 }
+
+// DecodeStrict reads a JSON body of at most 1 MB into v and refuses unknown fields. It writes the 400 itself and returns false on failure.
+func DecodeStrict(w http.ResponseWriter, r *http.Request, v any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		WriteProblem(w, http.StatusBadRequest, "bad_request", "The request could not be read", "Send valid JSON with only the documented fields.")
+		return false
+	}
+	return true
+}
