@@ -24,6 +24,7 @@ import (
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
 	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
+	"github.com/jooservices/network-management/internal/seed"
 	"github.com/jooservices/network-management/internal/settings"
 	"github.com/jooservices/network-management/internal/status"
 	"github.com/jooservices/network-management/internal/vault"
@@ -45,10 +46,41 @@ func main() {
 		}
 		return
 	}
+	if len(os.Args) > 2 && os.Args[1] == "seed" && os.Args[2] == "sample-lab" {
+		if err := seedSampleLab(); err != nil {
+			fmt.Fprintln(os.Stderr, "netmgmt:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, "netmgmt:", err)
 		os.Exit(1)
 	}
+}
+
+// seedSampleLab implements `netmgmt seed sample-lab`: it loads the fictional sample lab and can be repeated safely. It refuses to
+// run when the environment is production, because the data is fictional.
+func seedSampleLab() error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	if cfg.Environment == "production" {
+		return errors.New("the sample lab is fictional data; it is not loaded in production")
+	}
+	ctx := context.Background()
+	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	res, err := seed.SampleLab(ctx, inventory.New(pool, nil))
+	if err != nil {
+		return err
+	}
+	fmt.Printf("sample lab: %d devices, %d links, %d zones, %d locations, %d subnets added; %d devices already present\n", res.Nodes, res.Links, res.Zones, res.Locations, res.Subnets, res.Skipped)
+	return nil
 }
 
 func run() error {
