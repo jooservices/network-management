@@ -351,6 +351,30 @@ func (s *Service) Routes(r chi.Router) {
 			w.Header().Set("Cache-Control", "no-store")
 			nhttp.WriteJSON(w, http.StatusOK, map[string]any{"recovery_codes": codes})
 		})
+		r.Get("/roles", Require("users.read", func(w http.ResponseWriter, r *http.Request) {
+			rows, err := s.pool.Query(r.Context(), `SELECT name, description, permissions, requires_totp FROM roles ORDER BY CASE name WHEN 'Owner' THEN 0 WHEN 'Operator' THEN 1 WHEN 'Viewer' THEN 2 ELSE 3 END, name`)
+			if err != nil {
+				problemFor(w, err)
+				return
+			}
+			defer rows.Close()
+			type role struct {
+				Name         string   `json:"name"`
+				Description  string   `json:"description"`
+				Permissions  []string `json:"permissions"`
+				RequiresTOTP bool     `json:"requires_totp"`
+			}
+			out := []role{}
+			for rows.Next() {
+				var x role
+				if err := rows.Scan(&x.Name, &x.Description, &x.Permissions, &x.RequiresTOTP); err != nil {
+					problemFor(w, err)
+					return
+				}
+				out = append(out, x)
+			}
+			nhttp.WriteJSON(w, http.StatusOK, map[string]any{"items": out})
+		}))
 		r.Get("/users", Require("users.read", func(w http.ResponseWriter, r *http.Request) {
 			list, err := s.ListUsers(r.Context())
 			if err != nil {
