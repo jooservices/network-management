@@ -6,7 +6,7 @@ COMMIT    ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 BUILT     ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS   := -s -w -X github.com/jooservices/network-management/internal/version.Version=$(VERSION) -X github.com/jooservices/network-management/internal/version.Commit=$(COMMIT) -X github.com/jooservices/network-management/internal/version.Built=$(BUILT)
 
-.PHONY: help dev test lint generate build web run clean
+.PHONY: help dev test lint generate build web run clean ci
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -22,6 +22,13 @@ lint: ## go vet, gofmt check and the web linter
 	$(GO) vet ./...
 	@test -z "$$(gofmt -l cmd internal migrations)" || (echo "gofmt needed:"; gofmt -l cmd internal migrations; exit 1)
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm run lint --silent; fi
+
+ci: ## Run locally exactly what the CI runs (workflow lint, vet, gofmt, race tests, web lint/typecheck/test/build). Run it before every push.
+	$(GO) run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+	python3 -c "import yaml;yaml.safe_load(open('api/openapi.yaml'))"
+	$(MAKE) lint
+	$(GO) test -race -count=1 ./...
+	cd $(NODE_DIR) && npm run typecheck --silent && npm test --silent && npm run build --silent
 
 generate: ## Regenerate code from api/openapi.yaml (added by JOONETM-290)
 	@echo "nothing to generate yet"
