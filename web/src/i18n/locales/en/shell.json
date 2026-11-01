@@ -8,6 +8,16 @@
   "searchPlaceholder": "Search devices, IPs, MACs ( / )",
   "environment": "Environment",
   "versionUnavailable": "Version unavailable",
+  "realtime": {
+    "live": "Live",
+    "reconnecting": "Reconnecting... {{count}}s",
+    "offline": "Offline - data may be out of date",
+    "liveHint": "Live updates are connected.",
+    "reconnectingHint": "Live updates are reconnecting. Recent data may be delayed.",
+    "offlineHint": "Live updates have been unavailable for over a minute. Data may be out of date."
+  },
+  "reviewCount_one": "{{count}} to review",
+  "reviewCount_other": "{{count}} to review",
   "signedInAs": "Signed in as {{role}}",
   "accountMenu": "{{initials}}, account menu for {{name}}",
   "myAccount": "My account",

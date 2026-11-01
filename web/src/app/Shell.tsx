@@ -9,6 +9,9 @@ import { NoPermission } from '@/ui/errors/pages'
 import { pushToast } from '@/ui/errors/toast'
 import { ServerThemeSource } from '@/ui/theme/ThemeProvider'
 import { ThemeSwitch } from '@/ui/theme/ThemeSwitch'
+import { ConnectionIndicator } from '@/realtime/ConnectionIndicator'
+import { RealtimeProvider } from '@/realtime/RealtimeProvider'
+import { useDashboardSummary } from '@/features/dashboard/useDashboardSummary'
 import { Icon } from './icons'
 import { shellNavKey } from './labels'
 import { navigationItemForPath, visibleNavigation } from './navigation'
@@ -58,7 +61,9 @@ export function Shell() {
   } else {
     body = (
       <ServerThemeSource theme={me.data.preferences.theme}>
-        <ShellChrome mode="ready" me={me.data} />
+        <RealtimeProvider>
+          <ShellChrome mode="ready" me={me.data} />
+        </RealtimeProvider>
       </ServerThemeSource>
     )
   }
@@ -140,6 +145,7 @@ function ShellChrome({
               />
             </form>
             <span className={styles.grow} />
+            {mode === 'ready' ? <ConnectionIndicator /> : null}
             <EnvironmentBadge />
             <ThemeSwitch
               onChanged={() => {
@@ -195,6 +201,8 @@ function MainSkeleton() {
 function SideNav({ me }: { me: Me }) {
   const { t } = useTranslation('shell')
   const items = visibleNavigation(me.permissions)
+  const dashboard = useDashboardSummary(me.permissions.includes('node.read'))
+  const reviewCount = dashboard.data?.review_queue.total ?? 0
   return (
     <nav className={styles.nav} aria-label={t('navLabel')}>
       {items.map((item) => (
@@ -208,6 +216,15 @@ function SideNav({ me }: { me: Me }) {
         >
           <Icon name={item.icon} />
           <span className={styles.navLabel}>{t(shellNavKey(item.id))}</span>
+          {item.id === 'discovery' && reviewCount > 0 ? (
+            <span
+              className={styles.navBadge}
+              role="img"
+              aria-label={t('reviewCount', { count: reviewCount })}
+            >
+              {reviewCount.toLocaleString()}
+            </span>
+          ) : null}
         </Link>
       ))}
     </nav>

@@ -80,6 +80,21 @@
   color: #fff;
 }
 
+.navBadge {
+  min-width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.8em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .foot {
   font-size: 0.82em;
   color: var(--nav-muted);
@@ -262,6 +277,16 @@
   color: var(--muted);
 }
 
+@media (max-width: 900px) {
+  .top {
+    padding: 10px 14px;
+  }
+
+  .envSlot {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .shell {
     grid-template-columns: 64px minmax(0, 1fr);
@@ -296,19 +321,11 @@
     padding-inline: 0;
   }
 
-  .top {
-    padding: 10px 14px;
-  }
-
   .search {
     min-width: 0;
   }
 
   .main {
     padding: 16px 14px 40px;
-  }
-
-  .envSlot {
-    display: none;
   }
 }

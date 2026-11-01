@@ -1,0 +1,62 @@
+{
+  "title": "Dashboard",
+  "subtitle": "{{devices}} devices across {{zones}} zones",
+  "actions": {
+    "addDevice": "Add a device",
+    "scan": "Scan"
+  },
+  "statusSummary": "Device status summary",
+  "status": {
+    "total": "Total",
+    "online": "Online",
+    "degraded": "Degraded",
+    "offline": "Offline",
+    "maintenance": "Maintenance",
+    "unknown": "Unknown",
+    "poweredOff": "{{count}} powered off",
+    "unreachable": "{{count}} unreachable (parent down)"
+  },
+  "empty": {
+    "title": "Nothing to show yet",
+    "text": "Add a discovery target to start building your inventory.",
+    "action": "Add a discovery target"
+  },
+  "attention": {
+    "title": "Needs attention",
+    "order": "Longest first",
+    "openNode": "Open {{name}}",
+    "critical": "Critical",
+    "warning": "Warning",
+    "info": "Info"
+  },
+  "breakdown": {
+    "title": "Inventory breakdown",
+    "byType": "By type",
+    "byZone": "By zone",
+    "devices": "{{count}} devices",
+    "empty": "No devices to break down yet"
+  },
+  "review": {
+    "waiting_one": "{{count}} device waiting for review",
+    "waiting_other": "{{count}} devices waiting for review",
+    "unrecognised": "Unrecognised",
+    "suggestedIdentities": "Suggested identities",
+    "conflicts": "Conflicts",
+    "ignored": "Ignored"
+  },
+  "activity": {
+    "title": "Recent changes",
+    "auditTitle": "Audit highlights",
+    "openAudit": "Open the audit log",
+    "discovery": "Discovery",
+    "hypervisorSync": "Hypervisor sync",
+    "audit": "Audit highlight",
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} h ago",
+    "hoursAgo_other": "{{count}} h ago",
+    "daysAgo_one": "{{count}} d ago",
+    "daysAgo_other": "{{count}} d ago"
+  }
+}

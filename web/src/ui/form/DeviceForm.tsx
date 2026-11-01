@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { Button } from './Button'
@@ -33,6 +33,7 @@ export function DeviceForm({
     resolver: zodResolver(schema),
     defaultValues: { name: '', zone: '', notes: '', acknowledge: false },
   })
+  const acknowledge = useWatch({ control: form.control, name: 'acknowledge' })
   const errors = form.formState.errors
   const zones = [
     { value: 'lab', label: t('zones.lab') },
@@ -65,7 +66,7 @@ export function DeviceForm({
       </Field>
       <Checkbox
         label={t('device.acknowledge')}
-        checked={form.watch('acknowledge')}
+        checked={acknowledge}
         onChange={(checked) => {
           form.setValue('acknowledge', checked, { shouldValidate: form.formState.isSubmitted })
         }}

@@ -106,12 +106,24 @@ export const viewerMe = account(
   viewerPermissions,
 )
 
+export const emptyMe = account(
+  '018f1a00-0000-7000-8000-000000000004',
+  'empty@example.test',
+  'Empty Lab',
+  'Owner',
+  'all',
+  ownerPermissions,
+)
+
 export function personaByName(name: string | null): Me {
   if (name === 'operator') {
     return operatorMe
   }
   if (name === 'viewer') {
     return viewerMe
+  }
+  if (name === 'empty') {
+    return emptyMe
   }
   return ownerMe
 }
