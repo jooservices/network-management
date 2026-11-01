@@ -23,7 +23,6 @@ type Props = {
   open: boolean
   mode: FormMode
   nodeId: string
-  services: string[]
   credential?: CredentialMetadata
   locked?: boolean
   canWrite: boolean
@@ -31,7 +30,7 @@ type Props = {
   onSaved: () => void
 }
 
-const kindValues: CredentialKind[] = ['ssh', 'web', 'snmp-v3', 'snmp-v2c', 'snmp-v1', 'api']
+const kindValues: CredentialKind[] = ['ssh', 'web', 'snmp-v3', 'snmp-v2c', 'api']
 
 function passwordOfTwenty(): string {
   const classes = [
@@ -57,11 +56,11 @@ function passwordOfTwenty(): string {
 function errorText(
   error: unknown,
   fallback: string,
-  labelError: string,
+  labelTaken: string,
   secretError: string,
 ): string {
   if (error instanceof ApiError) {
-    if (error.code === 'label_taken') return labelError
+    if (error.code === 'credential_label_taken') return labelTaken
     if (error.status === 422) return secretError
   }
   return fallback
@@ -71,7 +70,6 @@ export function CredentialFormDialog({
   open,
   mode,
   nodeId,
-  services,
   credential,
   locked = false,
   canWrite,
@@ -83,7 +81,6 @@ export function CredentialFormDialog({
     <CredentialFormOpen
       mode={mode}
       nodeId={nodeId}
-      services={services}
       credential={credential}
       locked={locked}
       canWrite={canWrite}
@@ -96,7 +93,6 @@ export function CredentialFormDialog({
 function CredentialFormOpen({
   mode,
   nodeId,
-  services,
   credential,
   locked,
   canWrite,
@@ -107,14 +103,12 @@ function CredentialFormOpen({
   const [kind, setKind] = useState<CredentialKind>(credential?.kind ?? 'ssh')
   const [label, setLabel] = useState(credential?.label ?? '')
   const [username, setUsername] = useState(credential?.username ?? '')
-  const [service, setService] = useState(credential?.service ?? '')
   const [authMethod, setAuthMethod] = useState<'password' | 'key'>('password')
   const [secret, setSecret] = useState('')
   const [authSecret, setAuthSecret] = useState('')
   const [privacySecret, setPrivacySecret] = useState('')
   const [authProtocol, setAuthProtocol] = useState('SHA-256')
   const [privacyProtocol, setPrivacyProtocol] = useState('AES-128')
-  const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const title =
@@ -138,36 +132,41 @@ function CredentialFormOpen({
       setError(t('form.requiredLabel'))
       return
     }
-    if (!username.trim()) {
+    if (kind === 'ssh' && !username.trim()) {
       setError(t('form.usernameRequired'))
       return
     }
-    const hasSecret = Boolean(secret.trim() || authSecret.trim() || privacySecret.trim())
+    const snmpV3 = kind === 'snmp-v3'
+    const hasSecret = snmpV3
+      ? Boolean(authSecret.trim() || privacySecret.trim())
+      : Boolean(secret.trim())
     if (mode !== 'edit' && !hasSecret) {
       setError(t('form.requiredSecret'))
       return
     }
-    if ([secret, authSecret, privacySecret].some((value) => value && value.trim().length < 8)) {
+    const typed = snmpV3 ? [authSecret, privacySecret] : [secret]
+    if (kind !== 'snmp-v2c' && typed.some((value) => value && value.trim().length < 8)) {
       setError(t('form.shortSecret'))
       return
     }
+    // One secret is stored per credential; SNMP v3 keeps both passphrases and the protocols together in one JSON document.
+    const packed = snmpV3
+      ? hasSecret
+        ? JSON.stringify({
+            auth_protocol: authProtocol,
+            auth_secret: authSecret,
+            privacy_protocol: privacyProtocol,
+            privacy_secret: privacySecret,
+          })
+        : ''
+      : secret
 
     const payload: CredentialInput = {
       label: label.trim(),
       kind,
       username: username.trim(),
-      service,
-      notes: notes.trim() || undefined,
-      auth_protocol: kind === 'snmp-v3' ? authProtocol : undefined,
-      privacy_protocol: kind === 'snmp-v3' ? privacyProtocol : undefined,
+      secret: packed,
     }
-    if (secret) {
-      if (kind === 'ssh' && authMethod === 'key') payload.private_key = secret
-      else if (kind === 'api') payload.api_key = secret
-      else payload.password = secret
-    }
-    if (authSecret) payload.auth_secret = authSecret
-    if (privacySecret) payload.privacy_secret = privacySecret
 
     setBusy(true)
     try {
@@ -175,24 +174,20 @@ function CredentialFormOpen({
         await api.request(`/api/v1/credentials/${encodeURIComponent(credential.id)}/rotate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...payload, secret }),
+          body: JSON.stringify({ secret: packed }),
         })
         pushToast('ok', t('rotateSuccess'))
       } else if (mode === 'edit' && credential) {
         await api.request(`/api/v1/credentials/${encodeURIComponent(credential.id)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            label: payload.label,
-            username: payload.username,
-            notes: payload.notes,
-          }),
+          body: JSON.stringify({ label: payload.label, username: payload.username }),
         })
-        if (secret) {
+        if (packed) {
           await api.request(`/api/v1/credentials/${encodeURIComponent(credential.id)}/rotate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...payload, secret }),
+            body: JSON.stringify({ secret: packed }),
           })
         }
         pushToast('ok', t('saveSuccess'))
@@ -210,7 +205,7 @@ function CredentialFormOpen({
       onSaved()
       onClose()
     } catch (caught) {
-      setError(errorText(caught, t('errors.save'), t('form.requiredLabel'), t('form.shortSecret')))
+      setError(errorText(caught, t('errors.save'), t('form.labelTaken'), t('form.shortSecret')))
       setBusy(false)
     }
   }
@@ -229,10 +224,6 @@ function CredentialFormOpen({
     value,
     label: t(kindNameKeys[value]),
   }))
-  const serviceOptions = [
-    { value: '', label: t('form.noService') },
-    ...services.map((value) => ({ value, label: value })),
-  ]
 
   return (
     <Dialog
@@ -286,14 +277,6 @@ function CredentialFormOpen({
               onChange={(event) => setUsername(event.target.value)}
               autoComplete="off"
               disabled={locked || busy}
-            />
-          </Field>
-          <Field label={t('form.service')} optional>
-            <Select
-              value={service}
-              options={serviceOptions}
-              onChange={(event) => setService(event.target.value)}
-              disabled={locked || busy || services.length === 0}
             />
           </Field>
 
@@ -387,7 +370,7 @@ function CredentialFormOpen({
               label={
                 kind === 'api'
                   ? t('form.apiKey')
-                  : kind === 'snmp-v1' || kind === 'snmp-v2c'
+                  : kind === 'snmp-v2c'
                     ? t('form.community')
                     : t('form.password')
               }
@@ -421,14 +404,6 @@ function CredentialFormOpen({
             </div>
           ) : null}
           <div className={styles.formWide}>
-            <Field label={t('form.notes')} optional>
-              <Textarea
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                autoComplete="off"
-                disabled={locked || busy}
-              />
-            </Field>
             <p className={styles.subtle}>{t('form.closeAndClear')}</p>
           </div>
         </div>

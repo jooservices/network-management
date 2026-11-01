@@ -201,6 +201,41 @@ func (s *Service) Routes(r chi.Router) {
 		}
 		nhttp.WriteJSON(w, 201, pr)
 	}))
+	r.Patch("/vault/profiles/{id}", guard("credential.write", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		var in ProfilePatch
+		if !body(w, r, &in) {
+			return
+		}
+		pr, err := s.UpdateProfile(r.Context(), p, chi.URLParam(r, "id"), in)
+		if err != nil {
+			apierr.Write(w, err)
+			return
+		}
+		nhttp.WriteJSON(w, 200, pr)
+	}))
+	r.Post("/credential-profiles/{id}/test", guard("credential.write", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		var in struct {
+			Address string `json:"address"`
+		}
+		if !body(w, r, &in) {
+			return
+		}
+		out, err := s.TestProfile(r.Context(), p, chi.URLParam(r, "id"), in.Address)
+		if err != nil {
+			apierr.Write(w, err)
+			return
+		}
+		nhttp.WriteJSON(w, 200, out)
+	}))
+	r.Get("/me/reveal-reasons", guard("credential.reveal", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		list, err := s.RevealReasons(r.Context(), p)
+		if err != nil {
+			apierr.Write(w, err)
+			return
+		}
+		noStore(w)
+		nhttp.WriteJSON(w, 200, map[string]any{"items": list})
+	}))
 	r.Post("/vault/profiles/reorder", guard("credential.write", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		var in struct {
 			IDs []string `json:"ids"`

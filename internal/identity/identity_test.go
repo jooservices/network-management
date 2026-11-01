@@ -479,3 +479,31 @@ func TestPasswordChangeEndsOtherSessions(t *testing.T) {
 		t.Fatalf("the current session stays: %d", r.Status)
 	}
 }
+
+func TestEnablingAnUnacceptedInvitationKeepsItInvited(t *testing.T) {
+	e := newEnv(t)
+	owner, _, _ := e.setup()
+	inv := owner.write("POST", "/users", map[string]string{"email": "pending@example.test", "display_name": "Pending", "role": "Viewer", "scope": "all"})
+	if inv.Status != 201 {
+		t.Fatalf("invite: %d %s", inv.Status, inv.Raw)
+	}
+	id := inv.Body["user"].(map[string]any)["id"].(string)
+	for _, state := range []string{"disabled", "active"} {
+		if r := owner.write("PATCH", "/users/"+id, map[string]string{"state": state}); r.Status != 204 {
+			t.Fatalf("%s: %d %s", state, r.Status, r.Raw)
+		}
+	}
+	state := ""
+	for _, u := range owner.do("GET", "/users", nil, nil).Body["items"].([]any) {
+		if m := u.(map[string]any); m["id"] == id {
+			state, _ = m["state"].(string)
+		}
+	}
+	if state != "invited" {
+		t.Fatalf("a person without a password must go back to invited, not active: %q", state)
+	}
+	guest := e.client()
+	if r := guest.do("POST", "/auth/accept-invite", map[string]string{"invite_token": inv.Body["invite_token"].(string), "password": "another-long-password"}, nil); r.Status != 204 {
+		t.Fatalf("the original link must still work: %d %s", r.Status, r.Raw)
+	}
+}

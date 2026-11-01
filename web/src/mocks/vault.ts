@@ -6,7 +6,6 @@ import type {
   CredentialMetadata,
   CredentialProfile,
   ProfileInput,
-  VaultFilters,
   VaultNode,
 } from '@/features/vault/api'
 
@@ -225,18 +224,80 @@ function bodyOf<T>(request: Request): Promise<T> {
   return request.json().then((body) => body as T)
 }
 
-function withCurrentVersion(item: CredentialMetadata): CredentialMetadata {
-  return { ...item, health: [...item.health] }
+// The wire shape of internal/vault.Credential; the page types are derived from it in features/vault/api.ts.
+function withCurrentVersion(item: CredentialMetadata) {
+  return {
+    id: item.id,
+    node_id: item.node_id,
+    node_name: item.node_name,
+    label: item.label,
+    kind: item.kind,
+    username: item.username,
+    version: item.version,
+    created_at: item.updated_at,
+    rotated_at: item.updated_at,
+    age_days: item.age_days,
+    rotation_overdue: item.rotation_overdue,
+    last_revealed_at: item.last_revealed_at,
+    last_revealed_by: item.last_revealed_by ?? '',
+    health: [...item.health],
+  }
 }
 
-function applyFilters(items: CredentialMetadata[], filters: VaultFilters): CredentialMetadata[] {
-  return items.filter((item) => {
-    if (filters.kind && item.kind !== filters.kind) return false
-    if (filters.zoneId && item.zone_id !== filters.zoneId) return false
-    if (filters.nodeId && item.node_id !== filters.nodeId) return false
-    if (filters.health && !item.health.includes(filters.health as CredentialHealth)) return false
-    return true
-  })
+type WireProfileInput = {
+  name?: string
+  kind?: string
+  username?: string
+  zone_scope?: string
+  params?: {
+    enabled?: boolean
+    subnets?: string[]
+    tags?: string[]
+    auth_protocol?: string
+    privacy_protocol?: string
+  }
+  secret?: string
+}
+
+function profileToWire(profile: CredentialProfile) {
+  return {
+    id: profile.id,
+    name: profile.name,
+    kind: profile.protocol,
+    zone_scope: profile.scope.zones[0] ?? '',
+    priority: profile.priority,
+    username: profile.username,
+    params: {
+      enabled: profile.enabled,
+      subnets: profile.scope.subnets,
+      tags: profile.scope.tags,
+      auth_protocol: profile.auth_protocol,
+      privacy_protocol: profile.privacy_protocol,
+    },
+    rotated_at: '2026-11-01T09:30:00.000Z',
+  }
+}
+
+function applyWireProfile(profile: CredentialProfile, input: WireProfileInput): void {
+  if (input.name !== undefined) profile.name = input.name
+  if (input.username !== undefined) profile.username = input.username
+  if (input.zone_scope !== undefined || input.params) {
+    profile.scope = {
+      subnets: input.params?.subnets ?? profile.scope.subnets,
+      zones:
+        input.zone_scope !== undefined
+          ? input.zone_scope
+            ? [input.zone_scope]
+            : []
+          : profile.scope.zones,
+      tags: input.params?.tags ?? profile.scope.tags,
+    }
+    profile.scope_summary = profileSummary({ scope: profile.scope } as ProfileInput)
+  }
+  if (input.params?.enabled !== undefined) profile.enabled = input.params.enabled
+  if (input.params?.auth_protocol !== undefined) profile.auth_protocol = input.params.auth_protocol
+  if (input.params?.privacy_protocol !== undefined)
+    profile.privacy_protocol = input.params.privacy_protocol
 }
 
 function parseInput(body: CredentialInput, nodeId: string): CredentialMetadata {
@@ -246,7 +307,7 @@ function parseInput(body: CredentialInput, nodeId: string): CredentialMetadata {
     node_id: nodeId,
     node_name: node.name,
     zone_id: node.zone_id,
-    service: body.service ?? '',
+    service: '',
     label: body.label,
     kind: body.kind,
     username: body.username,
@@ -281,11 +342,11 @@ export const vaultHandlers = [
         vaultLocked: true,
       })
     }
-    return HttpResponse.json(
-      vaultMockState.credentials
+    return HttpResponse.json({
+      items: vaultMockState.credentials
         .filter((item) => item.node_id === String(params.nodeId))
         .map(withCurrentVersion),
-    )
+    })
   }),
   http.post('/api/v1/nodes/:nodeId/credentials', async ({ params, request }) => {
     const body = await bodyOf<CredentialInput>(request)
@@ -333,22 +394,24 @@ export const vaultHandlers = [
     if (!vaultMockState.credentials.some((item) => item.id === String(params.id))) {
       return problem(404, 'not_found', 'Not found', 'That credential could not be found.')
     }
-    return HttpResponse.json([
-      {
-        version: 2,
-        created_at: '2026-10-29T09:30:00.000Z',
-        created_by: 'Viet Vu',
-        note: 'Current version',
-        current: true,
-      },
-      {
-        version: 1,
-        created_at: '2026-06-24T09:30:00.000Z',
-        created_by: 'Viet Vu',
-        note: 'Earlier version',
-        current: false,
-      },
-    ])
+    return HttpResponse.json({
+      items: [
+        {
+          version: 2,
+          created_at: '2026-10-29T09:30:00.000Z',
+          created_by: 'Viet Vu',
+          note: 'Current version',
+          current: true,
+        },
+        {
+          version: 1,
+          created_at: '2026-06-24T09:30:00.000Z',
+          created_by: 'Viet Vu',
+          note: 'Earlier version',
+          current: false,
+        },
+      ],
+    })
   }),
   http.post('/api/v1/credentials/:id/restore', async ({ params, request }) => {
     const item = vaultMockState.credentials.find((entry) => entry.id === String(params.id))
@@ -395,7 +458,7 @@ export const vaultHandlers = [
         vaultLocked: true,
       })
     }
-    const body = await bodyOf<{ reason?: string; authenticator_code?: string }>(request)
+    const body = await bodyOf<{ reason?: string; totp_code?: string }>(request)
     if (!body.reason || body.reason.trim().length < 5) {
       return problem(
         422,
@@ -404,15 +467,7 @@ export const vaultHandlers = [
         'Enter a reason with at least 5 characters.',
       )
     }
-    if (!body.authenticator_code) {
-      return problem(
-        403,
-        'step_up_required',
-        'Confirm your identity',
-        'Enter a code from your authenticator app.',
-      )
-    }
-    if (body.authenticator_code !== '123456') {
+    if (body.totp_code !== '123456') {
       return problem(
         422,
         'totp_invalid',
@@ -430,7 +485,7 @@ export const vaultHandlers = [
     return HttpResponse.json({ secret: `sample-${random}`, hide_after_seconds: 30 })
   }),
   http.get('/api/v1/me/reveal-reasons', () =>
-    HttpResponse.json(['Firmware check', 'Troubleshooting', 'Ticket review']),
+    HttpResponse.json({ items: ['Firmware check', 'Troubleshooting', 'Ticket review'] }),
   ),
   http.get('/api/v1/vault/status', ({ request }) => {
     if (request.headers.get('x-nm-vault-mode') === 'missing-key' || vaultMockState.keyMissing) {
@@ -441,8 +496,8 @@ export const vaultHandlers = [
     return HttpResponse.json({ unlocked: vaultMockState.unlocked })
   }),
   http.post('/api/v1/vault/unlock', async ({ request }) => {
-    const body = await bodyOf<{ code?: string }>(request)
-    if (body.code !== '123456') {
+    const body = await bodyOf<{ totp_code?: string }>(request)
+    if (body.totp_code !== '123456') {
       return problem(
         422,
         'totp_invalid',
@@ -466,53 +521,39 @@ export const vaultHandlers = [
     if (!vaultMockState.unlocked) {
       return problem(423, 'vault_locked', 'Vault is locked', 'Unlock the vault to see credentials.')
     }
-    const search = new URL(request.url).searchParams
-    const filters: VaultFilters = {
-      kind: search.get('kind') ?? undefined,
-      zoneId: search.get('zoneId') ?? undefined,
-      nodeId: search.get('nodeId') ?? undefined,
-      health: search.get('health') ?? undefined,
-    }
-    return HttpResponse.json(
-      applyFilters(vaultMockState.credentials, filters).map(withCurrentVersion),
-    )
+    // the server returns everything the person may read; the page filters
+    return HttpResponse.json({ items: vaultMockState.credentials.map(withCurrentVersion) })
   }),
-  http.get('/api/v1/vault/profiles', () => HttpResponse.json(vaultMockState.profiles)),
+  http.get('/api/v1/vault/profiles', () =>
+    HttpResponse.json({ items: vaultMockState.profiles.map(profileToWire) }),
+  ),
   http.post('/api/v1/vault/profiles', async ({ request }) => {
-    const input = await bodyOf<ProfileInput>(request)
+    const input = await bodyOf<WireProfileInput>(request)
     const profile: CredentialProfile = {
       id: `p${Date.now().toString(36)}`,
-      name: input.name,
-      protocol: input.protocol,
-      scope_summary: profileSummary(input),
+      name: input.name ?? '',
+      protocol: input.kind ?? 'ssh',
+      scope_summary: '',
       priority: 1,
-      enabled: input.enabled,
+      enabled: true,
       last_success_at: null,
       success_count: 0,
       pinned_nodes: [],
       failing: false,
-      username: input.username,
-      auth_protocol: input.auth_protocol,
-      privacy_protocol: input.privacy_protocol,
-      scope: input.scope,
+      username: input.username ?? '',
+      auth_protocol: '',
+      privacy_protocol: '',
+      scope: { subnets: [], zones: [], tags: [] },
     }
+    applyWireProfile(profile, input)
     vaultMockState.profiles.push(profile)
-    return HttpResponse.json(profile, { status: 201 })
+    return HttpResponse.json(profileToWire(profile), { status: 201 })
   }),
   http.patch('/api/v1/vault/profiles/:id', async ({ params, request }) => {
     const profile = vaultMockState.profiles.find((item) => item.id === String(params.id))
     if (!profile) return problem(404, 'not_found', 'Not found', 'That profile could not be found.')
-    const input = await bodyOf<Partial<ProfileInput>>(request)
-    Object.assign(profile, input.name ? { name: input.name } : {})
-    if (input.scope) {
-      profile.scope = input.scope
-      profile.scope_summary = profileSummary({ ...input, scope: input.scope } as ProfileInput)
-    }
-    if (input.enabled !== undefined) profile.enabled = input.enabled
-    if (input.username !== undefined) profile.username = input.username
-    if (input.auth_protocol !== undefined) profile.auth_protocol = input.auth_protocol
-    if (input.privacy_protocol !== undefined) profile.privacy_protocol = input.privacy_protocol
-    return HttpResponse.json(profile)
+    applyWireProfile(profile, await bodyOf<WireProfileInput>(request))
+    return HttpResponse.json(profileToWire(profile))
   }),
   http.post('/api/v1/vault/profiles/reorder', async ({ request }) => {
     const body = await bodyOf<{ ids: string[] }>(request)
@@ -524,7 +565,7 @@ export const vaultHandlers = [
       priorities.set(profile.protocol, next)
       profile.priority = next
     }
-    return HttpResponse.json(vaultMockState.profiles)
+    return new HttpResponse(null, { status: 204 })
   }),
   http.delete('/api/v1/vault/profiles/:id', ({ params }) => {
     vaultMockState.profiles = vaultMockState.profiles.filter(

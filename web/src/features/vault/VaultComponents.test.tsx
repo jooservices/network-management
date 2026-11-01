@@ -60,7 +60,6 @@ describe('credential form by kind', () => {
     ['web', 'Password', 'Password'],
     ['snmp-v3', 'Authentication secret', 'Privacy secret'],
     ['snmp-v2c', 'Community string', 'Community string'],
-    ['snmp-v1', 'Community string', 'Community string'],
     ['api', 'API key', 'API key'],
   ])('shows fields for %s credentials', (_kind, expectedField, secondField) => {
     const { Wrapper } = provider()
@@ -69,7 +68,6 @@ describe('credential form by kind', () => {
         open
         mode="add"
         nodeId="n1"
-        services={['SSH', 'Web UI']}
         canWrite
         onClose={() => undefined}
         onSaved={() => undefined}
@@ -104,7 +102,6 @@ describe('credential form by kind', () => {
             open={open}
             mode="add"
             nodeId="n1"
-            services={[]}
             canWrite
             onClose={() => setOpen(false)}
             onSaved={() => undefined}
@@ -128,7 +125,6 @@ describe('credential form by kind', () => {
         open
         mode="add"
         nodeId="n1"
-        services={['SSH']}
         canWrite
         onClose={() => undefined}
         onSaved={() => undefined}
@@ -172,11 +168,7 @@ describe('secret reveal', () => {
       target: { value: 'Firmware check' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
-    await waitFor(() =>
-      expect(
-        screen.getByText('Confirm your identity with a fresh authenticator code.'),
-      ).toBeInTheDocument(),
-    )
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument()) // the code is required up front
     fireEvent.change(screen.getByLabelText('Authenticator code'), {
       target: { value: '000000' },
     })
@@ -216,8 +208,6 @@ describe('secret reveal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Copy secret' }))
     await screen.findByRole('dialog')
     fireEvent.change(screen.getByLabelText(/Reason/), { target: { value: 'Ticket review' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
-    await screen.findByText('Confirm your identity with a fresh authenticator code.')
     fireEvent.change(screen.getByLabelText('Authenticator code'), {
       target: { value: '123456' },
     })
@@ -269,6 +259,7 @@ describe('secret reveal', () => {
     fireEvent.change(await screen.findByLabelText(/Reason/), {
       target: { value: 'Ticket review' },
     })
+    fireEvent.change(screen.getByLabelText('Authenticator code'), { target: { value: '123456' } })
     fireEvent.click(screen.getByRole('button', { name: 'Reveal secret' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(screen.queryByText(code)).not.toBeInTheDocument()

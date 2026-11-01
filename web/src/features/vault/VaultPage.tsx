@@ -94,7 +94,7 @@ export function VaultPage() {
       await api.request('/api/v1/vault/unlock', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ totp_code: code }),
       })
       setCode('')
       pushToast('ok', t('unlockSuccess'))
@@ -196,7 +196,6 @@ export function VaultPage() {
   const filterActive = Boolean(filters.kind || filters.zoneId || filters.nodeId || filters.health)
   const zoneOptions = Array.from(new Set((credentials.data ?? []).map((item) => item.zone_id)))
   const nodeOptions = nodes.data ?? []
-  const serviceMap = new Map(nodeOptions.map((node) => [node.id, node.services]))
   const keyLocked =
     locked || isVaultLockedError(credentials.error) || isVaultLockedError(profiles.error)
 
@@ -260,12 +259,10 @@ export function VaultPage() {
                 value={filters.kind ?? ''}
                 options={[
                   { value: '', label: t('allKinds') },
-                  ...(['ssh', 'web', 'snmp-v3', 'snmp-v2c', 'snmp-v1', 'api'] as const).map(
-                    (kind) => ({
-                      value: kind,
-                      label: t(kindNameKeys[kind]),
-                    }),
-                  ),
+                  ...(['ssh', 'web', 'snmp-v3', 'snmp-v2c', 'api'] as const).map((kind) => ({
+                    value: kind,
+                    label: t(kindNameKeys[kind]),
+                  })),
                 ]}
                 onChange={(event) => void updateFilter('kind', event.target.value)}
               />
@@ -389,7 +386,6 @@ export function VaultPage() {
         open={formOpen}
         mode="rotate"
         nodeId={formCredential?.node_id ?? ''}
-        services={serviceMap.get(formCredential?.node_id ?? '') ?? []}
         credential={formCredential}
         canWrite={writeAllowed}
         locked={keyLocked}
@@ -459,7 +455,6 @@ function CredentialTable({
           <tr>
             {[
               t('device'),
-              t('service'),
               t('label'),
               t('username'),
               t('kind'),
@@ -488,9 +483,6 @@ function CredentialTable({
                 >
                   {item.node_name}
                 </Link>
-              </td>
-              <td data-label={t('service')}>
-                <span className={styles.serviceText}>{item.service}</span>
               </td>
               <td data-label={t('label')}>
                 <strong>{item.label}</strong>

@@ -17,11 +17,19 @@ import { VaultLockedBanner } from '@/ui/state/VaultLockedBanner'
 import { UiIcon } from '@/ui/icons'
 import { pushToast } from '@/ui/errors/toast'
 import type { CredentialProfile, ProfileInput } from './api'
-import { fetchCredentialProfiles, isVaultLockedError, kindNameKeys, vaultKeys } from './api'
+import {
+  createProfile,
+  fetchCredentialProfiles,
+  isVaultLockedError,
+  kindNameKeys,
+  updateProfile as patchProfile,
+  vaultKeys,
+} from './api'
 import styles from './vault.module.css'
 
-const protocols = ['snmp-v3', 'snmp-v2c', 'snmp-v1', 'ssh', 'hypervisor-api'] as const
-const mockTestEndpointAvailable = import.meta.env.VITE_USE_MSW === 'true'
+const protocols = ['snmp-v3', 'snmp-v2c', 'ssh', 'hypervisor-api'] as const
+// POST /api/v1/credential-profiles/{id}/test exists on the server (reachability of the profile's port).
+const mockTestEndpointAvailable = true
 
 function dateLabel(value: string | null, fallback: string): string {
   if (!value) return fallback
@@ -70,19 +78,17 @@ export function CredentialProfilesPage() {
   }
 
   async function updateProfile(profile: CredentialProfile, update: Partial<CredentialProfile>) {
+    // show the change at once; the server's answer replaces it, a failure puts the old state back
+    queryClient.setQueryData<CredentialProfile[]>(vaultKeys.profiles, (current) =>
+      current?.map((item) => (item.id === profile.id ? { ...item, ...update } : item)),
+    )
     try {
-      const result = await api.request<CredentialProfile>(
-        `/api/v1/vault/profiles/${encodeURIComponent(profile.id)}`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(update),
-        },
-      )
+      const result = await patchProfile(profile, update)
       queryClient.setQueryData<CredentialProfile[]>(vaultKeys.profiles, (current) =>
         current?.map((item) => (item.id === result.id ? result : item)),
       )
     } catch (error) {
+      await refresh()
       if (isVaultLockedError(error)) setLockedByResponse(true)
       else pushToast('bad', t('errors.save'))
     }
@@ -162,12 +168,23 @@ export function CredentialProfilesPage() {
         body: JSON.stringify({ address }),
       })
       const passed = result.result === 'passed'
-      const text = result.banner ?? result.sys_descr ?? result.reason ?? ''
+      const reason = result.reason
+        ? t(`profiles.reason.${result.reason}`, { defaultValue: result.reason })
+        : ''
+      const text = result.banner ?? result.sys_descr ?? reason
       setTestResult({ passed, text, duration: result.duration_ms })
       if (passed) pushToast('ok', t('profiles.testPassed', { duration: result.duration_ms }))
     } catch (error) {
       if (isVaultLockedError(error)) setLockedByResponse(true)
-      else setTestResult({ passed: false, text: t('reveal.genericError'), duration: 0 })
+      else
+        setTestResult({
+          passed: false,
+          text:
+            error instanceof ApiError && error.errors[0]
+              ? error.errors[0].message
+              : t('reveal.genericError'),
+          duration: 0,
+        })
     }
   }
 
@@ -261,8 +278,8 @@ export function CredentialProfilesPage() {
                         <strong>{profile.name}</strong>
                         <div className={styles.metadata}>
                           {profile.username}
-                          {t('separator')}
-                          {profile.scope_summary}
+                          {profile.username ? t('separator') : null}
+                          {profile.scope_summary || t('profiles.scopeAll')}
                         </div>
                       </div>
                     </div>
@@ -349,7 +366,7 @@ export function CredentialProfilesPage() {
                       <span>
                         {t('profiles.scope')}
                         {t('labelSeparator')}
-                        {profile.scope_summary}
+                        {profile.scope_summary || t('profiles.scopeAll')}
                       </span>
                       <span>
                         {t('profiles.lastSuccess')}
@@ -370,10 +387,16 @@ export function CredentialProfilesPage() {
                         className={
                           profile.failing
                             ? `${styles.badge} ${styles.badgeBad}`
-                            : `${styles.badge} ${styles.badgeGood}`
+                            : profile.enabled
+                              ? `${styles.badge} ${styles.badgeGood}`
+                              : styles.badge
                         }
                       >
-                        {profile.failing ? t('profiles.failing') : t('profiles.enabled')}
+                        {profile.failing
+                          ? t('profiles.failing')
+                          : profile.enabled
+                            ? t('profiles.enabled')
+                            : t('profiles.disabled')}
                       </span>
                     </div>
                   </div>
@@ -482,7 +505,7 @@ function ProfileFormOpen({
   const [enabled, setEnabled] = useState(profile?.enabled ?? true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const isPublicCommunity = protocol === 'snmp-v2c' && username.trim().toLowerCase() === 'public'
+  const isPublicCommunity = protocol === 'snmp-v2c' && secret.trim().toLowerCase() === 'public'
 
   function closeForm() {
     setSecret('')
@@ -531,20 +554,22 @@ function ProfileFormOpen({
           .filter(Boolean),
       },
       enabled,
-      secret: protocol !== 'snmp-v3' ? secret || undefined : undefined,
-      secret_kind: protocol === 'ssh' && authMethod === 'key' ? 'private_key' : 'password',
-      auth_secret: protocol === 'snmp-v3' ? authSecret || undefined : undefined,
-      privacy_secret: protocol === 'snmp-v3' ? privacySecret || undefined : undefined,
+      // One secret is stored per profile; SNMP v3 packs both passphrases into one JSON document.
+      secret:
+        protocol !== 'snmp-v3'
+          ? secret || undefined
+          : authSecret || privacySecret
+            ? JSON.stringify({
+                auth_protocol: authProtocol,
+                auth_secret: authSecret,
+                privacy_protocol: privacyProtocol,
+                privacy_secret: privacySecret,
+              })
+            : undefined,
     }
     try {
-      const path = profile
-        ? `/api/v1/vault/profiles/${encodeURIComponent(profile.id)}`
-        : '/api/v1/vault/profiles'
-      await api.request(path, {
-        method: profile ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
-      })
+      if (profile) await patchProfile(profile, input)
+      else await createProfile(input)
       pushToast('ok', t('profiles.saveSuccess'))
       setSecret('')
       onSaved()
