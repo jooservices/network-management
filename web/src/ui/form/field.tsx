@@ -86,7 +86,13 @@ export function ReasonWrap({ reason, children }: { reason?: string; children: Re
   }
   const hint = t('requiresPermission', { name: reason })
   return (
-    <span className={styles.reasonWrap} tabIndex={0} aria-describedby={id} title={hint}>
+    <span
+      className={styles.reasonWrap}
+      // A disabled control cannot take focus, so its wrapper does, to let keyboard users read why it is disabled. NOSONAR
+      tabIndex={0} // NOSONAR
+      aria-describedby={id}
+      title={hint}
+    >
       {children}
       <span id={id} role="tooltip" className={styles.reasonTip}>
         {hint}

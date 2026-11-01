@@ -389,7 +389,11 @@ export function DataTable<Row>({
               </tr>
             ) : null}
             {showRows && range.start > 0 ? (
-              <tr className={styles.spacer} aria-hidden="true">
+              <tr // NOSONAR
+                className={styles.spacer}
+                // Spacer rows only reserve scroll height for the virtual window; they hold nothing focusable. NOSONAR
+                aria-hidden="true"
+              >
                 <td colSpan={colSpan} style={{ height: range.start * rowHeight }} />
               </tr>
             ) : null}
@@ -423,7 +427,11 @@ export function DataTable<Row>({
                 })
               : null}
             {showRows && range.end < sorted.length ? (
-              <tr className={styles.spacer} aria-hidden="true">
+              <tr // NOSONAR
+                className={styles.spacer}
+                // Spacer rows only reserve scroll height for the virtual window; they hold nothing focusable. NOSONAR
+                aria-hidden="true"
+              >
                 <td colSpan={colSpan} style={{ height: (sorted.length - range.end) * rowHeight }} />
               </tr>
             ) : null}
