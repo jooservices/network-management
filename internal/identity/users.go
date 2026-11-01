@@ -255,6 +255,30 @@ func (s *Service) EnableTOTP(ctx context.Context, p *Principal, code string) ([]
 	return codes, tx.Commit(ctx)
 }
 
+// RegenerateRecoveryCodes replaces the person's recovery codes with 10 new ones after a fresh authenticator code. The old codes stop working.
+func (s *Service) RegenerateRecoveryCodes(ctx context.Context, p *Principal, code string) ([]string, error) {
+	if err := s.StepUp(ctx, p, code); err != nil {
+		return nil, err
+	}
+	uid, err := uuid.Parse(p.UserID)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	codes, err := s.newRecoveryCodes(ctx, tx, uid)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.audit.Record(ctx, tx, audit.Event{Actor: p.Actor(), Action: "auth.recovery_codes.regenerated", TargetType: "user", TargetID: p.UserID, TargetName: p.Email}); err != nil {
+		return nil, err
+	}
+	return codes, tx.Commit(ctx)
+}
+
 // ChangePassword sets a new password after checking the current one, and ends the person's other sessions.
 func (s *Service) ChangePassword(ctx context.Context, p *Principal, current, next string) error {
 	var hash string

@@ -431,22 +431,22 @@ func TestDashboardSummary(t *testing.T) {
 	}
 	r.round(t)
 	d := r.app.Owner.Get("/dashboard/summary").Body
-	tiles := d["tiles"].(m)
+	tiles := d["counts"].(m)
 	if tiles["total"].(float64) != 3 || tiles["offline"].(float64) != 3 || tiles["powered_off"].(float64) != 1 {
 		t.Fatalf("tiles: %v", tiles)
 	}
 	probs := d["problems"].([]any)
-	if len(probs) != 2 || probs[0].(m)["node_id"] != a || probs[0].(m)["duration_seconds"].(float64) <= probs[1].(m)["duration_seconds"].(float64) {
+	if len(probs) != 2 || probs[0].(m)["node_id"] != a || probs[0].(m)["severity"] != "critical" || probs[0].(m)["message"] != "No reply to ping" || probs[0].(m)["duration_seconds"].(float64) <= probs[1].(m)["duration_seconds"].(float64) {
 		t.Fatalf("problems: longest first, powered-off excluded: %v", probs)
 	}
-	if d["tab_title"] != "(2) Dashboard" || d["by_type"].(m)["server"].(float64) != 3 || d["by_zone"].(m)["Default"] == nil && len(d["by_zone"].(m)) == 0 {
+	if d["tab_title"] != "(2) Dashboard" || d["by_type"].([]any)[0].(m)["label"] != "Server" || d["by_type"].([]any)[0].(m)["count"].(float64) != 3 || len(d["by_zone"].([]any)) == 0 {
 		t.Fatalf("tab title and breakdowns: %v", d)
 	}
 	if len(d["audit_highlights"].([]any)) == 0 {
 		t.Fatal("an Owner sees audit highlights")
 	}
 	vw := r.app.User("Viewer", "all").Get("/dashboard/summary").Body
-	if vw["tiles"].(m)["total"].(float64) != 3 {
+	if vw["counts"].(m)["total"].(float64) != 3 {
 		t.Fatalf("viewer: %v", vw)
 	}
 	if hl := r.app.User("Operator", "zone:Nowhere").Get("/dashboard/summary"); hl.Status != 200 || hl.Body["empty"] != true {

@@ -52,7 +52,7 @@ export function SignInPage() {
           body: JSON.stringify(
             recovery
               ? { login_challenge: challenge, recovery_code: code.trim() }
-              : { login_challenge: challenge, code: code.trim() },
+              : { login_challenge: challenge, totp_code: code.trim() },
           ),
         })
       }

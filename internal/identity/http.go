@@ -351,6 +351,21 @@ func (s *Service) Routes(r chi.Router) {
 			w.Header().Set("Cache-Control", "no-store")
 			nhttp.WriteJSON(w, http.StatusOK, map[string]any{"recovery_codes": codes})
 		})
+		r.Post("/me/recovery-codes", func(w http.ResponseWriter, r *http.Request) {
+			var b struct {
+				Code string `json:"totp_code"`
+			}
+			if !decode(w, r, &b) {
+				return
+			}
+			codes, err := s.RegenerateRecoveryCodes(r.Context(), PrincipalFrom(r.Context()), b.Code)
+			if err != nil {
+				problemFor(w, err)
+				return
+			}
+			w.Header().Set("Cache-Control", "no-store")
+			nhttp.WriteJSON(w, http.StatusOK, map[string]any{"recovery_codes": codes})
+		})
 		r.Get("/roles", Require("users.read", func(w http.ResponseWriter, r *http.Request) {
 			rows, err := s.pool.Query(r.Context(), `SELECT name, description, permissions, requires_totp FROM roles ORDER BY CASE name WHEN 'Owner' THEN 0 WHEN 'Operator' THEN 1 WHEN 'Viewer' THEN 2 ELSE 3 END, name`)
 			if err != nil {

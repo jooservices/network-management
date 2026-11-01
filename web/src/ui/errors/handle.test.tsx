@@ -77,3 +77,12 @@ it('renders a route error without the stack', () => {
   expect(screen.getByRole('alert')).not.toHaveTextContent('FeaturePage')
   expect(screen.getByRole('alert')).not.toHaveTextContent('boom')
 })
+
+it('keeps form errors (401 with a form code) on the page and sends a lost session to sign-in', () => {
+  const calls: unknown[] = []
+  registerErrorNavigator((to) => calls.push(to))
+  handleApiError(new ApiError(401, { code: 'setup_token_invalid' }))
+  expect(calls).toHaveLength(0)
+  handleApiError(new ApiError(401, { code: 'unauthenticated' }))
+  expect(calls).toHaveLength(1)
+})

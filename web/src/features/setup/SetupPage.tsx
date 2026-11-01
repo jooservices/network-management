@@ -18,7 +18,7 @@ import { RecoveryCodes } from '@/features/shared/RecoveryCodes'
 import { TotpQr } from '@/features/shared/TotpQr'
 import styles from './setup.module.css'
 
-type SetupBegin = { pending_id: string; secret?: string; otpauth_uri: string }
+type SetupBegin = { setup_id: string; totp_secret?: string; otpauth_uri: string }
 type SetupComplete = { recovery_codes: string[] }
 type SetupForm = {
   setupToken: string
@@ -96,13 +96,10 @@ export function SetupPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           setup_token: form.setupToken.trim(),
-          organization_name: form.organisation.trim(),
-          time_zone: form.timeZone,
-          owner: {
-            display_name: form.name.trim(),
-            email: form.email.trim(),
-            password: form.password,
-          },
+          org_name: form.organisation.trim(),
+          owner_display_name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password,
         }),
       }),
     onSuccess: (result) => {
@@ -122,7 +119,7 @@ export function SetupPage() {
       api.request<SetupComplete>('/api/v1/setup/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pending_id: pending?.pending_id, code: code.trim() }),
+        body: JSON.stringify({ setup_id: pending?.setup_id, totp_code: code.trim() }),
       }),
     onSuccess: (result) => {
       setRecoveryCodes(result.recovery_codes)
@@ -400,10 +397,10 @@ export function SetupPage() {
                 <p>{t('totpLead')}</p>
                 <div className={styles.keyLine}>
                   <code className={styles.key}>
-                    {groupedSecret(pending.secret ?? secretFromUri(pending.otpauth_uri))}
+                    {groupedSecret(pending.totp_secret ?? secretFromUri(pending.otpauth_uri))}
                   </code>
                   <CopyButton
-                    value={(pending.secret ?? secretFromUri(pending.otpauth_uri)).replace(
+                    value={(pending.totp_secret ?? secretFromUri(pending.otpauth_uri)).replace(
                       /\s/g,
                       '',
                     )}

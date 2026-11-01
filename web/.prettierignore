@@ -6,3 +6,4 @@ test-results
 blob-report
 public/mockServiceWorker.js
 e2e/**/*-snapshots
+e2e-full-report

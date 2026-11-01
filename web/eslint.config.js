@@ -43,7 +43,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['e2e/**/*.ts'],
+    files: ['e2e/**/*.ts', 'e2e-full/**/*.ts'],
     rules: {
       // Playwright fixture callbacks are named `use` and are not React hooks.
       'react-hooks/rules-of-hooks': 'off',
