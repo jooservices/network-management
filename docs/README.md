@@ -15,3 +15,5 @@ external wiki or link.
 | Engineering conventions | `docs/CONVENTIONS.md` | JOONETM-286 |
 | Test strategy | `docs/testing.md` | JOONETM-519 |
 | Simulated device lab | `deploy/lab/` | JOONETM-519 |
+
+| `ops/` | Install, upgrade, backup and the vault key |

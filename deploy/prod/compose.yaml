@@ -1,0 +1,43 @@
+# Production-style install: the application image plus PostgreSQL. See docs/ops/install.md.
+name: netmgmt
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: netmgmt
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_DB: netmgmt
+    secrets: [db_password]
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netmgmt -d netmgmt"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  netmgmt:
+    image: ${NETMGMT_IMAGE:-ghcr.io/jooservices/network-management:latest}
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      NETMGMT_ENV: production
+      NETMGMT_HTTP_ADDR: ":8080"
+      NETMGMT_METRICS_ADDR: ":9464"
+      NETMGMT_KEK_FILE: /run/secrets/kek
+      NETMGMT_DATABASE_URL_FILE: /run/secrets/database_url
+    secrets:
+      - { source: kek, target: kek, uid: "65532", mode: 0400 }   # the server refuses a key file that others can read
+      - { source: database_url, target: database_url, uid: "65532", mode: 0400 }
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "/netmgmt", "version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+secrets:
+  db_password: { file: ./secrets/db_password }
+  kek: { file: ./secrets/kek }
+  database_url: { file: ./secrets/database_url }
+volumes:
+  pgdata:

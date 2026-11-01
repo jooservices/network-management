@@ -17,6 +17,10 @@ Version 1 is a rewrite in Go (backend), PostgreSQL (data) and React (web). The w
 | `docs/CONVENTIONS.md` | How we write code, branches, commits and tickets | JOONETM-286 |
 | `deploy/lab/` | The simulated device lab used by tests | JOONETM-519 |
 
+## Install
+
+See `docs/ops/` (install, upgrade, backup, the vault key). A release is a `v*` tag: the release workflow builds the image and the GitHub release.
+
 ## Run it
 
 ```

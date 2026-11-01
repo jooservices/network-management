@@ -55,6 +55,9 @@ func GenerateKEK() (*KEK, error) {
 	return NewKEK(raw)
 }
 
+// Base64 is the key as it is written to a key file. Treat the result as a secret.
+func (k *KEK) Base64() string { return base64.StdEncoding.EncodeToString(k.key[:]) }
+
 // LoadKEKFile reads a base64 KEK from path. The file must not be readable by group or others.
 func LoadKEKFile(path string) (*KEK, error) {
 	st, err := os.Stat(path)
