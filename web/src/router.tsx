@@ -18,6 +18,7 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { registerErrorNavigator, safeNextPath } from '@/ui/errors/handle'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/ui/errors/pages'
 import { OfflineBanner } from '@/ui/errors/OfflineBanner'
@@ -144,7 +145,7 @@ const shellRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/',
-  component: FeaturePage,
+  component: DashboardPage,
   errorComponent: RouteErrorPage,
 })
 

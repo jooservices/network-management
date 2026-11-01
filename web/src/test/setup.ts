@@ -1,10 +1,26 @@
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterAll, afterEach, beforeAll } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { initI18n } from '@/i18n'
+import { server } from '@/mocks/server'
+import { FakeWebSocket } from '@/mocks/fakeWebSocket'
+
+beforeAll(() => {
+  server.listen()
+  Object.defineProperty(globalThis, 'WebSocket', {
+    configurable: true,
+    writable: true,
+    value: FakeWebSocket as unknown as typeof WebSocket,
+  })
+})
+
+afterAll(() => {
+  server.close()
+})
 
 afterEach(() => {
   cleanup()
+  server.resetHandlers()
 })
 
 window.scrollTo = () => undefined

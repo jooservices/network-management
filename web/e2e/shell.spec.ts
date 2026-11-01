@@ -28,9 +28,9 @@ test('owner shell matches navigation, keyboard access and the prototype', async 
   test.setTimeout(180_000)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(
-    navLabels,
-  )
+  const navLinks = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
+  const navText = (await navLinks.allTextContents()).map((text) => text.replace(/\s*\d+\s*$/, ''))
+  expect(navText).toEqual(navLabels)
   await expect(page.getByTestId('env-badge')).toHaveText('dev · 9f3c2ab · 1 Nov 2026, 09:30 UTC')
   await expect(page.getByText('Signed in as Owner')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Add a device' })).toBeEnabled()

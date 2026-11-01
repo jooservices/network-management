@@ -27,11 +27,14 @@ The dev server listens on [http://127.0.0.1:5173](http://127.0.0.1:5173).
 
 `VITE_USE_MSW=true` turns on Mock Service Worker in development. The dev server does not proxy to the Go API, so the shell reads mocked `GET /api/v1/me`, `GET /api/v1/version` and `POST /api/v1/auth/logout`. Persona and failure modes are request headers:
 
-| Header         | Values                                  | Effect                                 |
-| -------------- | --------------------------------------- | -------------------------------------- |
-| `x-nm-persona` | `owner` (default), `operator`, `viewer` | Account returned by `/api/v1/me`       |
-| `x-nm-me`      | `401`, `403`, `500`                     | Problem response instead of an account |
-| `x-nm-delay`   | milliseconds, capped at 5000            | Delay before `/api/v1/me` responds     |
+| Header           | Values                                           | Effect                                                           |
+| ---------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| `x-nm-persona`   | `owner` (default), `operator`, `viewer`, `empty` | Account and dashboard persona returned by the matching endpoints |
+| `x-nm-me`        | `401`, `403`, `500`                              | Problem response instead of an account                           |
+| `x-nm-dashboard` | `500`                                            | Problem response instead of the dashboard summary                |
+| `x-nm-delay`     | milliseconds, capped at 5000                     | Delay before `/api/v1/me` responds                               |
+
+`GET /api/v1/dashboard/summary` returns owner, viewer or empty fixtures based on `x-nm-persona`. In development with `VITE_USE_MSW=true`, the realtime client also uses a fake WebSocket; browser tests can select `window.__NM_FAKE_WS_MODE__ = 'disconnected'` before navigation to exercise reconnecting and offline states.
 
 Leave `VITE_USE_MSW` unset, or set it to anything other than `true`, to call a real backend on the same origin.
 

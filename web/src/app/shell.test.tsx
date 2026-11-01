@@ -104,5 +104,5 @@ it('renders the owner shell, the version badge and a success toast', async () =>
   expect(screen.getByText('Signed in as Owner')).toBeVisible()
 
   await user.selectOptions(screen.getByTestId('theme-switch'), 'dark')
-  expect(await screen.findByRole('status')).toHaveTextContent('Theme saved on this device.')
+  expect(await screen.findByText('Theme saved on this device.')).toBeVisible()
 })

@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from 'msw'
+import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } from './dashboard'
 import type { Me } from '@/api/me'
 import { ownerMe, personaByName } from './personas'
 
@@ -281,6 +282,26 @@ export const handlers = [
   http.delete('/api/v1/auth/sessions/:id', ({ params }) => {
     store(`nm-mock-revoked-${String(params.id)}`, 'true')
     return new HttpResponse(null, { status: 204 })
+  }),
+  http.get('/api/v1/dashboard/summary', ({ request }) => {
+    const mode = request.headers.get('x-nm-dashboard')
+    if (mode === '500') {
+      return problem(
+        500,
+        'internal_error',
+        'Server error',
+        'dashboard summary failure detail should stay hidden',
+        'req-dashboard-500',
+      )
+    }
+    const persona = request.headers.get('x-nm-persona')
+    if (persona === 'empty') {
+      return HttpResponse.json(emptyDashboardSummary)
+    }
+    if (persona === 'viewer') {
+      return HttpResponse.json(viewerDashboardSummary)
+    }
+    return HttpResponse.json(ownerDashboardSummary)
   }),
   http.get('/api/v1/me', async ({ request }) => {
     const wait = Number(request.headers.get('x-nm-delay') ?? '0')
