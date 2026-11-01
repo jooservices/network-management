@@ -63,6 +63,45 @@ paths:
     patch: { operationId: updateUser, summary: Change role, scope or state, x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Updated. }, "422": { description: Invalid, or the last Owner. } } }
   /users/{id}/reset-totp:
     post: { operationId: resetTotp, summary: Remove a person's authenticator, x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Reset. } } }
+  /summary:
+    get: { operationId: getSummary, summary: Counts of devices by status and zone, x-permission: node.read, responses: { "200": { description: OK. } } }
+  /nodes:
+    get: { operationId: listNodes, summary: Devices with filters (q, zone, type, status, tag, archived, sort, dir, limit, cursor), x-permission: node.read, responses: { "200": { description: Items, total and next_cursor. } } }
+    post: { operationId: createNode, summary: Add a device, x-permission: node.write, responses: { "201": { description: Created; ETag is the version. }, "409": { description: node_name_taken or serial_taken. }, "422": { description: Invalid field. } } }
+  /nodes/{id}:
+    get: { operationId: getNode, summary: One device with addresses, interfaces and services, x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK; ETag is the version. }, "404": { description: Not found or in a zone the caller cannot see. } } }
+    patch: { operationId: updateNode, summary: Change some fields. Send the ETag in If-Match., x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "412": { description: version_conflict. }, "428": { description: precondition_required. } } }
+    delete: { operationId: deleteNode, summary: Delete an archived device for good (Owner; ?confirm_name=), x-permission: node.delete, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deleted. } } }
+  /nodes/{id}/archive:
+    post: { operationId: archiveNode, summary: Hide a device but keep its history (If-Match), x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Archived. } } }
+  /nodes/{id}/restore:
+    post: { operationId: restoreNode, summary: Bring an archived device back (If-Match), x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Restored. } } }
+  /nodes/{id}/position:
+    put: { operationId: setNodePosition, summary: Remember where a device sits on the map, x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Saved. } } }
+  /nodes/import:
+    post: { operationId: importNodes, summary: Check (apply=false) or apply (apply=true) a CSV or JSON import, x-permission: import, responses: { "200": { description: Per-row result. } } }
+  /nodes/export:
+    get: { operationId: exportNodes, summary: Download devices as CSV or JSON (?format=json), x-permission: export, responses: { "200": { description: The file. } } }
+  /links:
+    get: { operationId: listLinks, summary: Links (hidden ones with ?hidden=true), x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createLink, summary: Add a manual link, x-permission: link.write, responses: { "201": { description: Created. }, "409": { description: link_exists. } } }
+  /links/{id}:
+    patch: { operationId: updateLink, summary: Confirm, lock, hide or re-label a link, x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "409": { description: link_locked. } } }
+  /zones:
+    get: { operationId: listZones, summary: Zones with device counts, x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createZone, summary: Add a zone, x-permission: node.write, responses: { "201": { description: Created. } } }
+  /locations:
+    get: { operationId: listLocations, summary: Sites, rooms and racks, x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createLocation, summary: Add a site, room or rack, x-permission: node.write, responses: { "201": { description: Created. } } }
+  /subnets:
+    get: { operationId: listSubnets, summary: Subnets and VLANs, x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createSubnet, summary: Add a subnet, x-permission: node.write, responses: { "201": { description: Created. }, "409": { description: subnet_overlap. } } }
+  /node-types:
+    get: { operationId: listNodeTypes, summary: Device types and their extra fields, x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createNodeType, summary: Add a custom device type, x-permission: node.write, responses: { "201": { description: Created. } } }
+  /views:
+    get: { operationId: listViews, summary: My saved list filters, x-permission: node.read, responses: { "200": { description: OK. } } }
+    post: { operationId: createView, summary: Save the current filters, x-permission: node.read, responses: { "201": { description: Created. } } }
 components:
   schemas:
     Status:
