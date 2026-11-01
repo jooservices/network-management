@@ -18,6 +18,7 @@ import (
 	"github.com/jooservices/network-management/internal/auditapi"
 	"github.com/jooservices/network-management/internal/catalog"
 	"github.com/jooservices/network-management/internal/discovery"
+	"github.com/jooservices/network-management/internal/discovery/fingerprint"
 	"github.com/jooservices/network-management/internal/hypervisor"
 	"github.com/jooservices/network-management/internal/identity"
 	"github.com/jooservices/network-management/internal/inventory"
@@ -218,9 +219,15 @@ func run() error {
 			vlt.Routes(g)
 			inv := inventory.New(pool, bus)
 			hv := hypervisor.New(pool, inv, vlt, bus, nil)
+			if os.Getenv("NETMGMT_STATUS_PROBER") == "lab" {
+				hypervisor.EnableLab()
+			}
 			hv.Routes(g)
 			disc := discovery.New(pool, bus, inv, setts, prober, logger)
 			disc.Routes(g)
+			if os.Getenv("NETMGMT_STATUS_PROBER") == "lab" { // simulated lab: a few known observations so recognition can be tested
+				disc.SetObserver(labObserver())
+			}
 			go disc.Run(ctx)
 			go hv.Run(ctx)
 			setts.Routes(g)
@@ -236,6 +243,16 @@ func run() error {
 	}, Web: webui.FS()})
 	logger.Info("netmgmt starting", "version", version.Version, "commit", version.Commit, "env", cfg.Environment)
 	return nhttp.Serve(ctx, cfg.HTTPAddr, h, cfg.ShutdownTimeout, logger)
+}
+
+// labObserver pre-loads what the simulated lab "sees" on 10.99.7.0/24: two recognisable devices, one weak guess (HP LaserJet, suggested) and one unknown host.
+func labObserver() *discovery.LabObserver {
+	o := discovery.NewLabObserver()
+	o.Set("10.99.7.1", fingerprint.Observation{SysObjectID: "1.3.6.1.4.1.7367.1", SysDescr: "DrayTek Vigor3912S DrayOS 4.4.7", OpenPorts: []int{22, 443}})
+	o.Set("10.99.7.4", fingerprint.Observation{SysObjectID: "1.3.6.1.4.1.6574.1", SysDescr: "Synology DS925+ DSM 7.2", OpenPorts: []int{22, 5000, 5001}})
+	o.Set("10.99.7.6", fingerprint.Observation{SysDescr: "HP LaserJet Pro M404", OpenPorts: []int{9100}})
+	o.Set("10.99.7.9", fingerprint.Observation{OpenPorts: []int{8080}})
+	return o
 }
 
 // loadKEK reads the vault key. On a local machine a missing key file is created; anywhere else it is an error, because a new key

@@ -278,7 +278,12 @@ export function VmSyncPage({ openNew = false, prefill }: { openNew?: boolean; pr
       <LiveBanner />
       {body}
       {wizard ? (
-        <ConnectionWizard connection={wizard.connection} prefill={prefill} onClose={closeWizard} />
+        <ConnectionWizard
+          connection={wizard.connection}
+          prefill={prefill}
+          serverTypes={list.data?.types}
+          onClose={closeWizard}
+        />
       ) : null}
       {history ? <SyncHistoryDrawer connection={history} onClose={() => setHistory(null)} /> : null}
       {removing ? (

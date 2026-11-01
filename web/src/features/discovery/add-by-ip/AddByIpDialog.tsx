@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pushToast } from '@/ui/errors/toast'
@@ -7,7 +7,14 @@ import { Field } from '@/ui/form/field'
 import { Input } from '@/ui/form/Input'
 import { UiIcon } from '@/ui/icons'
 import { Dialog } from '@/ui/overlay/Dialog'
-import { acceptCandidate, identityGuess, keys, probeAddress, type Candidate } from '../api'
+import {
+  acceptCandidate,
+  fetchNode,
+  identityGuess,
+  keys,
+  probeAddress,
+  type Candidate,
+} from '../api'
 import { fieldProblems, problemText } from '../errors'
 import { Callout, Confidence } from '../shared'
 import styles from '../discovery.module.css'
@@ -34,6 +41,12 @@ export function AddByIpDialog({ onClose }: { onClose: () => void }) {
       setFieldError(mapped.ip)
       setError(mapped.ip ? null : problemText(e, { ip: ip.trim() }))
     },
+  })
+
+  const owner = useQuery({
+    queryKey: ['discovery', 'probe-owner', result?.match_node_id],
+    queryFn: () => fetchNode(result?.match_node_id ?? ''),
+    enabled: Boolean(result?.match_node_id),
   })
 
   const accept = useMutation({
@@ -79,6 +92,7 @@ export function AddByIpDialog({ onClose }: { onClose: () => void }) {
             <Button onClick={close}>{t('common.cancel')}</Button>
             <Button
               variant="primary"
+              disabled={Boolean(result.match_node_id)}
               loading={accept.isPending}
               onClick={() => accept.mutate(result)}
             >
@@ -101,9 +115,9 @@ export function AddByIpDialog({ onClose }: { onClose: () => void }) {
             value={ip}
             autoFocus
             autoComplete="off"
-            disabled={Boolean(result)}
             onChange={(e) => {
               setIp(e.target.value)
+              setResult(null)
               setDirty(true)
             }}
           />
@@ -140,6 +154,17 @@ export function AddByIpDialog({ onClose }: { onClose: () => void }) {
               ? t('addByIp.finished', { ip: result.ip })
               : ''}
         </p>
+        {result?.match_node_id ? (
+          <Callout tone="warn" icon="info">
+            {t('addByIp.alreadyOwned', {
+              ip: result.ip,
+              name: owner.data?.name ?? t('addByIp.aDevice'),
+            })}{' '}
+            <a className={styles.link} href={`/inventory/nodes/${result.match_node_id}`}>
+              {t('addByIp.openNode')}
+            </a>
+          </Callout>
+        ) : null}
         {result ? (
           <section className={styles.card} aria-label={t('addByIp.result')}>
             <dl className={styles.kv}>

@@ -205,6 +205,16 @@ func TestReviewQueueAcceptIgnoreAndAddByIP(t *testing.T) {
 	if x := o.Write("POST", "/discovery/candidates/"+p2.Body["id"].(string)+"/accept", nil); x.Status != 409 {
 		t.Fatalf("ignored cannot be accepted: %d", x.Status)
 	}
+	pid := p2.Body["id"].(string)
+	if x := o.Write("POST", "/discovery/candidates/"+pid+"/unignore", nil); x.Status != 200 || x.Body["tab"] != "unrecognised" {
+		t.Fatalf("unignore puts the host back in the queue: %d %s", x.Status, x.Raw)
+	}
+	if x := o.Write("POST", "/discovery/candidates/"+pid+"/unignore", nil); x.Status != 409 {
+		t.Fatalf("a host that is not ignored cannot be un-ignored: %d", x.Status)
+	}
+	if x := o.Write("POST", "/discovery/candidates/"+pid+"/accept", nil); x.Status != 201 {
+		t.Fatalf("an un-ignored host can be accepted: %d %s", x.Status, x.Raw)
+	}
 	// merge into an existing device
 	node := o.Write("POST", "/nodes", m{"name": "existing", "type": "server"}).Body["id"].(string)
 	r.obs.Set("10.99.7.12", fingerprint.Observation{SysDescr: "third"})

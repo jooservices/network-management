@@ -164,6 +164,10 @@ func (s *Service) Routes(r chi.Router) {
 		v, err := s.Ignore(r.Context(), p, chi.URLParam(r, "id"), in.By)
 		send(w, 200, v, err)
 	}))
+	r.Post("/discovery/candidates/{id}/unignore", needs("discovery.review", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
+		v, err := s.Unignore(r.Context(), p, chi.URLParam(r, "id"))
+		send(w, 200, v, err)
+	}))
 	r.Post("/discovery/probe", needs("discovery.run", func(w http.ResponseWriter, r *http.Request, p *identity.Principal) {
 		var in struct {
 			IP   string `json:"ip"`

@@ -73,7 +73,6 @@ it('hides empty needs-attention and audit sections for a viewer without audit pe
   await screen.findByRole('heading', { name: 'Inventory breakdown' })
   expect(screen.queryByRole('region', { name: 'Needs attention' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Audit highlights' })).not.toBeInTheDocument()
-  expect(screen.queryByTestId('nav-discovery')).not.toBeInTheDocument()
   expect(
     screen.queryByRole('link', { name: '7 devices waiting for review' }),
   ).not.toBeInTheDocument()

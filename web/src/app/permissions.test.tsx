@@ -39,6 +39,8 @@ it('hides navigation the role cannot open', () => {
     'inventory',
     'topology',
     'metrics',
+    'discovery',
+    'vmsync',
     'vault',
     'audit',
     'catalog',

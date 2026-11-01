@@ -96,8 +96,10 @@ it('disables manage and run controls with the permission as the hint', async () 
   expect(screen.getByRole('button', { name: 'Add by IP' })).toBeVisible()
 })
 
-it('explains the missing permission to a viewer who opens the page by URL', async () => {
+it('lets a viewer read the targets but offers no way to add, scan or change', async () => {
   renderAt('/discovery', 'viewer')
-  expect(await screen.findByText(/Requires permission/)).toBeVisible()
+  await screen.findByRole('table', { name: 'Scan targets' })
   expect(screen.queryByRole('button', { name: 'Add by IP' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Edit Lab LAN' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Run now for Lab LAN' })).toBeDisabled()
 })

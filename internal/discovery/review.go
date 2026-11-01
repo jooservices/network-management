@@ -197,6 +197,33 @@ func (s *Service) Ignore(ctx context.Context, p *identity.Principal, id, by stri
 	return c, nil
 }
 
+// Unignore lifts the ignore rules (by IP and by MAC) that cover the candidate and puts it back on the tab its evidence belongs to.
+func (s *Service) Unignore(ctx context.Context, p *identity.Principal, id string) (*Candidate, error) {
+	c, err := s.loadCandidate(ctx, p, id, "discovery.review")
+	if err != nil {
+		return nil, err
+	}
+	if c.Tab != "ignored" {
+		return nil, apierr.New(409, "not_ignored", "This host is not ignored", "Reload the review queue.")
+	}
+	if _, err := s.pool.Exec(ctx, `DELETE FROM discovery_ignores WHERE (kind='ip' AND value=$1) OR (kind='mac' AND $2<>'' AND value=$2)`, c.IP, c.MAC); err != nil {
+		return nil, err
+	}
+	tab := "unrecognised"
+	switch {
+	case c.ConflictReason != "":
+		tab = "conflicts"
+	case c.Model != "" || c.Vendor != "":
+		tab = "suggested"
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE discovery_candidates SET tab=$2 WHERE id::text=$1`, id, tab); err != nil {
+		return nil, err
+	}
+	_ = s.record(ctx, s.pool, p, "discovery.candidate.unignored", "discovery_candidate", id, c.IP, nil)
+	c.Tab = tab
+	return c, nil
+}
+
 // Probe identifies one address right now (add by IP). The result lands in the review queue; Accept adds it.
 func (s *Service) Probe(ctx context.Context, p *identity.Principal, ip, zone string) (*Candidate, error) {
 	addr, err := netip.ParseAddr(ip)

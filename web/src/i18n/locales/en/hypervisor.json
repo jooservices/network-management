@@ -14,7 +14,8 @@
     "vcenter": "VMware vCenter",
     "truenas": "TrueNAS",
     "synology": "Synology DSM",
-    "virtualbox": "VirtualBox"
+    "virtualbox": "VirtualBox",
+    "lab": "Simulated lab"
   },
   "status": {
     "ok": "Synced",
