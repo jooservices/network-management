@@ -7,6 +7,9 @@ const executablePath = [chromeFromEnv, defaultChrome].find(
   (candidate): candidate is string => typeof candidate === 'string' && existsSync(candidate),
 )
 
+// Parallel worktrees can share a machine; E2E_PORT moves this run off a port another one is using.
+const port = process.env.E2E_PORT ?? '5173'
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -15,7 +18,7 @@ export default defineConfig({
   reporter: 'list',
   timeout: 60_000,
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173',
+    baseURL: process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`,
     trace: 'retain-on-failure',
   },
   expect: {
@@ -24,8 +27,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
-    url: 'http://127.0.0.1:5173',
+    command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {

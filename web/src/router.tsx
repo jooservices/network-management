@@ -18,6 +18,10 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { SetupPage } from '@/features/setup/SetupPage'
 import { ComponentsGallery } from '@/ui/gallery/ComponentsGallery'
 import { InventoryGallery } from '@/ui/gallery/InventoryGallery'
+import { AuditPage } from '@/features/audit/AuditPage'
+import { NodeHistoryPage } from '@/features/audit/NodeHistoryPage'
+import { AcceptInvitePage } from '@/features/users/AcceptInvitePage'
+import { UsersPage } from '@/features/users/UsersPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { registerErrorNavigator, safeNextPath } from '@/ui/errors/handle'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/ui/errors/pages'
@@ -128,6 +132,15 @@ const forcedTotpRoute = createRoute({
   errorComponent: RouteErrorPage,
 })
 
+const acceptInviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/accept-invite',
+  validateSearch: (search: Record<string, unknown>): { token?: string } =>
+    typeof search.token === 'string' && search.token ? { token: search.token } : {},
+  component: AcceptInvitePage,
+  errorComponent: RouteErrorPage,
+})
+
 const forbiddenRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/forbidden',
@@ -194,14 +207,22 @@ const vaultRoute = createRoute({
 const auditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/audit',
-  component: FeaturePage,
+  component: AuditPage,
+  errorComponent: RouteErrorPage,
+})
+
+// Hosts <NodeHistory /> until the inventory detail page mounts it as its History tab.
+const auditNodeRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/audit/node/$nodeId',
+  component: NodeHistoryPage,
   errorComponent: RouteErrorPage,
 })
 
 const usersRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/users',
-  component: FeaturePage,
+  component: UsersPage,
   errorComponent: RouteErrorPage,
 })
 
@@ -259,6 +280,7 @@ const routeTree = rootRoute.addChildren([
   signInRoute,
   setupRoute,
   forcedTotpRoute,
+  acceptInviteRoute,
   forbiddenRoute,
   shellRoute.addChildren([
     indexRoute,
@@ -270,6 +292,7 @@ const routeTree = rootRoute.addChildren([
     vmSyncRoute,
     vaultRoute,
     auditRoute,
+    auditNodeRoute,
     usersRoute,
     catalogRoute,
     settingsRoute,

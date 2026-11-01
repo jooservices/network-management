@@ -8,7 +8,10 @@ export type ProblemDetails = {
   status?: number
   detail?: string
   code?: string
+  errors?: FieldProblem[]
 }
+
+export type FieldProblem = { field: string; code: string; message: string }
 
 export class ApiError extends Error {
   readonly type: string | undefined
@@ -16,6 +19,7 @@ export class ApiError extends Error {
   readonly status: number
   readonly detail: string | undefined
   readonly code: string | undefined
+  readonly errors: FieldProblem[]
   readonly requestId: string | undefined
   readonly retryAfter: string | undefined
 
@@ -27,6 +31,7 @@ export class ApiError extends Error {
     this.status = problem.status ?? status
     this.detail = problem.detail
     this.code = problem.code
+    this.errors = problem.errors ?? []
     this.requestId = requestId
     this.retryAfter = retryAfter
   }
@@ -92,6 +97,13 @@ function readProblem(value: unknown): ProblemDetails {
   }
   if (code !== undefined) {
     problem.code = code
+  }
+  if (Array.isArray(value.errors)) {
+    problem.errors = value.errors.filter(isRecord).map((item) => ({
+      field: readString(item.field) ?? '',
+      code: readString(item.code) ?? '',
+      message: readString(item.message) ?? '',
+    }))
   }
   return problem
 }

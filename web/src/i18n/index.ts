@@ -3,16 +3,20 @@ import { initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
 import dashboard from './locales/en/dashboard.json'
 import account from './locales/en/account.json'
+import audit from './locales/en/audit.json'
 import auth from './locales/en/auth.json'
 import errors from './locales/en/errors.json'
 import pages from './locales/en/pages.json'
 import setup from './locales/en/setup.json'
 import shell from './locales/en/shell.json'
+import tokens from './locales/en/tokens.json'
 import ui from './locales/en/ui.json'
+import users from './locales/en/users.json'
 
 export const resources = {
   en: {
     account,
+    audit,
     auth,
     common,
     dashboard,
@@ -20,7 +24,9 @@ export const resources = {
     pages,
     setup,
     shell,
+    tokens,
     ui,
+    users,
   },
 } as const
 
@@ -30,13 +36,16 @@ declare module 'i18next' {
     resources: {
       common: typeof common
       dashboard: typeof dashboard
+      audit: typeof audit
       auth: typeof auth
       account: typeof account
       errors: typeof errors
       pages: typeof pages
       setup: typeof setup
       shell: typeof shell
+      tokens: typeof tokens
       ui: typeof ui
+      users: typeof users
     }
   }
 }
@@ -52,7 +61,19 @@ export function initI18n(): Promise<void> {
       lng: 'en',
       fallbackLng: 'en',
       supportedLngs: ['en'],
-      ns: ['account', 'auth', 'common', 'dashboard', 'errors', 'pages', 'setup', 'shell', 'ui'],
+      ns: [
+        'account',
+        'auth',
+        'common',
+        'dashboard',
+        'errors',
+        'pages',
+        'setup',
+        'shell',
+        'tokens',
+        'ui',
+        'users',
+      ],
       defaultNS: 'common',
       resources,
       interpolation: { escapeValue: false },

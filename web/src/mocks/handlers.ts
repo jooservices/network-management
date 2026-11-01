@@ -2,6 +2,9 @@ import { delay, http, HttpResponse } from 'msw'
 import { emptyDashboardSummary, ownerDashboardSummary, viewerDashboardSummary } from './dashboard'
 import type { Me } from '@/api/me'
 import { ownerMe, personaByName } from './personas'
+import { usersHandlers } from '@/features/users/mocks'
+import { auditHandlers } from '@/features/audit/mocks'
+import { tokensHandlers } from '@/features/tokens/mocks'
 
 export const devBackendVersion = {
   version: '0.0.0-dev',
@@ -406,4 +409,7 @@ export const handlers = [
     else if (body.time_zone) store(timeZoneKey, body.time_zone)
     return HttpResponse.json(preferences())
   }),
+  ...usersHandlers,
+  ...tokensHandlers,
+  ...auditHandlers,
 ]

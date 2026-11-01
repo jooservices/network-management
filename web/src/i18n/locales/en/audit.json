@@ -1,0 +1,83 @@
+{
+  "title": "Audit log",
+  "intro": "Every change, reveal, scan and sync, newest first. Entries cannot be edited or deleted.",
+  "export": "Export CSV",
+  "exportStarted": "Export started",
+  "verify": "Verify integrity",
+  "verifying": "Checking the chain",
+  "verifyOk": "The audit log is intact. No entry was changed or removed.",
+  "verifyBad": "The audit log was altered. The first entry that does not fit is #{{id}}.",
+  "verifyFailed": "The integrity check could not run. Try again.",
+  "filters": {
+    "range": "Time range",
+    "r24h": "Last 24 hours",
+    "r7d": "Last 7 days",
+    "r30d": "Last 30 days",
+    "all": "Any time",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "actor": "Actor",
+    "actorPlaceholder": "Name or id",
+    "action": "Action starts with",
+    "actionPlaceholder": "for example vault.",
+    "targetType": "Target type",
+    "allTargets": "All targets",
+    "text": "Search",
+    "textPlaceholder": "Search the log"
+  },
+  "targets": {
+    "node": "Device",
+    "user": "User",
+    "token": "Token",
+    "credential": "Credential",
+    "zone": "Zone",
+    "link": "Link",
+    "vault": "Vault",
+    "settings": "Settings"
+  },
+  "columns": {
+    "time": "When",
+    "actor": "Who",
+    "action": "Action",
+    "target": "Target",
+    "summary": "Summary"
+  },
+  "system": "System",
+  "empty": {
+    "title": "No audit records match these filters",
+    "text": "Try a wider time range or different filters.",
+    "action": "Clear filters"
+  },
+  "loadMore": "Load more",
+  "loadingMore": "Loading more",
+  "end": "That is every matching entry.",
+  "drawer": {
+    "title": "Audit record #{{id}}",
+    "summary": "Summary",
+    "when": "When",
+    "actor": "Actor",
+    "action": "Action",
+    "target": "Target",
+    "changes": "Changes",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "changed": "changed",
+    "unchanged": "unchanged",
+    "redacted": "[redacted]",
+    "none": "Not recorded",
+    "reason": "Reason",
+    "request": "Request",
+    "requestId": "Request id",
+    "ip": "IP address",
+    "userAgent": "Browser or client",
+    "detail": "Detail (JSON)"
+  },
+  "history": {
+    "title": "History",
+    "empty": "No changes recorded for this item yet.",
+    "back": "Back to the audit log",
+    "pageTitle": "History of device {{id}}"
+  }
+}
