@@ -161,10 +161,9 @@ Where the repository does not yet enforce a rule above, this table is the record
 
 | Rule | State in the repository | Ticket that closes it |
 |---|---|---|
-| `toolchain` line in `go.mod` (section 2) | `go.mod` has the `go` line only | JOONETM-304 |
 | sqlc queries (section 2) | pgx is used directly; no sqlc configuration | JOONETM-296, JOONETM-342 |
 | depguard module boundaries (section 2) | not configured | JOONETM-295, JOONETM-307 |
-| oapi-codegen, openapi-typescript and MSW handlers (section 3) | `make generate` writes `internal/platform/http/api`, `web/src/api/generated` and `web/src/mocks/generated`; the CI `contract` job fails when they are stale. The handlers of the server do not implement the generated strict interface yet, and `web/src/api/client.ts` is still the hand-written stand-in | JOONETM-304 (server), JOONETM-522 (client) |
+| oapi-codegen, openapi-typescript and MSW handlers (section 3) | `make generate` writes `internal/platform/http/api`, `web/src/api/generated` and `web/src/mocks/generated`; the CI `contract` job fails when they are stale. The three platform operations (`health/live`, `health/ready`, `version`) are served through the generated interface and models; the module handlers do not implement it yet, and `web/src/api/client.ts` is still the hand-written stand-in | each feature story (server), JOONETM-522 (client) |
 | `x-permission` names (section 3) | the contract and `api/permissions.yaml` use the 20 names of JOONETM-314; the server code still checks the older names (`node.read`, `credential.write`, `users.write`, ...); `api/permissions.yaml` lists them as `previous_names` | JOONETM-324, JOONETM-326 |
 | Request and response schemas | most operations of the contract carry a description but no schema; each feature adds its schemas in its first BE sub-task | the feature stories |
 | `internal/platform/ws`, `scheduler` (section 1) | WebSocket hub is `internal/live`; the scheduler is in `internal/platform/jobs` | JOONETM-434, JOONETM-518 |

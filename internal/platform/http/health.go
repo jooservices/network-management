@@ -6,7 +6,13 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/jooservices/network-management/internal/platform/http/api"
+	"github.com/jooservices/network-management/internal/version"
 )
+
+// readinessTimeout is how long all checks together may take before /health/ready answers.
+const readinessTimeout = 3 * time.Second
 
 // Check is one readiness probe. It returns nil when the part it watches is healthy.
 type Check func(ctx context.Context) error
@@ -27,36 +33,59 @@ func (r *Readiness) Add(name string, c Check) {
 	r.checks[name] = c
 }
 
-// Live answers 200 whenever the process runs.
-func Live(w http.ResponseWriter, _ *http.Request) {
-	WriteJSON(w, http.StatusOK, map[string]string{"status": "live"})
+// Evaluate runs every check and returns their names in order and the names of the failing ones. The error text of a check is
+// never returned: it may carry an address or a path.
+func (r *Readiness) Evaluate(ctx context.Context) (names []string, failing map[string]string) {
+	r.mu.RLock()
+	checks := make(map[string]Check, len(r.checks))
+	for n, c := range r.checks {
+		names = append(names, n)
+		checks[n] = c
+	}
+	r.mu.RUnlock()
+	sort.Strings(names)
+	failing = map[string]string{}
+	for _, n := range names {
+		if checks[n](ctx) != nil {
+			failing[n] = "failed"
+		}
+	}
+	if forcedNotReady() {
+		failing["forced"] = "failed"
+	}
+	return names, failing
 }
 
-// Handler answers 200 when every check passes and 503 with the failing names when one does not.
-func (r *Readiness) Handler() http.HandlerFunc {
-	return func(w http.ResponseWriter, req *http.Request) {
-		ctx, cancel := context.WithTimeout(req.Context(), 3*time.Second)
-		defer cancel()
-		r.mu.RLock()
-		names := make([]string, 0, len(r.checks))
-		for n := range r.checks {
-			names = append(names, n)
-		}
-		r.mu.RUnlock()
-		sort.Strings(names)
-		failing := map[string]string{}
-		for _, n := range names {
-			r.mu.RLock()
-			c := r.checks[n]
-			r.mu.RUnlock()
-			if err := c(ctx); err != nil {
-				failing[n] = "failed"
-			}
-		}
-		if len(failing) > 0 {
-			WriteJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "not_ready", "failing": failing})
-			return
-		}
-		WriteJSON(w, http.StatusOK, map[string]any{"status": "ready", "checks": names})
+// platformAPI answers the three platform operations of the generated server interface (JOONETM-290). Every other operation of
+// that interface is the generated Unimplemented one and is never routed here; the modules mount their own handlers.
+type platformAPI struct {
+	api.Unimplemented
+	ready *Readiness
+}
+
+// HealthLive answers 200 whenever the process runs.
+func (platformAPI) HealthLive(w http.ResponseWriter, _ *http.Request) {
+	WriteJSON(w, http.StatusOK, api.Status{Status: "live"})
+}
+
+// HealthReady answers 200 when every check passes and 503 with the failing names when one does not.
+func (p platformAPI) HealthReady(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), readinessTimeout)
+	defer cancel()
+	names, failing := p.ready.Evaluate(ctx)
+	if len(failing) > 0 {
+		WriteJSON(w, http.StatusServiceUnavailable, api.Status{Status: "not_ready", Failing: &failing})
+		return
 	}
+	WriteJSON(w, http.StatusOK, api.Status{Status: "ready", Checks: &names})
+}
+
+// GetVersion answers with the build identity set by ldflags.
+func (platformAPI) GetVersion(w http.ResponseWriter, _ *http.Request) {
+	v := version.Get()
+	built, err := time.Parse(time.RFC3339, v.Built)
+	if err != nil {
+		built = time.Unix(0, 0).UTC() // a build made without ldflags
+	}
+	WriteJSON(w, http.StatusOK, api.Version{Version: v.Version, Commit: v.Commit, Built: built})
 }

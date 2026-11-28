@@ -10,7 +10,7 @@ CATALOG_OVERLAY ?= catalog/overlay
 CATALOG_OUT ?= internal/catalog/pack/data
 CATALOG_VERSION ?=
 
-.PHONY: help dev test lint lint-go test-go generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
+.PHONY: help dev test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -20,6 +20,12 @@ dev: ## Start PostgreSQL and Prometheus (unless NETMGMT_DATABASE_URL / NETMGMT_P
 
 test-go: ## Run Go tests with the race detector (set NETMGMT_TEST_DATABASE_URL to include the database tests)
 	$(GO) test -race -count=1 ./...
+
+test-testfail: ## Run the HTTP tests of the binary built with the build tag testfail
+	$(GO) test -race -count=1 -tags testfail ./internal/platform/http/...
+
+image-testfail: ## Build the Docker image tagged testfail-<sha>, where NETMGMT_TEST_FAIL_READY=1 makes /api/v1/health/ready answer 503 (used by JOONETM-311)
+	docker build --build-arg GO_TAGS=testfail --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) --build-arg BUILT=$(BUILT) -t netmgmt:testfail-$(COMMIT) .
 
 test: test-go ## Go tests, then the web tests
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm test --silent; fi

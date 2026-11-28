@@ -31,4 +31,6 @@ make build    # web app + single binary in bin/netmgmt
 ```
 
 Open <http://localhost:8080/api/v1/health/ready> to see that the service is up. Configuration is read from the environment
-(`.env.example` lists every `NETMGMT_*` variable) and optionally from a JSON file named by `NETMGMT_CONFIG`.
+(`.env.example` lists every `NETMGMT_*` variable) and optionally from a YAML file named by `NETMGMT_CONFIG` (the environment wins; an unknown key in the file is an error).
+
+The binary has these commands: `netmgmt serve` (also the default with no command), `netmgmt migrate up|down|status`, `netmgmt version`, `netmgmt setup token`, `netmgmt kek create`, `netmgmt vault rotate-kek` and `netmgmt seed sample-lab`.
