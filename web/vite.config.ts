@@ -31,5 +31,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     css: true,
+    // a test that waits 5 s for an element (see src/test/setup.ts) must not be cut off by the 5 s default of the test itself
+    testTimeout: 20000,
+    hookTimeout: 20000,
   },
 })
