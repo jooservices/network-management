@@ -79,22 +79,46 @@ What exists today (measured on the `develop` branch, commit 70946ca):
    memory, disk, uptime, temperatures) and the application's own `/metrics` series.
 7. **Naming and label rules (cardinality).**
    - Metric names: `netmgmt_<source>_<name>_<unit>`, counters end with `_total` (JOONETM-461 AC7).
-   - Allowed labels: `node_id`, `node_name`, `zone`, `vendor`, `model`, `ifName`, `ifAlias` (JOONETM-461 AC3); `host_node_id` is added
-     for VM series (JOONETM-463 AC4). No IP address, no MAC address and no free text label. `ifAlias` is the only
-     operator-typed value; it is kept because the label set is already fixed by JOONETM-461, and it is truncated by the sink
-     to 64 characters (this limit is new in this ADR).
+   - **Label names are lower case letters, digits and underscores.** The spike (decision 9) showed that OpenObserve, the documented
+     fallback, folds label names to lower case: the label `ifName` that was written comes back as `ifname`, so a query or a Grafana
+     panel that uses the original case matches on Prometheus and finds nothing on OpenObserve. A name that is already lower case
+     is the same on every store, which is what decision 1 needs. This ADR therefore amends JOONETM-461 AC3: the interface labels
+     are `if_name` and `if_alias`, not `ifName` and `ifAlias`.
+   - Allowed labels: `node_id`, `node_name`, `zone`, `vendor`, `model`, `if_name`, `if_alias` (JOONETM-461 AC3 as amended above);
+     `host_node_id` is added for VM series (JOONETM-463 AC4). No IP address, no MAC address and no free text label. `if_alias` is
+     the only operator-typed value; it is kept because the label set is already fixed by JOONETM-461, and it is truncated by the
+     sink to 64 characters (this limit is new in this ADR).
    - Limit of series per node: **500** for an SNMP device. This is the budget of JOONETM-461 AC5 divided by 2,000 nodes
      (1,000,000 / 2,000); 50 interfaces with 10 series each fills it. A VM series budget is **not set by any ticket**; this ADR
      proposes 20 series per VM (CPU, memory, disk, network) which gives 200,000 for 10,000 VMs. The cardinality guard of
      JOONETM-467 AC5 rejects a label outside the list and a node above its limit, and counts the rejections.
-   - The label `interface` in the text of JOONETM-282 is superseded by `ifName` and `ifAlias`.
+   - The label `interface` in the text of JOONETM-282 is superseded by `if_name` and `if_alias`.
 8. **Retention.** The store's retention is the store's own setting: `--storage.tsdb.retention.time` on Prometheus (default 15 days
    when no flag is set; the develop compose sets 15 d, JOONETM-468 AC1 asks for 90 d). The application does not delete or roll up
    samples, so the setting `retention.metrics_days` (text "rolled up and removed") describes behaviour the application does not
    have; it must either be removed or changed to a read-only note that points to the store.
-9. **Spike.** The ticket asks for a Go program under `tools/spikes/remotewrite/` that pushes one series to Prometheus and to an
-   OpenObserve container and reads it back. **It was not run for this ADR** (the directory does not exist; this change is one
-   documentation file). The latency and success results are therefore not recorded here; see the gap table.
+9. **Spike, run on 2026-11-29.** The program `tools/spikes/remotewrite/` builds a remote-write request by hand (Protobuf, Snappy block
+   format, headers of the specification), sends one series of 8 labels with one sample, then reads it back with
+   `/api/v1/query` until the value appears. It is not part of the binary. It ran against two containers on the development
+   machine: `prom/prometheus:v3.5.0` with `--web.enable-remote-write-receiver`, and `openobserve/openobserve:latest`, which was
+   v1.2.0 (write path `/api/default/prometheus/api/v1/write`, basic authentication). Five runs each, request body 170 bytes:
+
+   | Target | Write status | Write took | Readable after the write was acknowledged | Query API |
+   |---|---|---|---|---|
+   | Prometheus 3.5.0 | 204 | 1 to 3 ms | 2 to 10 ms, at the first poll | `query` and `query_range` answer |
+   | OpenObserve 1.2.0 | 200 | 3 to 64 ms (the first call 64 ms, the others 3 to 7 ms) | 14 to 406 ms, at the first poll (the first run 406 ms, the others 14 to 18 ms) | `query` and `query_range` answer, at `/api/default/prometheus` |
+
+   What the spike showed besides the times:
+   - Both targets accept the same request and answer the same PromQL calls, so decision 1 holds for them. This settles the point
+     that the documentation pages did not state: OpenObserve has a Prometheus-compatible read side.
+   - **OpenObserve lowercases label names** (`ifAlias` and `ifName` came back as `ifalias` and `ifname`; Prometheus kept them).
+     This is the reason of the naming rule in decision 7.
+   - OpenObserve v1.2.0 exits at start-up with a root password that is not strong ("8-128 characters and contain at least one
+     lowercase letter, one uppercase letter, one digit, and one special character"); a deployment must set one.
+   - One sample of `docker stats` after the runs: Prometheus about 96 MiB of memory, OpenObserve about 364 MiB, both idle with one
+     series. This is not a measurement of the target load.
+   - **Limits of the spike:** one series, one sample, local containers, no authentication on Prometheus. It is not a benchmark and
+     says nothing about 17,000 samples per second; that load must be measured with the real poller (JOONETM-467).
 
 ## Options considered
 
@@ -102,15 +126,16 @@ What exists today (measured on the `develop` branch, commit 70946ca):
 |---|---|
 | **Prometheus with Grafana, remote-write receiver (chosen)** | Apache-2.0. Already in the local stack and in the PRD. The write protocol is an open specification; the query API is the one Grafana's Prometheus datasource speaks. Stated limit: local storage is one node, "not clustered or replicated" (<https://prometheus.io/docs/prometheus/latest/storage/>, read 2026-11-29). At the target (about 17,000 samples per second) the page's own formula `retention_time_seconds * ingested_samples_per_second * bytes_per_sample` with its figure of 1-2 bytes per sample gives about 130 to 260 GB for 90 days (calculation by the author of this ADR from those inputs; not a measurement). One node is acceptable for a small team and a single organisation. |
 | VictoriaMetrics (single node) | Accepts Prometheus remote-write at `/api/v1/write` and serves `/api/v1/query_range`, Apache-2.0 (its documentation says it uses "up to 7x less RAM" and "up to 7x less storage" than Prometheus, <https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/>, read 2026-11-29; this is the vendor's claim and is not measured here). Not the default because the PRD, the compose stack and the Grafana provisioning already use Prometheus and nothing in the product needs its savings at 1,000,000 series on one host. It stays a valid target by configuration, which is the point of decision 1. |
-| OpenObserve (fallback) | AGPL-3.0 (GitHub API licence field, 2026-11-29), a copyleft licence for a product that may be redistributed. Remote-write is documented at `/api/<org>/prometheus/api/v1/write` with basic authentication (<https://openobserve.ai/docs/ingestion/metrics/prometheus/>, read 2026-11-29). **Not stated on the pages I read:** a Prometheus-compatible HTTP query API (`query_range`), which the node panel and the Grafana datasource of this design need; its minimum resources (the environment-variable page refers to a capacity-planning page that was not read). Its default retention is 3650 days (`ZO_COMPACT_DATA_RETENTION_DAYS`, <https://openobserve.ai/docs/environment-variables/>, read 2026-11-29), so a deployment must set it. Kept as the documented fallback by the PRD, but the read side is unproven; the spike would settle it. |
+| OpenObserve (fallback) | AGPL-3.0 (GitHub API licence field, 2026-11-29), a copyleft licence for a product that may be redistributed. Remote-write is documented at `/api/<org>/prometheus/api/v1/write` with basic authentication (<https://openobserve.ai/docs/ingestion/metrics/prometheus/>, read 2026-11-29). The documentation pages I read do not state a Prometheus-compatible query API or minimum resources (the environment-variable page refers to a capacity-planning page that was not read); **the spike showed that v1.2.0 answers `/api/v1/query` and `/api/v1/query_range`** and idles at about 364 MiB against about 96 MiB for Prometheus (one sample, no load). It folds label names to lower case (decision 7). Its default retention is 3650 days (`ZO_COMPACT_DATA_RETENTION_DAYS`, <https://openobserve.ai/docs/environment-variables/>, read 2026-11-29), so a deployment must set it. Kept as the documented fallback by the PRD; its behaviour at the target load is not measured. |
 | TimescaleDB or plain PostgreSQL tables | Would put 1,000,000 samples per minute (about 1.44 billion rows a day) into the database that holds the inventory, the vault ciphertext and the audit log, and would make the application write its own time-series engine (rollups, downsampling, a query language for Grafana). That contradicts the PRD rule and ADR 0002 (which already rejects TimescaleDB). The GitHub API reports no single SPDX licence for TimescaleDB (`NOASSERTION`). |
 | InfluxDB | Apache-2.0 on GitHub (API, 2026-11-29), but its write and query protocols are its own, so the sink and the query proxy would be written for it and the PromQL-based panels, Grafana provisioning and the `Sink` interface would lose the common protocol. Remote-write support of InfluxDB was **not verified** on the pages I read, so no claim is made about it. |
 | An embedded store inside the binary | Forbidden by the PRD (`docs/prd-v1.md:93`) and by ticket JOONETM-297. It would also tie metric durability and disk growth to the application process and lose Grafana's datasource. |
 
 ## Consequences
 
-- The application writes and reads one protocol, so the metrics store can be exchanged by two settings. Unproven targets
-  (OpenObserve read side) must be tested by the spike before they are used.
+- The application writes and reads one protocol, so the metrics store can be exchanged by two settings. The spike proved the write
+  path and the read side of Prometheus 3.5.0 and OpenObserve 1.2.0 for one series; a target other than these two, or any target at
+  the full load, is still to be measured.
 - A metrics outage never stops polling or the checker: the sink buffers 500,000 samples (about half a minute of the whole target
   load) and then drops the oldest and counts them. A longer outage loses data; disk spill is not built in v1 (JOONETM-467 AC3).
 - Two sets of numbers coexist: PostgreSQL ping history and Prometheus device metrics. The "Metrics" page of the application
@@ -136,5 +161,6 @@ What exists today (measured on the `develop` branch, commit 70946ca):
 | `retention.metrics_days` matches the store | registry text says samples are rolled up and removed by the application (`internal/settings/registry.go:76`); nothing does that | no ticket yet; to be raised |
 | Grafana dashboards and auth proxy | datasource provisioned; dashboards folder empty | JOONETM-465, JOONETM-476, JOONETM-567 |
 | Production metrics store | none in `deploy/prod/compose.yaml`; port 9464 documented internal only | JOONETM-508 (deploy-time value), install guide update: no ticket yet |
-| Spike `tools/spikes/remotewrite/` (latency and success against Prometheus and OpenObserve) | absent (`tools/` holds only `catalogpack`) | no ticket yet; JOONETM-297 text asks for it, this change does not include it |
+| Spike `tools/spikes/remotewrite/` (latency and success against Prometheus and OpenObserve) | present with tests; results in decision 9 | already true |
+| Label names `if_name` and `if_alias` (lower case) instead of `ifName` and `ifAlias` | the text of JOONETM-461 AC3 and JOONETM-467 AC5 still names `ifName` and `ifAlias`; no code exists yet | amend the text of JOONETM-461 and JOONETM-467 before JOONETM-467 starts: no ticket yet |
 | VM series budget (proposed 20 per VM) | not set | no ticket yet; JOONETM-463 or JOONETM-467 |
