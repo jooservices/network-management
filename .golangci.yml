@@ -1,0 +1,328 @@
+# Lint of the Go code (JOONETM-307). The CI runs it on the code a pull request changes (golangci-lint --new-from-merge-base), so existing
+# findings are debt that does not block, and new code meets every rule at once. depguard holds the module boundaries of
+# docs/adr/0001-single-binary.md: the rules below are generated from the matrix of that ADR.
+version: "2"
+run:
+  timeout: 10m
+linters:
+  default: none
+  enable: [errcheck, gosec, revive, depguard]
+  exclusions:
+    generated: lax
+    paths:
+      - internal/platform/http/api
+      - web/node_modules
+    rules:
+      # tests start processes, build cookies and convert counters on purpose; gosec is for the code that ships
+      - path: _test\.go
+        linters: [gosec]
+  settings:
+    depguard:
+      rules:
+        platform:
+          files: ["**/internal/platform/**", "!**/internal/platform/apptest/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/audit, desc: "platform may not import module audit"}
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "platform may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "platform may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "platform may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "platform may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/identity, desc: "platform may not import module identity"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "platform may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "platform may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "platform may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "platform may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "platform may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "platform may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "platform may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "platform may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "platform may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "platform may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "platform may not import module webui"}
+        audit:
+          files: ["**/internal/audit/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "audit may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "audit may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "audit may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "audit may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/identity, desc: "audit may not import module identity"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "audit may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "audit may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "audit may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "audit may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "audit may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "audit may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "audit may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "audit may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "audit may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "audit may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "audit may not import module webui"}
+        auditapi:
+          files: ["**/internal/auditapi/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "auditapi may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "auditapi may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "auditapi may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "auditapi may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "auditapi may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "auditapi may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "auditapi may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "auditapi may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "auditapi may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "auditapi may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "auditapi may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "auditapi may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "auditapi may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "auditapi may not import module webui"}
+        catalog:
+          files: ["**/internal/catalog/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "catalog may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "catalog may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "catalog may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "catalog may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "catalog may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "catalog may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "catalog may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "catalog may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "catalog may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "catalog may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "catalog may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "catalog may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "catalog may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "catalog may not import module webui"}
+        discovery:
+          files: ["**/internal/discovery/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "discovery may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "discovery may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "discovery may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "discovery may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "discovery may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "discovery may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "discovery may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "discovery may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "discovery may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "discovery may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "discovery may not import module webui"}
+        hypervisor:
+          files: ["**/internal/hypervisor/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "hypervisor may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "hypervisor may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "hypervisor may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "hypervisor may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "hypervisor may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "hypervisor may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "hypervisor may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "hypervisor may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "hypervisor may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "hypervisor may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "hypervisor may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "hypervisor may not import module webui"}
+        identity:
+          files: ["**/internal/identity/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "identity may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "identity may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "identity may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "identity may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "identity may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "identity may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "identity may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "identity may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "identity may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "identity may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "identity may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "identity may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "identity may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "identity may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "identity may not import module webui"}
+        inventory:
+          files: ["**/internal/inventory/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "inventory may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "inventory may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "inventory may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "inventory may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "inventory may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "inventory may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "inventory may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "inventory may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "inventory may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "inventory may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "inventory may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "inventory may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "inventory may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "inventory may not import module webui"}
+        jobsapi:
+          files: ["**/internal/jobsapi/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "jobsapi may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "jobsapi may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "jobsapi may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "jobsapi may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "jobsapi may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "jobsapi may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "jobsapi may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "jobsapi may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "jobsapi may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "jobsapi may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "jobsapi may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "jobsapi may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "jobsapi may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "jobsapi may not import module webui"}
+        live:
+          files: ["**/internal/live/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/audit, desc: "live may not import module audit"}
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "live may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "live may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "live may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "live may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "live may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "live may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "live may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "live may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "live may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "live may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "live may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "live may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "live may not import module webui"}
+        obs:
+          files: ["**/internal/obs/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "obs may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "obs may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "obs may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "obs may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "obs may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "obs may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "obs may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "obs may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "obs may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "obs may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "obs may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "obs may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "obs may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "obs may not import module webui"}
+        onboarding:
+          files: ["**/internal/onboarding/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "onboarding may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "onboarding may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "onboarding may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "onboarding may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "onboarding may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "onboarding may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "onboarding may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "onboarding may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "onboarding may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "onboarding may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "onboarding may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "onboarding may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "onboarding may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "onboarding may not import module webui"}
+        seed:
+          files: ["**/internal/seed/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/audit, desc: "seed may not import module audit"}
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "seed may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "seed may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "seed may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "seed may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "seed may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "seed may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "seed may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "seed may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "seed may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "seed may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "seed may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "seed may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "seed may not import module webui"}
+        settings:
+          files: ["**/internal/settings/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "settings may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "settings may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "settings may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "settings may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "settings may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "settings may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "settings may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "settings may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "settings may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "settings may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "settings may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "settings may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "settings may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "settings may not import module webui"}
+        status:
+          files: ["**/internal/status/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "status may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "status may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "status may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "status may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "status may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "status may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "status may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "status may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "status may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "status may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "status may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "status may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "status may not import module webui"}
+        topology:
+          files: ["**/internal/topology/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "topology may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "topology may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "topology may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "topology may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "topology may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "topology may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "topology may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "topology may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "topology may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "topology may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "topology may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "topology may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "topology may not import module vault"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "topology may not import module webui"}
+        vault:
+          files: ["**/internal/vault/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "vault may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "vault may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "vault may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "vault may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "vault may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "vault may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "vault may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "vault may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "vault may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "vault may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "vault may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "vault may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/webui, desc: "vault may not import module webui"}
+        webui:
+          files: ["**/internal/webui/**", "!$test"]
+          deny:
+            - {pkg: github.com/jooservices/network-management/internal/audit, desc: "webui may not import module audit"}
+            - {pkg: github.com/jooservices/network-management/internal/auditapi, desc: "webui may not import module auditapi"}
+            - {pkg: github.com/jooservices/network-management/internal/catalog, desc: "webui may not import module catalog"}
+            - {pkg: github.com/jooservices/network-management/internal/discovery, desc: "webui may not import module discovery"}
+            - {pkg: github.com/jooservices/network-management/internal/hypervisor, desc: "webui may not import module hypervisor"}
+            - {pkg: github.com/jooservices/network-management/internal/identity, desc: "webui may not import module identity"}
+            - {pkg: github.com/jooservices/network-management/internal/inventory, desc: "webui may not import module inventory"}
+            - {pkg: github.com/jooservices/network-management/internal/jobsapi, desc: "webui may not import module jobsapi"}
+            - {pkg: github.com/jooservices/network-management/internal/live, desc: "webui may not import module live"}
+            - {pkg: github.com/jooservices/network-management/internal/obs, desc: "webui may not import module obs"}
+            - {pkg: github.com/jooservices/network-management/internal/onboarding, desc: "webui may not import module onboarding"}
+            - {pkg: github.com/jooservices/network-management/internal/seed, desc: "webui may not import module seed"}
+            - {pkg: github.com/jooservices/network-management/internal/settings, desc: "webui may not import module settings"}
+            - {pkg: github.com/jooservices/network-management/internal/status, desc: "webui may not import module status"}
+            - {pkg: github.com/jooservices/network-management/internal/topology, desc: "webui may not import module topology"}
+            - {pkg: github.com/jooservices/network-management/internal/vault, desc: "webui may not import module vault"}

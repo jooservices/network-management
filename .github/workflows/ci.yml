@@ -1,14 +1,21 @@
 name: ci
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
   push:
     branches: [develop]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   backend:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # golangci-lint-action reads the diff of the pull request
     services:
       postgres:
         image: postgres:18
@@ -20,10 +27,20 @@ jobs:
       NETMGMT_TEST_DATABASE_URL: postgres://ci@127.0.0.1:5432/ci_test?sslmode=disable
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+        with: { fetch-depth: 0 } # the changed packages and the new code are found against the base branch
+      - uses: actions/setup-go@v5 # caches the Go modules and the build cache
         with: { go-version-file: go.mod }
       - run: make lint-go
-      - run: make test-go
+      - uses: golangci/golangci-lint-action@v9 # errcheck, gosec, revive and the module boundaries (depguard), on the code the change adds
+        with:
+          version: v2.15.0
+          args: --config .golangci.yml
+          only-new-issues: true
+      - run: make test-cover
+      - run: make coverage-gate BASE=${{ github.base_ref || 'develop' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: coverage-go, path: coverage.out, retention-days: 14 }
       - run: make test-testfail
   frontend:
     runs-on: ubuntu-latest
@@ -63,3 +80,31 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t netmgmt:ci .
       - run: make image-icmp-test IMAGE=netmgmt:ci
+  # The Playwright suite of web/e2e. It is not part of the checks that block a merge and it does not run on pull requests, because on
+  # 2026-11-29 17 of its 68 specs fail (the Inventory page throws when a node has no tags) and it takes about 5 minutes. It runs on
+  # every push to develop and on request, so the failures stay visible, and uploads the report and the screenshot differences.
+  e2e:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - id: e2e
+        continue-on-error: true
+        run: npx playwright test --reporter=line,html
+        env: { CI: "true" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 14
+      - name: Say what happened
+        if: always()
+        run: echo "Playwright e2e finished with outcome ${{ steps.e2e.outcome }} (not blocking)" >> "$GITHUB_STEP_SUMMARY"
