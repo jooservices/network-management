@@ -8,3 +8,4 @@ config:
 globs:
   - README.md
   - docs/CONVENTIONS.md
+  - docs/adr/*.md
