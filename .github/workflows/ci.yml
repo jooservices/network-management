@@ -36,6 +36,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npx --yes markdownlint-cli2@0.24.2
   image:
     runs-on: ubuntu-latest
     steps:
