@@ -10,13 +10,26 @@ CATALOG_OVERLAY ?= catalog/overlay
 CATALOG_OUT ?= internal/catalog/pack/data
 CATALOG_VERSION ?=
 
-.PHONY: help dev dev-keys image image-icmp-test test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
+.PHONY: help dev dev-down dev-keys web-deps test-db image image-icmp-test test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
-dev: dev-keys ## Start PostgreSQL, Prometheus and Grafana (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere), then the backend with air hot reload and Vite
-	@./deploy/dev.sh
+# The web dependencies are installed (npm ci) once, and again when web/package-lock.json changes, by every target that needs them.
+WEB_DEPS := $(NODE_DIR)/node_modules/.package-lock.json
+$(WEB_DEPS): $(NODE_DIR)/package-lock.json
+	cd $(NODE_DIR) && npm ci
+
+web-deps: $(WEB_DEPS) ## Install the web dependencies (npm ci) when they are missing or package-lock.json changed
+
+dev: dev-keys web-deps ## Start PostgreSQL, Prometheus and Grafana (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere), then the backend with air hot reload and Vite
+	@./deploy/dev.sh up
+
+dev-down: ## Stop the services that make dev started (the data stays; add -v to docker compose down to delete it)
+	@./deploy/dev.sh down
+
+test-db: ## Run every Go test, including the database tests, against the PostgreSQL of docker compose (started when needed)
+	@./deploy/dev.sh test-db
 
 dev-keys: ## Create the vault key file for development, .tmp/dev.kek (ignored by Git); an existing key is never replaced
 	@mkdir -p .tmp
@@ -40,14 +53,14 @@ test-testfail: ## Run the HTTP tests of the binary built with the build tag test
 image-testfail: ## Build the Docker image tagged testfail-<sha>, where NETMGMT_TEST_FAIL_READY=1 makes /api/v1/health/ready answer 503 (used by JOONETM-311)
 	docker build --build-arg GO_TAGS=testfail --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) --build-arg BUILT=$(BUILT) -t netmgmt:testfail-$(COMMIT) .
 
-test: test-go ## Go tests, then the web tests
+test: test-go web-deps ## Go tests, then the web tests
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm test --silent; fi
 
 lint-go: ## go vet and gofmt check (what the CI backend job runs)
 	$(GO) vet ./...
 	@test -z "$$(gofmt -l cmd internal migrations)" || (echo "gofmt needed:"; gofmt -l cmd internal migrations; exit 1)
 
-lint: lint-go ## go vet, gofmt check and the web linter
+lint: lint-go web-deps ## go vet, gofmt check and the web linter
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm run lint --silent; fi
 
 ci: ## Run locally exactly what the CI runs (workflow lint, vet, gofmt, race tests, web lint/typecheck/test/build). Run it before every push.
@@ -61,7 +74,7 @@ OAPI_CODEGEN ?= github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0
 OPENAPI_TS   ?= openapi-typescript@7.13.0
 SPECTRAL     ?= @stoplight/spectral-cli@6.15.0
 
-generate: ## Regenerate the Go server interfaces, the TypeScript client types and the MSW handlers from api/openapi.yaml
+generate: web-deps ## Regenerate the Go server interfaces, the TypeScript client types and the MSW handlers from api/openapi.yaml
 	$(GO) run $(OAPI_CODEGEN) -config api/oapi-codegen.yaml api/openapi.yaml
 	cd $(NODE_DIR) && npx --yes $(OPENAPI_TS) ../api/openapi.yaml -o src/api/generated/schema.d.ts && node scripts/generate-msw.mjs
 
