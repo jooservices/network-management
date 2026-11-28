@@ -2,13 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jooservices/network-management/internal/platform/db/dbtest"
+	"github.com/jooservices/network-management/internal/platform/icmp"
 )
 
 func run(t *testing.T, args ...string) (code int, out, errOut string) {
@@ -131,5 +135,46 @@ func TestSetupTokenIsPrintedOnceAndKeyFilesAreChecked(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "none")
 	if code, _, errOut := run(t, "vault", "rotate-kek", "--old", missing, "--new", missing); code != 1 || errOut == "" {
 		t.Fatalf("a missing key file is a failure, not a usage error: %d %q", code, errOut)
+	}
+}
+
+func runWithEcho(t *testing.T, echo echoFunc, args ...string) (code int, out, errOut string) {
+	t.Helper()
+	var o, e bytes.Buffer
+	code = cli{out: &o, errOut: &e, echo: echo}.execute(args)
+	return code, o.String(), e.String()
+}
+
+func TestDiagICMPPrintsTheRoundTrip(t *testing.T) {
+	var got netip.Addr
+	code, out, _ := runWithEcho(t, func(_ context.Context, a netip.Addr, _ time.Duration) (time.Duration, error) {
+		got = a
+		return 1234 * time.Microsecond, nil
+	}, "diag", "icmp", "192.0.2.5")
+	if code != 0 || out != "reply from 192.0.2.5: time=1.234 ms\n" || got != netip.MustParseAddr("192.0.2.5") {
+		t.Fatalf("code %d out %q addr %v", code, out, got)
+	}
+}
+
+func TestDiagICMPFailuresExitWithOne(t *testing.T) {
+	for name, tc := range map[string]struct {
+		err  error
+		want string
+	}{
+		"no reply":      {icmp.ErrTimeout, "no reply from 192.0.2.5"},
+		"no capability": {icmp.ErrPermission, "NET_RAW"},
+	} {
+		code, _, errOut := runWithEcho(t, func(context.Context, netip.Addr, time.Duration) (time.Duration, error) { return 0, tc.err }, "diag", "icmp", "192.0.2.5")
+		if code != 1 || !strings.Contains(errOut, tc.want) {
+			t.Errorf("%s: code %d stderr %q", name, code, errOut)
+		}
+	}
+}
+
+func TestDiagICMPNeedsOneIPAddress(t *testing.T) {
+	for _, args := range [][]string{{"diag", "icmp"}, {"diag", "icmp", "a", "b"}, {"diag", "icmp", "router.lan"}, {"diag", "tcp", "1.2.3.4"}, {"diag"}} {
+		if code, _, errOut := runWithEcho(t, nil, args...); code != exitUsage || errOut == "" {
+			t.Errorf("%v: code %d stderr %q", args, code, errOut)
+		}
 	}
 }

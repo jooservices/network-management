@@ -27,3 +27,4 @@ internal/webui/dist/*
 !internal/webui/dist/index.html
 *.kek
 /catalogpack
+/netmgmt
