@@ -10,7 +10,7 @@ CATALOG_OVERLAY ?= catalog/overlay
 CATALOG_OUT ?= internal/catalog/pack/data
 CATALOG_VERSION ?=
 
-.PHONY: help dev dev-down dev-keys web-deps test-db image image-icmp-test test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
+.PHONY: help lint-golangci test-cover coverage-gate dev dev-down dev-keys web-deps test-db image image-icmp-test test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -52,6 +52,19 @@ test-testfail: ## Run the HTTP tests of the binary built with the build tag test
 
 image-testfail: ## Build the Docker image tagged testfail-<sha>, where NETMGMT_TEST_FAIL_READY=1 makes /api/v1/health/ready answer 503 (used by JOONETM-311)
 	docker build --build-arg GO_TAGS=testfail --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) --build-arg BUILT=$(BUILT) -t netmgmt:testfail-$(COMMIT) .
+
+test-cover: ## Go tests with the race detector and a coverage profile (coverage.out); set NETMGMT_TEST_DATABASE_URL to include the database tests
+	$(GO) test -race -count=1 -covermode=atomic -coverprofile=coverage.out ./...
+
+BASE ?= develop
+
+coverage-gate: ## Check that each Go package changed since origin/$(BASE) has 80% coverage (or does not fall below its baseline); run make test-cover first
+	$(GO) run ./tools/coveragegate -profile coverage.out -baseline tools/coveragegate/baseline.txt $(if $(GITHUB_STEP_SUMMARY),-summary $(GITHUB_STEP_SUMMARY)) $$(tools/coveragegate/changed-packages.sh $(BASE))
+
+GOLANGCI ?= github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+
+lint-golangci: ## errcheck, gosec, revive and depguard (module boundaries) on the Go code changed since origin/$(BASE); existing findings do not fail it
+	$(GO) run $(GOLANGCI) run --config .golangci.yml --new-from-merge-base=origin/$(BASE) ./...
 
 test: test-go web-deps ## Go tests, then the web tests
 	@if [ -f $(NODE_DIR)/package.json ]; then cd $(NODE_DIR) && npm test --silent; fi

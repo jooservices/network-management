@@ -1,0 +1,21 @@
+# Go packages that are below the 80% gate today, with their coverage on 2026-11-29 rounded down (JOONETM-307).
+# A changed package listed here may not go below its value; delete its line when it reaches 80%. New packages are not listed.
+# The coverage gate (tools/coveragegate) reads this file; see docs/CONVENTIONS.md section 8.
+github.com/jooservices/network-management/internal/platform/apierr 0
+github.com/jooservices/network-management/internal/platform/apptest 0
+github.com/jooservices/network-management/internal/platform/db/dbtest 0
+github.com/jooservices/network-management/internal/platform/log 0
+github.com/jooservices/network-management/internal/platform/retention 0
+github.com/jooservices/network-management/internal/version 0
+github.com/jooservices/network-management/internal/webui 0
+github.com/jooservices/network-management/cmd/netmgmt 49
+github.com/jooservices/network-management/internal/discovery 63
+github.com/jooservices/network-management/tools/catalogpack 66
+github.com/jooservices/network-management/internal/inventory 70
+github.com/jooservices/network-management/internal/onboarding 73
+github.com/jooservices/network-management/internal/auditapi 76
+github.com/jooservices/network-management/internal/obs 77
+github.com/jooservices/network-management/internal/hypervisor 77
+github.com/jooservices/network-management/internal/jobsapi 78
+github.com/jooservices/network-management/internal/status 78
+github.com/jooservices/network-management/internal/vault 78
