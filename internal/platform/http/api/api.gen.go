@@ -105,10 +105,34 @@ type Version struct {
 // CsrfToken defines model for CsrfToken.
 type CsrfToken = string
 
+// IdempotencyKey defines model for IdempotencyKey.
+type IdempotencyKey = string
+
+// AcceptInviteParams defines parameters for AcceptInvite.
+type AcceptInviteParams struct {
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// LoginParams defines parameters for Login.
+type LoginParams struct {
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// LoginTotpParams defines parameters for LoginTotp.
+type LoginTotpParams struct {
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
 // LogoutParams defines parameters for Logout.
 type LogoutParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RevokeSessionParams defines parameters for RevokeSession.
@@ -121,78 +145,117 @@ type RevokeSessionParams struct {
 type CreateModelsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RestoreModelsParams defines parameters for RestoreModels.
 type RestoreModelsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RetireModelsParams defines parameters for RetireModels.
 type RetireModelsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreatePlatformsParams defines parameters for CreatePlatforms.
 type CreatePlatformsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RestorePlatformsParams defines parameters for RestorePlatforms.
 type RestorePlatformsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RetirePlatformsParams defines parameters for RetirePlatforms.
 type RetirePlatformsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateSeriesParams defines parameters for CreateSeries.
 type CreateSeriesParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RestoreSeriesParams defines parameters for RestoreSeries.
 type RestoreSeriesParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RetireSeriesParams defines parameters for RetireSeries.
 type RetireSeriesParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateVendorsParams defines parameters for CreateVendors.
 type CreateVendorsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RestoreVendorsParams defines parameters for RestoreVendors.
 type RestoreVendorsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RetireVendorsParams defines parameters for RetireVendors.
 type RetireVendorsParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // TestCredentialProfileParams defines parameters for TestCredentialProfile.
 type TestCredentialProfileParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteCredentialParams defines parameters for DeleteCredential.
@@ -211,54 +274,81 @@ type UpdateCredentialParams struct {
 type RestoreCredentialVersionParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RevealCredentialParams defines parameters for RevealCredential.
 type RevealCredentialParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RotateCredentialParams defines parameters for RotateCredential.
 type RotateCredentialParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // AcceptCandidateParams defines parameters for AcceptCandidate.
 type AcceptCandidateParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // IgnoreCandidateParams defines parameters for IgnoreCandidate.
 type IgnoreCandidateParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // MergeCandidateParams defines parameters for MergeCandidate.
 type MergeCandidateParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ProbeAddressParams defines parameters for ProbeAddress.
 type ProbeAddressParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CancelScanRunParams defines parameters for CancelScanRun.
 type CancelScanRunParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateScanTargetParams defines parameters for CreateScanTarget.
 type CreateScanTargetParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteScanTargetParams defines parameters for DeleteScanTarget.
@@ -277,18 +367,27 @@ type UpdateScanTargetParams struct {
 type RunScanNowParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateHypervisorConnectionParams defines parameters for CreateHypervisorConnection.
 type CreateHypervisorConnectionParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // TestUnsavedHypervisorParams defines parameters for TestUnsavedHypervisor.
 type TestUnsavedHypervisorParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteHypervisorConnectionParams defines parameters for DeleteHypervisorConnection.
@@ -307,12 +406,18 @@ type UpdateHypervisorConnectionParams struct {
 type SyncHypervisorNowParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // TestHypervisorConnectionParams defines parameters for TestHypervisorConnection.
 type TestHypervisorConnectionParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ToggleJobScheduleParams defines parameters for ToggleJobSchedule.
@@ -325,24 +430,36 @@ type ToggleJobScheduleParams struct {
 type RunJobNowParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CancelJobParams defines parameters for CancelJob.
 type CancelJobParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RetryJobParams defines parameters for RetryJob.
 type RetryJobParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateLinkParams defines parameters for CreateLink.
 type CreateLinkParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteLinkParams defines parameters for DeleteLink.
@@ -361,12 +478,18 @@ type UpdateLinkParams struct {
 type CreateLocationParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateMaintenanceParams defines parameters for CreateMaintenance.
 type CreateMaintenanceParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteMaintenanceParams defines parameters for DeleteMaintenance.
@@ -379,12 +502,18 @@ type DeleteMaintenanceParams struct {
 type EndMaintenanceParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ChangePasswordParams defines parameters for ChangePassword.
 type ChangePasswordParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // UpdatePreferencesParams defines parameters for UpdatePreferences.
@@ -397,36 +526,54 @@ type UpdatePreferencesParams struct {
 type RegenerateRecoveryCodesParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // TotpBeginParams defines parameters for TotpBegin.
 type TotpBeginParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // TotpEnableParams defines parameters for TotpEnable.
 type TotpEnableParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateNodeTypeParams defines parameters for CreateNodeType.
 type CreateNodeTypeParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateNodeParams defines parameters for CreateNode.
 type CreateNodeParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ImportNodesParams defines parameters for ImportNodes.
 type ImportNodesParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteNodeParams defines parameters for DeleteNode.
@@ -445,6 +592,9 @@ type UpdateNodeParams struct {
 type ArchiveNodeParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // SetNodeCheckParams defines parameters for SetNodeCheck.
@@ -457,6 +607,9 @@ type SetNodeCheckParams struct {
 type CreateCredentialParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // SetNodePositionParams defines parameters for SetNodePosition.
@@ -469,24 +622,36 @@ type SetNodePositionParams struct {
 type RestoreNodeParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DismissOnboardingParams defines parameters for DismissOnboarding.
 type DismissOnboardingParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ReopenOnboardingParams defines parameters for ReopenOnboarding.
 type ReopenOnboardingParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // SkipHypervisorStepParams defines parameters for SkipHypervisorStep.
 type SkipHypervisorStepParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // UpdateSettingsParams defines parameters for UpdateSettings.
@@ -495,22 +660,43 @@ type UpdateSettingsParams struct {
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
 }
 
+// SetupBeginParams defines parameters for SetupBegin.
+type SetupBeginParams struct {
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// SetupCompleteParams defines parameters for SetupComplete.
+type SetupCompleteParams struct {
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
 // CreateSubnetParams defines parameters for CreateSubnet.
 type CreateSubnetParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // BackupHeartbeatParams defines parameters for BackupHeartbeat.
 type BackupHeartbeatParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateTokenParams defines parameters for CreateToken.
 type CreateTokenParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // RevokeTokenParams defines parameters for RevokeToken.
@@ -539,6 +725,9 @@ type GetTopologyGraphParamsGroup string
 type CreateTopologyLayoutParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteTopologyLayoutParams defines parameters for DeleteTopologyLayout.
@@ -551,6 +740,9 @@ type DeleteTopologyLayoutParams struct {
 type ApplyTopologyLayoutParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // GetTopologyNeighboursParams defines parameters for GetTopologyNeighbours.
@@ -568,6 +760,9 @@ type GetTopologyPathParams struct {
 type InviteUserParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // UpdateUserParams defines parameters for UpdateUser.
@@ -580,24 +775,36 @@ type UpdateUserParams struct {
 type ResetTotpParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // LockVaultParams defines parameters for LockVault.
 type LockVaultParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateCredentialProfileParams defines parameters for CreateCredentialProfile.
 type CreateCredentialProfileParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ReorderCredentialProfilesParams defines parameters for ReorderCredentialProfiles.
 type ReorderCredentialProfilesParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // DeleteCredentialProfileParams defines parameters for DeleteCredentialProfile.
@@ -616,18 +823,27 @@ type UpdateCredentialProfileParams struct {
 type UnlockVaultParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateViewParams defines parameters for CreateView.
 type CreateViewParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // CreateZoneParams defines parameters for CreateZone.
 type CreateZoneParams struct {
 	// XCSRFToken Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.
 	XCSRFToken *CsrfToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ServerInterface represents all server handlers.
@@ -643,13 +859,13 @@ type ServerInterface interface {
 	VerifyAudit(w http.ResponseWriter, r *http.Request)
 	// AcceptInvite Set a password for an invitation
 	// (POST /auth/accept-invite)
-	AcceptInvite(w http.ResponseWriter, r *http.Request)
+	AcceptInvite(w http.ResponseWriter, r *http.Request, params AcceptInviteParams)
 	// Login Check email and password
 	// (POST /auth/login)
-	Login(w http.ResponseWriter, r *http.Request)
+	Login(w http.ResponseWriter, r *http.Request, params LoginParams)
 	// LoginTotp Finish sign-in with an authenticator or recovery code
 	// (POST /auth/login/totp)
-	LoginTotp(w http.ResponseWriter, r *http.Request)
+	LoginTotp(w http.ResponseWriter, r *http.Request, params LoginTotpParams)
 	// Logout End the current session
 	// (POST /auth/logout)
 	Logout(w http.ResponseWriter, r *http.Request, params LogoutParams)
@@ -985,10 +1201,10 @@ type ServerInterface interface {
 	UpdateSettings(w http.ResponseWriter, r *http.Request, params UpdateSettingsParams)
 	// SetupBegin Check the first-run form and return the authenticator secret
 	// (POST /setup/begin)
-	SetupBegin(w http.ResponseWriter, r *http.Request)
+	SetupBegin(w http.ResponseWriter, r *http.Request, params SetupBeginParams)
 	// SetupComplete Confirm the authenticator code and create the organisation and the Owner
 	// (POST /setup/complete)
-	SetupComplete(w http.ResponseWriter, r *http.Request)
+	SetupComplete(w http.ResponseWriter, r *http.Request, params SetupCompleteParams)
 	// SetupStatus Does the installation still need its first Owner?
 	// (GET /setup/status)
 	SetupStatus(w http.ResponseWriter, r *http.Request)
@@ -1128,19 +1344,19 @@ func (_ Unimplemented) VerifyAudit(w http.ResponseWriter, r *http.Request) {
 
 // AcceptInvite Set a password for an invitation
 // (POST /auth/accept-invite)
-func (_ Unimplemented) AcceptInvite(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) AcceptInvite(w http.ResponseWriter, r *http.Request, params AcceptInviteParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
 // Login Check email and password
 // (POST /auth/login)
-func (_ Unimplemented) Login(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) Login(w http.ResponseWriter, r *http.Request, params LoginParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
 // LoginTotp Finish sign-in with an authenticator or recovery code
 // (POST /auth/login/totp)
-func (_ Unimplemented) LoginTotp(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) LoginTotp(w http.ResponseWriter, r *http.Request, params LoginTotpParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1812,13 +2028,13 @@ func (_ Unimplemented) UpdateSettings(w http.ResponseWriter, r *http.Request, pa
 
 // SetupBegin Check the first-run form and return the authenticator secret
 // (POST /setup/begin)
-func (_ Unimplemented) SetupBegin(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) SetupBegin(w http.ResponseWriter, r *http.Request, params SetupBeginParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
 // SetupComplete Confirm the authenticator code and create the organisation and the Owner
 // (POST /setup/complete)
-func (_ Unimplemented) SetupComplete(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) SetupComplete(w http.ResponseWriter, r *http.Request, params SetupCompleteParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2104,8 +2320,35 @@ func (siw *ServerInterfaceWrapper) VerifyAudit(w http.ResponseWriter, r *http.Re
 // AcceptInvite operation middleware
 func (siw *ServerInterfaceWrapper) AcceptInvite(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AcceptInviteParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.AcceptInvite(w, r)
+		siw.Handler.AcceptInvite(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2118,8 +2361,35 @@ func (siw *ServerInterfaceWrapper) AcceptInvite(w http.ResponseWriter, r *http.R
 // Login operation middleware
 func (siw *ServerInterfaceWrapper) Login(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LoginParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.Login(w, r)
+		siw.Handler.Login(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2132,8 +2402,35 @@ func (siw *ServerInterfaceWrapper) Login(w http.ResponseWriter, r *http.Request)
 // LoginTotp operation middleware
 func (siw *ServerInterfaceWrapper) LoginTotp(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LoginTotpParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.LoginTotp(w, r)
+		siw.Handler.LoginTotp(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2170,6 +2467,25 @@ func (siw *ServerInterfaceWrapper) Logout(w http.ResponseWriter, r *http.Request
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2292,6 +2608,25 @@ func (siw *ServerInterfaceWrapper) CreateModels(w http.ResponseWriter, r *http.R
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateModels(w, r, params)
 	}))
@@ -2368,6 +2703,25 @@ func (siw *ServerInterfaceWrapper) RestoreModels(w http.ResponseWriter, r *http.
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RestoreModels(w, r, id, params)
 	}))
@@ -2415,6 +2769,25 @@ func (siw *ServerInterfaceWrapper) RetireModels(w http.ResponseWriter, r *http.R
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2484,6 +2857,25 @@ func (siw *ServerInterfaceWrapper) CreatePlatforms(w http.ResponseWriter, r *htt
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2563,6 +2955,25 @@ func (siw *ServerInterfaceWrapper) RestorePlatforms(w http.ResponseWriter, r *ht
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RestorePlatforms(w, r, id, params)
 	}))
@@ -2610,6 +3021,25 @@ func (siw *ServerInterfaceWrapper) RetirePlatforms(w http.ResponseWriter, r *htt
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2665,6 +3095,25 @@ func (siw *ServerInterfaceWrapper) CreateSeries(w http.ResponseWriter, r *http.R
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2744,6 +3193,25 @@ func (siw *ServerInterfaceWrapper) RestoreSeries(w http.ResponseWriter, r *http.
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RestoreSeries(w, r, id, params)
 	}))
@@ -2791,6 +3259,25 @@ func (siw *ServerInterfaceWrapper) RetireSeries(w http.ResponseWriter, r *http.R
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2846,6 +3333,25 @@ func (siw *ServerInterfaceWrapper) CreateVendors(w http.ResponseWriter, r *http.
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -2925,6 +3431,25 @@ func (siw *ServerInterfaceWrapper) RestoreVendors(w http.ResponseWriter, r *http
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RestoreVendors(w, r, id, params)
 	}))
@@ -2975,6 +3500,25 @@ func (siw *ServerInterfaceWrapper) RetireVendors(w http.ResponseWriter, r *http.
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RetireVendors(w, r, id, params)
 	}))
@@ -3022,6 +3566,25 @@ func (siw *ServerInterfaceWrapper) TestCredentialProfile(w http.ResponseWriter, 
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -3175,6 +3738,25 @@ func (siw *ServerInterfaceWrapper) RestoreCredentialVersion(w http.ResponseWrite
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RestoreCredentialVersion(w, r, id, params)
 	}))
@@ -3225,6 +3807,25 @@ func (siw *ServerInterfaceWrapper) RevealCredential(w http.ResponseWriter, r *ht
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RevealCredential(w, r, id, params)
 	}))
@@ -3272,6 +3873,25 @@ func (siw *ServerInterfaceWrapper) RotateCredential(w http.ResponseWriter, r *ht
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -3379,6 +3999,25 @@ func (siw *ServerInterfaceWrapper) AcceptCandidate(w http.ResponseWriter, r *htt
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AcceptCandidate(w, r, id, params)
 	}))
@@ -3426,6 +4065,25 @@ func (siw *ServerInterfaceWrapper) IgnoreCandidate(w http.ResponseWriter, r *htt
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -3479,6 +4137,25 @@ func (siw *ServerInterfaceWrapper) MergeCandidate(w http.ResponseWriter, r *http
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.MergeCandidate(w, r, id, params)
 	}))
@@ -3517,6 +4194,25 @@ func (siw *ServerInterfaceWrapper) ProbeAddress(w http.ResponseWriter, r *http.R
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -3610,6 +4306,25 @@ func (siw *ServerInterfaceWrapper) CancelScanRun(w http.ResponseWriter, r *http.
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CancelScanRun(w, r, id, params)
 	}))
@@ -3688,6 +4403,25 @@ func (siw *ServerInterfaceWrapper) CreateScanTarget(w http.ResponseWriter, r *ht
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -3881,6 +4615,25 @@ func (siw *ServerInterfaceWrapper) RunScanNow(w http.ResponseWriter, r *http.Req
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RunScanNow(w, r, id, params)
 	}))
@@ -3990,6 +4743,25 @@ func (siw *ServerInterfaceWrapper) CreateHypervisorConnection(w http.ResponseWri
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateHypervisorConnection(w, r, params)
 	}))
@@ -4028,6 +4800,25 @@ func (siw *ServerInterfaceWrapper) TestUnsavedHypervisor(w http.ResponseWriter, 
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -4207,6 +4998,25 @@ func (siw *ServerInterfaceWrapper) SyncHypervisorNow(w http.ResponseWriter, r *h
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SyncHypervisorNow(w, r, id, params)
 	}))
@@ -4280,6 +5090,25 @@ func (siw *ServerInterfaceWrapper) TestHypervisorConnection(w http.ResponseWrite
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -4411,6 +5240,25 @@ func (siw *ServerInterfaceWrapper) RunJobNow(w http.ResponseWriter, r *http.Requ
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RunJobNow(w, r, name, params)
 	}))
@@ -4487,6 +5335,25 @@ func (siw *ServerInterfaceWrapper) CancelJob(w http.ResponseWriter, r *http.Requ
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CancelJob(w, r, id, params)
 	}))
@@ -4534,6 +5401,25 @@ func (siw *ServerInterfaceWrapper) RetryJob(w http.ResponseWriter, r *http.Reque
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -4589,6 +5475,25 @@ func (siw *ServerInterfaceWrapper) CreateLink(w http.ResponseWriter, r *http.Req
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -4747,6 +5652,25 @@ func (siw *ServerInterfaceWrapper) CreateLocation(w http.ResponseWriter, r *http
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateLocation(w, r, params)
 	}))
@@ -4799,6 +5723,25 @@ func (siw *ServerInterfaceWrapper) CreateMaintenance(w http.ResponseWriter, r *h
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -4902,6 +5845,25 @@ func (siw *ServerInterfaceWrapper) EndMaintenance(w http.ResponseWriter, r *http
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.EndMaintenance(w, r, id, params)
 	}))
@@ -4954,6 +5916,25 @@ func (siw *ServerInterfaceWrapper) ChangePassword(w http.ResponseWriter, r *http
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -5039,6 +6020,25 @@ func (siw *ServerInterfaceWrapper) RegenerateRecoveryCodes(w http.ResponseWriter
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RegenerateRecoveryCodes(w, r, params)
 	}))
@@ -5094,6 +6094,25 @@ func (siw *ServerInterfaceWrapper) TotpBegin(w http.ResponseWriter, r *http.Requ
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.TotpBegin(w, r, params)
 	}))
@@ -5132,6 +6151,25 @@ func (siw *ServerInterfaceWrapper) TotpEnable(w http.ResponseWriter, r *http.Req
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -5204,6 +6242,25 @@ func (siw *ServerInterfaceWrapper) CreateNodeType(w http.ResponseWriter, r *http
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateNodeType(w, r, params)
 	}))
@@ -5259,6 +6316,25 @@ func (siw *ServerInterfaceWrapper) CreateNode(w http.ResponseWriter, r *http.Req
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateNode(w, r, params)
 	}))
@@ -5311,6 +6387,25 @@ func (siw *ServerInterfaceWrapper) ImportNodes(w http.ResponseWriter, r *http.Re
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -5490,6 +6585,25 @@ func (siw *ServerInterfaceWrapper) ArchiveNode(w http.ResponseWriter, r *http.Re
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ArchiveNode(w, r, id, params)
 	}))
@@ -5634,6 +6748,25 @@ func (siw *ServerInterfaceWrapper) CreateCredential(w http.ResponseWriter, r *ht
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateCredential(w, r, id, params)
 	}))
@@ -5757,6 +6890,25 @@ func (siw *ServerInterfaceWrapper) RestoreNode(w http.ResponseWriter, r *http.Re
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -5893,6 +7045,25 @@ func (siw *ServerInterfaceWrapper) DismissOnboarding(w http.ResponseWriter, r *h
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.DismissOnboarding(w, r, params)
 	}))
@@ -5934,6 +7105,25 @@ func (siw *ServerInterfaceWrapper) ReopenOnboarding(w http.ResponseWriter, r *ht
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReopenOnboarding(w, r, params)
 	}))
@@ -5972,6 +7162,25 @@ func (siw *ServerInterfaceWrapper) SkipHypervisorStep(w http.ResponseWriter, r *
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -6058,8 +7267,35 @@ func (siw *ServerInterfaceWrapper) UpdateSettings(w http.ResponseWriter, r *http
 // SetupBegin operation middleware
 func (siw *ServerInterfaceWrapper) SetupBegin(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetupBeginParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetupBegin(w, r)
+		siw.Handler.SetupBegin(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -6072,8 +7308,35 @@ func (siw *ServerInterfaceWrapper) SetupBegin(w http.ResponseWriter, r *http.Req
 // SetupComplete operation middleware
 func (siw *ServerInterfaceWrapper) SetupComplete(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetupCompleteParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetupComplete(w, r)
+		siw.Handler.SetupComplete(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -6169,6 +7432,25 @@ func (siw *ServerInterfaceWrapper) CreateSubnet(w http.ResponseWriter, r *http.R
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateSubnet(w, r, params)
 	}))
@@ -6221,6 +7503,25 @@ func (siw *ServerInterfaceWrapper) BackupHeartbeat(w http.ResponseWriter, r *htt
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -6290,6 +7591,25 @@ func (siw *ServerInterfaceWrapper) CreateToken(w http.ResponseWriter, r *http.Re
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -6496,6 +7816,25 @@ func (siw *ServerInterfaceWrapper) CreateTopologyLayout(w http.ResponseWriter, r
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateTopologyLayout(w, r, params)
 	}))
@@ -6593,6 +7932,25 @@ func (siw *ServerInterfaceWrapper) ApplyTopologyLayout(w http.ResponseWriter, r 
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -6765,6 +8123,25 @@ func (siw *ServerInterfaceWrapper) InviteUser(w http.ResponseWriter, r *http.Req
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.InviteUser(w, r, params)
 	}))
@@ -6865,6 +8242,25 @@ func (siw *ServerInterfaceWrapper) ResetTotp(w http.ResponseWriter, r *http.Requ
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ResetTotp(w, r, id, params)
 	}))
@@ -6917,6 +8313,25 @@ func (siw *ServerInterfaceWrapper) LockVault(w http.ResponseWriter, r *http.Requ
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -6975,6 +8390,25 @@ func (siw *ServerInterfaceWrapper) CreateCredentialProfile(w http.ResponseWriter
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateCredentialProfile(w, r, params)
 	}))
@@ -7013,6 +8447,25 @@ func (siw *ServerInterfaceWrapper) ReorderCredentialProfiles(w http.ResponseWrit
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -7171,6 +8624,25 @@ func (siw *ServerInterfaceWrapper) UnlockVault(w http.ResponseWriter, r *http.Re
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UnlockVault(w, r, params)
 	}))
@@ -7240,6 +8712,25 @@ func (siw *ServerInterfaceWrapper) CreateView(w http.ResponseWriter, r *http.Req
 
 	}
 
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateView(w, r, params)
 	}))
@@ -7306,6 +8797,25 @@ func (siw *ServerInterfaceWrapper) CreateZone(w http.ResponseWriter, r *http.Req
 		}
 
 		params.XCSRFToken = &XCSRFToken
+
+	}
+
+	// ------------- Optional header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = &IdempotencyKey
 
 	}
 
@@ -8056,6 +9566,7 @@ func (response VerifyAuditdefaultApplicationProblemPlusJSONResponse) VisitVerify
 }
 
 type AcceptInviteRequestObject struct {
+	Params AcceptInviteParams
 }
 
 type AcceptInviteResponseObject interface {
@@ -8116,6 +9627,7 @@ func (response AcceptInvitedefaultApplicationProblemPlusJSONResponse) VisitAccep
 }
 
 type LoginRequestObject struct {
+	Params LoginParams
 }
 
 type LoginResponseObject interface {
@@ -8176,6 +9688,7 @@ func (response LogindefaultApplicationProblemPlusJSONResponse) VisitLoginRespons
 }
 
 type LoginTotpRequestObject struct {
+	Params LoginTotpParams
 }
 
 type LoginTotpResponseObject interface {
@@ -13875,6 +15388,7 @@ func (response UpdateSettingsdefaultApplicationProblemPlusJSONResponse) VisitUpd
 }
 
 type SetupBeginRequestObject struct {
+	Params SetupBeginParams
 }
 
 type SetupBeginResponseObject interface {
@@ -13949,6 +15463,7 @@ func (response SetupBegindefaultApplicationProblemPlusJSONResponse) VisitSetupBe
 }
 
 type SetupCompleteRequestObject struct {
+	Params SetupCompleteParams
 }
 
 type SetupCompleteResponseObject interface {
@@ -16626,8 +18141,10 @@ func (sh *strictHandler) VerifyAudit(w http.ResponseWriter, r *http.Request) {
 }
 
 // AcceptInvite operation middleware
-func (sh *strictHandler) AcceptInvite(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) AcceptInvite(w http.ResponseWriter, r *http.Request, params AcceptInviteParams) {
 	var request AcceptInviteRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.AcceptInvite(ctx, request.(AcceptInviteRequestObject))
@@ -16650,8 +18167,10 @@ func (sh *strictHandler) AcceptInvite(w http.ResponseWriter, r *http.Request) {
 }
 
 // Login operation middleware
-func (sh *strictHandler) Login(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) Login(w http.ResponseWriter, r *http.Request, params LoginParams) {
 	var request LoginRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.Login(ctx, request.(LoginRequestObject))
@@ -16674,8 +18193,10 @@ func (sh *strictHandler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 // LoginTotp operation middleware
-func (sh *strictHandler) LoginTotp(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) LoginTotp(w http.ResponseWriter, r *http.Request, params LoginTotpParams) {
 	var request LoginTotpRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.LoginTotp(ctx, request.(LoginTotpRequestObject))
@@ -19571,8 +21092,10 @@ func (sh *strictHandler) UpdateSettings(w http.ResponseWriter, r *http.Request, 
 }
 
 // SetupBegin operation middleware
-func (sh *strictHandler) SetupBegin(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) SetupBegin(w http.ResponseWriter, r *http.Request, params SetupBeginParams) {
 	var request SetupBeginRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.SetupBegin(ctx, request.(SetupBeginRequestObject))
@@ -19595,8 +21118,10 @@ func (sh *strictHandler) SetupBegin(w http.ResponseWriter, r *http.Request) {
 }
 
 // SetupComplete operation middleware
-func (sh *strictHandler) SetupComplete(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) SetupComplete(w http.ResponseWriter, r *http.Request, params SetupCompleteParams) {
 	var request SetupCompleteRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.SetupComplete(ctx, request.(SetupCompleteRequestObject))

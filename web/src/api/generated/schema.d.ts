@@ -2294,7 +2294,7 @@ export interface components {
         Sort: string;
         /** @description Free-text search. */
         Query: string;
-        /** @description Optional on POST. The server stores (actor, key, method, path, SHA-256 of the body) with the response for 24 hours. A repeat with the same body returns the stored response with the header Idempotent-Replayed: true. The same key with a different body returns 422 idempotency_key_reused. Implemented by JOONETM-582. */
+        /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
         IdempotencyKey: string;
         /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
         CsrfToken: string;
@@ -2406,7 +2406,10 @@ export interface operations {
     setupBegin: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -2452,7 +2455,10 @@ export interface operations {
     setupComplete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -2489,7 +2495,10 @@ export interface operations {
     login: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -2526,7 +2535,10 @@ export interface operations {
     loginTotp: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -2557,6 +2569,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -2630,7 +2644,10 @@ export interface operations {
     acceptInvite: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -2690,6 +2707,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -2721,6 +2740,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -2744,6 +2765,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -2875,6 +2898,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -2945,6 +2970,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -2978,6 +3005,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3023,6 +3052,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3093,6 +3124,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3126,6 +3159,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3171,6 +3206,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3241,6 +3278,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3274,6 +3313,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3319,6 +3360,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3389,6 +3432,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3422,6 +3467,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3467,6 +3514,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3708,6 +3757,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3764,6 +3815,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -3874,6 +3927,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3925,6 +3980,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -3965,6 +4022,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -4094,6 +4153,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4119,6 +4180,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4286,6 +4349,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4378,6 +4443,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4403,6 +4470,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4458,6 +4527,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4520,6 +4591,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -4551,6 +4624,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -4622,6 +4697,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -4645,6 +4722,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -4744,6 +4823,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -4848,6 +4929,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -4971,6 +5054,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5090,6 +5175,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5135,6 +5222,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5160,6 +5249,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5185,6 +5276,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5210,6 +5303,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5286,6 +5381,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 name: string;
@@ -5361,6 +5458,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5394,6 +5493,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["schemas"]["Id"];
@@ -5459,6 +5560,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5482,6 +5585,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5505,6 +5610,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5528,6 +5635,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5599,6 +5708,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5663,6 +5774,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: string;
@@ -5728,6 +5841,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -5865,6 +5980,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: string;
@@ -5890,6 +6007,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: string;
@@ -5940,6 +6059,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6003,6 +6124,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6129,6 +6252,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6172,6 +6297,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6215,6 +6342,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6266,6 +6395,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6309,6 +6440,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6549,6 +6682,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
@@ -6640,6 +6775,8 @@ export interface operations {
             header?: {
                 /** @description Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321. */
                 "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
+                /** @description Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: string;
