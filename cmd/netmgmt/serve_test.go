@@ -3,11 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -163,5 +165,38 @@ func migrateWithAFutureVersion(t *testing.T) {
 	}
 	if _, err := pool.Exec(ctx, "INSERT INTO goose_db_version (version_id, is_applied) VALUES (99999, true)"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A POST with an Idempotency-Key is answered once: the repeat gets the stored response and is marked as a replay.
+func TestARunningServerReplaysAPostWithTheSameIdempotencyKey(t *testing.T) {
+	useOwnSchema(t)
+	s := start(t, buildBinary(t))
+	s.get("/api/v1/health/ready") // wait until it listens
+
+	post := func(key string) (int, string, string) {
+		req, _ := http.NewRequest(http.MethodPost, "http://"+s.addr+"/api/v1/auth/login", strings.NewReader(`{"email":"nobody@example.com","password":"wrong"}`))
+		req.Header.Set("Content-Type", "application/json")
+		if key != "" {
+			req.Header.Set("Idempotency-Key", key)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = resp.Body.Close() }()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, resp.Header.Get("Idempotent-Replayed"), string(b)
+	}
+	code1, replayed1, body1 := post("login-1")
+	code2, replayed2, body2 := post("login-1")
+	if code1 != 401 || replayed1 != "" || code2 != 401 || replayed2 != "true" || body1 != body2 {
+		t.Fatalf("first %d %q %q, repeat %d %q %q", code1, replayed1, body1, code2, replayed2, body2)
+	}
+	if _, replayed, _ := post(""); replayed != "" {
+		t.Fatal("a request without a key is never a replay")
+	}
+	if code, replayed, _ := post("bad key"); code != 400 || replayed != "" {
+		t.Fatalf("an invalid key is refused: %d", code)
 	}
 }
