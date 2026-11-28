@@ -172,5 +172,5 @@ Where the repository does not yet enforce a rule above, this table is the record
 | Request and response schemas | most operations of the contract carry a description but no schema; each feature adds its schemas in its first BE sub-task | the feature stories |
 | `internal/platform/ws`, `scheduler` (section 1) | WebSocket hub is `internal/live`; the scheduler is in `internal/platform/jobs` | JOONETM-434, JOONETM-518 |
 | `internal/platform/snmp` (section 1) | SNMP code is inside the modules that use it | JOONETM-416 |
-| Branch protection (section 6) | GitHub does not offer it on a private repository of this plan | JOONETM-308 |
+| Branch protection (section 6) | not configured yet; the repository is public, so GitHub offers it | JOONETM-308 |
 | Markdown lint | the `docs` job of the CI workflow lints this file and `README.md` | done by JOONETM-286 |

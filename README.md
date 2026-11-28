@@ -60,3 +60,7 @@ Open <http://localhost:8080/api/v1/health/ready> to see that the backend is up. 
 (`.env.example` lists every `NETMGMT_*` variable) and optionally from a YAML file named by `NETMGMT_CONFIG` (the environment wins; an unknown key in the file is an error).
 
 The binary has these commands: `netmgmt serve` (also the default with no command), `netmgmt migrate up|down|status`, `netmgmt version`, `netmgmt setup token`, `netmgmt kek create`, `netmgmt vault rotate-kek` and `netmgmt seed sample-lab` and `netmgmt diag icmp <ip>` (one ICMP echo; needs the `NET_RAW` capability, see `docs/ops/install.md`).
+
+## Licence
+
+MIT. See `LICENSE`.
