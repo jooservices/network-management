@@ -47,7 +47,9 @@ any design in which only a human can unlock a secret.
 5. **Rotation of a secret value keeps its history.** A new value gets version n+1 with a new DEK and a new AAD; every version
    stays sealed in `credential_versions` and can be restored (`vault.go:292-330`, `migrations/00006_vault.sql:21-27`). Secrets
    older than 90 days are flagged (`vault.go:29`).
-6. **Revealing a secret to a person is gated by permission, a reason, a fresh code and audit.** In this order: the permission
+6. **Revealing a secret to a person is gated by permission, a reason, a fresh code and audit.** (The permission names in this ADR are the
+   ones the code checks today; the catalogue of JOONETM-314 renames them, for example `credential.reveal` to `vault.reveal`, in
+   JOONETM-324: see `docs/CONVENTIONS.md` section 11.) In this order: the permission
    `credential.reveal` in the zone of the node (`vault.go:449`); a written reason of at least 5 characters (`vault.go:452`); a
    limit of 5 reveals per person per minute (`vault.go:417-433`); a TOTP step-up code that cannot be reused inside its window
    (`internal/identity/users.go:324-353`, column `users.totp_last_step`). A wrong code is audited as
