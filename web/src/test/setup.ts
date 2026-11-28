@@ -1,4 +1,4 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { initI18n } from '@/i18n'
@@ -6,6 +6,10 @@ import { server } from '@/mocks/server'
 import { resetVaultMockState } from '@/mocks/vault'
 import { FakeWebSocket } from '@/mocks/fakeWebSocket'
 import { resetToasts } from '@/ui/errors/toast'
+
+// findBy* and waitFor wait up to 5 s instead of the default 1 s: jsdom renders slowly when many test workers share a busy machine,
+// and a passing test still returns as soon as its element appears (JOONETM-568).
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(() => {
   server.listen()
