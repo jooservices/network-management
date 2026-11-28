@@ -18,6 +18,8 @@ services:
   netmgmt:
     image: ${NETMGMT_IMAGE:-ghcr.io/jooservices/network-management:latest}
     restart: unless-stopped
+    stop_grace_period: 40s   # the app shuts down within 30 s (NETMGMT_SHUTDOWN_TIMEOUT, JOONETM-304); this leaves 10 s of margin
+    cap_add: [NET_RAW]        # the non-root process sends ICMP echo through the file capability of /netmgmt
     depends_on:
       postgres: { condition: service_healthy }
     environment:

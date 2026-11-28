@@ -10,13 +10,26 @@ CATALOG_OVERLAY ?= catalog/overlay
 CATALOG_OUT ?= internal/catalog/pack/data
 CATALOG_VERSION ?=
 
-.PHONY: help dev test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
+.PHONY: help dev dev-keys image image-icmp-test test lint lint-go test-go test-testfail image-testfail generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
-dev: ## Start PostgreSQL and Prometheus (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere), then run the backend
+dev: dev-keys ## Start PostgreSQL, Prometheus and Grafana (unless NETMGMT_DATABASE_URL / NETMGMT_PROMETHEUS_URL point elsewhere), then the backend with air hot reload and Vite
 	@./deploy/dev.sh
+
+dev-keys: ## Create the vault key file for development, .tmp/dev.kek (ignored by Git); an existing key is never replaced
+	@mkdir -p .tmp
+	@if [ -e .tmp/dev.kek ]; then echo ".tmp/dev.kek exists"; else umask 077 && $(GO) run ./cmd/netmgmt kek create > .tmp/dev.kek && echo "created .tmp/dev.kek"; fi
+
+image: ## Build the application image, netmgmt:<commit> and netmgmt:dev
+	docker build --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) --build-arg BUILT=$(BUILT) -t netmgmt:$(COMMIT) -t netmgmt:dev .
+
+IMAGE ?= netmgmt:dev
+image-icmp-test: ## The image sends ICMP as the non-root user with NET_RAW, and does not even start without it (JOONETM-306; used by CI)
+	docker run --rm --network host --cap-add NET_RAW $(IMAGE) diag icmp 127.0.0.1
+	@if docker run --rm --network host --cap-drop NET_RAW $(IMAGE) diag icmp 127.0.0.1 >/dev/null 2>&1; then echo "ICMP worked without NET_RAW"; exit 1; fi
+	@echo "image-icmp-test: ok"
 
 test-go: ## Run Go tests with the race detector (set NETMGMT_TEST_DATABASE_URL to include the database tests)
 	$(GO) test -race -count=1 ./...

@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/netip"
 	"os"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -16,6 +18,7 @@ import (
 	"github.com/jooservices/network-management/internal/platform/config"
 	"github.com/jooservices/network-management/internal/platform/crypto"
 	"github.com/jooservices/network-management/internal/platform/db"
+	"github.com/jooservices/network-management/internal/platform/icmp"
 	"github.com/jooservices/network-management/internal/platform/log"
 	"github.com/jooservices/network-management/internal/seed"
 	"github.com/jooservices/network-management/internal/vault"
@@ -34,8 +37,14 @@ func (e usageError) Error() string { return e.msg }
 // command runs one sub-command with the arguments that follow its name.
 type command func(args []string) error
 
-// cli holds what the commands write to, so tests can read it.
-type cli struct{ out, errOut io.Writer }
+// echoFunc sends one ICMP echo request; icmp.Pinger.Echo is the real one.
+type echoFunc func(ctx context.Context, addr netip.Addr, timeout time.Duration) (time.Duration, error)
+
+// cli holds what the commands write to, so tests can read it, and the ICMP sender, so tests can replace it.
+type cli struct {
+	out, errOut io.Writer
+	echo        echoFunc // nil means a real raw-socket echo
+}
 
 // commands is the whole command line: `netmgmt <command> [<subcommand>] [options]`. With no command the service starts, as before.
 func (c cli) commands() map[string]command {
@@ -44,6 +53,7 @@ func (c cli) commands() map[string]command {
 		"version": func([]string) error { return c.version() },
 		"migrate": group("migrate", map[string]command{"up": c.migrateUp, "down": c.migrateDown, "status": c.migrateStatus}),
 		"setup":   group("setup", map[string]command{"token": func([]string) error { return c.setupToken() }}),
+		"diag":    group("diag", map[string]command{"icmp": c.diagICMP}),
 		"kek":     group("kek", map[string]command{"create": func([]string) error { return c.kekCreate() }}),
 		"vault":   group("vault", map[string]command{"rotate-kek": c.rotateKEK}),
 		"seed":    group("seed", map[string]command{"sample-lab": func([]string) error { return c.seedSampleLab() }}),
@@ -121,6 +131,32 @@ func withDB(fn func(ctx context.Context, cfg config.Config, pool *pgxpool.Pool) 
 	}
 	defer pool.Close()
 	return fn(ctx, cfg, pool)
+}
+
+// diagICMP implements `netmgmt diag icmp <ip>`: one raw ICMP echo, prints the round trip. It changes nothing on the device. It needs
+// the NET_RAW capability; the image carries it as a file capability and the container must be started with it (JOONETM-306).
+func (c cli) diagICMP(args []string) error {
+	if len(args) != 1 {
+		return usageError{"usage: netmgmt diag icmp <ip>"}
+	}
+	addr, err := netip.ParseAddr(args[0])
+	if err != nil {
+		return usageError{fmt.Sprintf("%q is not an IP address", args[0])}
+	}
+	echo := c.echo
+	if echo == nil {
+		echo = icmp.Pinger{}.Echo
+	}
+	const wait = 2 * time.Second
+	rtt, err := echo(context.Background(), addr, wait)
+	switch {
+	case errors.Is(err, icmp.ErrTimeout):
+		return fmt.Errorf("no reply from %s within %s", addr, wait)
+	case err != nil:
+		return err
+	}
+	_, err = fmt.Fprintf(c.out, "reply from %s: time=%.3f ms\n", addr, float64(rtt.Microseconds())/1000)
+	return err
 }
 
 func (c cli) version() error {

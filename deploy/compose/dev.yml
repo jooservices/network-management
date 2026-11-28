@@ -1,5 +1,7 @@
-# Local development services. Used only by `make dev` on a machine that has no shared services.
-# On the Workspaces machines the shared PostgreSQL is used instead (set NETMGMT_DATABASE_URL), so this file is not started there.
+# Local development services, started by `make dev` (JOONETM-306). The app itself runs on the host with hot reload.
+# NETMGMT_DATABASE_URL set   -> postgres is not started (the external PostgreSQL is used)
+# NETMGMT_PROMETHEUS_URL set -> prometheus and grafana are not started
+# On the Workspaces machines the shared PostgreSQL is used (set NETMGMT_DATABASE_URL), so this file is not started there.
 name: netmgmt-dev
 services:
   postgres:
@@ -19,14 +21,19 @@ services:
     image: prom/prometheus:v3.5.0
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-remote-write-receiver", "--storage.tsdb.retention.time=15d"]
     ports: ["127.0.0.1:59090:9090"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "promdata:/prometheus"]
   grafana:
     image: grafana/grafana:12.1.0
+    depends_on: [prometheus]
     ports: ["127.0.0.1:53000:3000"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-    volumes: ["grafdata:/var/lib/grafana"]
+    volumes:
+      - grafdata:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 volumes:
   pgdata:
   promdata:

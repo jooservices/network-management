@@ -25,7 +25,7 @@ npm run dev
 
 The dev server listens on [http://127.0.0.1:5173](http://127.0.0.1:5173).
 
-`VITE_USE_MSW=true` turns on Mock Service Worker in development. The dev server does not proxy to the Go API, so the shell reads mocked `GET /api/v1/me`, `GET /api/v1/version` and `POST /api/v1/auth/logout`. Persona and failure modes are request headers:
+`VITE_USE_MSW=true` turns on Mock Service Worker in development: the browser answers from mocks instead of reaching the Go API. (Without it the dev server proxies `/api` and the WebSocket to the Go API on `127.0.0.1:8080`; `make dev` starts both.) With the mocks the shell reads mocked `GET /api/v1/me`, `GET /api/v1/version` and `POST /api/v1/auth/logout`. Persona and failure modes are request headers:
 
 | Header           | Values                                           | Effect                                                           |
 | ---------------- | ------------------------------------------------ | ---------------------------------------------------------------- |

@@ -62,3 +62,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t netmgmt:ci .
+      - run: make image-icmp-test IMAGE=netmgmt:ci
