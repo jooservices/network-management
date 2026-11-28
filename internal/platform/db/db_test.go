@@ -4,10 +4,13 @@ import (
 	"context"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jooservices/network-management/internal/platform/db"
 	"github.com/jooservices/network-management/internal/platform/db/dbtest"
 	"github.com/jooservices/network-management/internal/platform/secret"
@@ -192,4 +195,140 @@ func migrationFile(t *testing.T, name string) *fstest.MapFile {
 		t.Fatal(err)
 	}
 	return &fstest.MapFile{Data: b}
+}
+
+// holdMigrationLock takes the migration lock from another connection and returns the function that releases it.
+func holdMigrationLock(t *testing.T) (release func()) {
+	t.Helper()
+	ctx := context.Background()
+	conn, err := pgx.Connect(ctx, testURL(t).Reveal())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", db.MigrateLockKey); err != nil {
+		t.Fatal(err)
+	}
+	var once sync.Once
+	release = func() { once.Do(func() { _ = conn.Close(ctx) }) } // closing the session releases the lock
+	t.Cleanup(release)
+	return release
+}
+
+func TestMigrateWaitsWhileAnotherSessionHoldsTheLock(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.EmptyPool(t)
+	release := holdMigrationLock(t)
+
+	done := make(chan error, 1)
+	go func() { _, err := db.Migrate(ctx, pool, migrations.FS); done <- err }()
+	select {
+	case err := <-done:
+		t.Fatalf("Migrate must wait for the lock, it returned: %v", err)
+	case <-time.After(500 * time.Millisecond):
+	}
+	release()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("after the lock is free Migrate runs: %v", err)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatal("Migrate did not continue after the lock was released")
+	}
+	check, err := db.SchemaCurrent(pool, migrations.FS)
+	if err != nil || check(ctx) != nil {
+		t.Fatalf("the migrations were applied: %v", err)
+	}
+}
+
+func TestRollbackAlsoWaitsForTheLock(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.EmptyPool(t)
+	if _, err := db.Migrate(ctx, pool, migrations.FS); err != nil {
+		t.Fatal(err)
+	}
+	release := holdMigrationLock(t)
+
+	done := make(chan error, 1)
+	go func() { _, err := db.Rollback(ctx, pool, migrations.FS); done <- err }()
+	select {
+	case err := <-done:
+		t.Fatalf("Rollback must wait for the lock, it returned: %v", err)
+	case <-time.After(500 * time.Millisecond):
+	}
+	release()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("after the lock is free Rollback runs: %v", err)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatal("Rollback did not continue after the lock was released")
+	}
+}
+
+func TestWaitingForTheMigrationLockHonoursTheContext(t *testing.T) {
+	pool := dbtest.EmptyPool(t)
+	holdMigrationLock(t)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
+	defer cancel()
+	begin := time.Now()
+	_, err := db.Migrate(ctx, pool, migrations.FS)
+	if err == nil || time.Since(begin) > 10*time.Second {
+		t.Fatalf("a wait that outlives the context must fail promptly: %v after %s", err, time.Since(begin))
+	}
+	if n, _ := db.Status(context.Background(), pool, migrations.FS); len(n) > 0 && n[0].Applied {
+		t.Fatal("nothing may be applied by a migration that never got the lock")
+	}
+}
+
+func TestMigrationsThatStartTogetherDoNotCollide(t *testing.T) {
+	const instances = 6
+	pools := make([]*pgxpool.Pool, instances)
+	for i := range pools {
+		pools[i] = dbtest.EmptyPool(t) // each has its own schema but they share the database and its extensions
+	}
+	errs := make(chan error, instances)
+	var start sync.WaitGroup
+	start.Add(1)
+	for _, p := range pools {
+		go func() {
+			start.Wait()
+			_, err := db.Migrate(context.Background(), p, migrations.FS)
+			errs <- err
+		}()
+	}
+	start.Done()
+	for i := 0; i < instances; i++ {
+		if err := <-errs; err != nil {
+			t.Fatalf("concurrent migration failed: %v", err)
+		}
+	}
+}
+
+func TestTheLockDoesNotNeedASecondPoolConnection(t *testing.T) {
+	ctx := context.Background()
+	pool, err := db.Open(ctx, testURL(t), db.WithMaxConns(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if _, err := pool.Exec(ctx, "CREATE SCHEMA IF NOT EXISTS lock_one_conn"); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _, _ = pool.Exec(ctx, "DROP SCHEMA lock_one_conn CASCADE") }()
+	if _, err := pool.Exec(ctx, "SET search_path TO lock_one_conn,public"); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { _, err := db.Migrate(ctx, pool, migrations.FS); done <- err }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(60 * time.Second):
+		t.Fatal("a pool of one connection must not deadlock on the migration lock")
+	}
 }

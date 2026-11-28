@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
@@ -90,11 +91,34 @@ func SchemaCurrent(pool *pgxpool.Pool, fsys fs.FS) (func(context.Context) error,
 	}, nil
 }
 
-// Migrate applies every pending migration found in fsys and returns how many it applied.
+// MigrateLockKey is the PostgreSQL advisory lock that serialises schema changes. Two instances that start together, or two test
+// packages that share a database, would otherwise race: `CREATE EXTENSION IF NOT EXISTS` is not safe when it runs twice at once and
+// fails with a duplicate key on pg_extension. The lock is session-level, so a process that dies releases it.
+const MigrateLockKey int64 = 0x6e6d6d6967726174 // "nmmigrat"
+
+// underMigrationLock runs fn while holding MigrateLockKey. Waiting for the lock honours ctx. The lock uses its own connection, not one
+// of the pool, so a pool of one connection still works.
+func underMigrationLock[T any](ctx context.Context, pool *pgxpool.Pool, fn func() (T, error)) (T, error) {
+	var zero T
+	conn, err := pgx.ConnectConfig(ctx, pool.Config().ConnConfig.Copy())
+	if err != nil {
+		return zero, fmt.Errorf("connect for the migration lock: %w", sanitize(err))
+	}
+	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }() // closing the session also releases the lock
+	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", MigrateLockKey); err != nil {
+		return zero, fmt.Errorf("wait for the migration lock: %w", err)
+	}
+	return fn()
+}
+
+// Migrate applies every pending migration found in fsys and returns how many it applied. Only one Migrate or Rollback runs at a time
+// against a database; the others wait.
 func Migrate(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS) (int, error) {
-	sqlDB := stdlib.OpenDBFromPool(pool)
-	defer func() { _ = sqlDB.Close() }()
-	return migrate(ctx, sqlDB, fsys)
+	return underMigrationLock(ctx, pool, func() (int, error) {
+		sqlDB := stdlib.OpenDBFromPool(pool)
+		defer func() { _ = sqlDB.Close() }()
+		return migrate(ctx, sqlDB, fsys)
+	})
 }
 
 func migrate(ctx context.Context, sqlDB *sql.DB, fsys fs.FS) (int, error) {
@@ -109,19 +133,21 @@ func migrate(ctx context.Context, sqlDB *sql.DB, fsys fs.FS) (int, error) {
 	return len(res), nil
 }
 
-// Rollback undoes the most recently applied migration and returns its version.
+// Rollback undoes the most recently applied migration and returns its version. It takes the same lock as Migrate.
 func Rollback(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS) (int64, error) {
-	sqlDB := stdlib.OpenDBFromPool(pool)
-	defer func() { _ = sqlDB.Close() }()
-	p, err := goose.NewProvider(goose.DialectPostgres, sqlDB, fsys)
-	if err != nil {
-		return 0, fmt.Errorf("prepare migrations: %w", err)
-	}
-	res, err := p.Down(ctx)
-	if err != nil {
-		return 0, fmt.Errorf("roll back the last migration: %w", err)
-	}
-	return res.Source.Version, nil
+	return underMigrationLock(ctx, pool, func() (int64, error) {
+		sqlDB := stdlib.OpenDBFromPool(pool)
+		defer func() { _ = sqlDB.Close() }()
+		p, err := goose.NewProvider(goose.DialectPostgres, sqlDB, fsys)
+		if err != nil {
+			return 0, fmt.Errorf("prepare migrations: %w", err)
+		}
+		res, err := p.Down(ctx)
+		if err != nil {
+			return 0, fmt.Errorf("roll back the last migration: %w", err)
+		}
+		return res.Source.Version, nil
+	})
 }
 
 // MigrationStatus is one embedded migration and whether the database has applied it.
