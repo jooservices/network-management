@@ -1,7 +1,7 @@
 const fs = require('fs');
-const { launch, open, suite, SHOTS, setup } = require('./lib');
+const { launch, open, suite, SHOTS, setup, FE } = require('./lib');
 const F = require('./flows'); const { T, errs, toast, closeModal } = F;
-const AXE = fs.readFileSync('./node_modules/axe-core/axe.min.js', 'utf8');
+const AXE = fs.readFileSync(FE + '/axe-core/axe.min.js', 'utf8');
 (async () => {
   const b = await launch(); const { page, errors, reqs } = await open(b, 'prototype-v1.html'); const s = suite('demo1 e2e', page);
   const base = () => page.url().split('#')[0];

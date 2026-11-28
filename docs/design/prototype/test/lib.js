@@ -1,5 +1,6 @@
 const path = require('path');
-const FE = './node_modules';
+// the browser tools come from web/node_modules (run `npm ci` in web/); NM_NODE_MODULES points to another folder
+const FE = process.env.NM_NODE_MODULES || path.join(__dirname, '..', '..', '..', '..', 'web', 'node_modules');
 const { chromium } = require(FE + '/playwright');
 const DIST = path.join(__dirname, '..', '..');
 const SHOTS = path.join(__dirname, '..', 'shots');
@@ -36,4 +37,4 @@ async function setup(page, o) {
   if (o.noSample) await page.getByTestId('setup-sample').uncheck();
   await page.getByTestId('setup-next').click();
 }
-module.exports = { launch, open, suite, setup, SHOTS, DIST };
+module.exports = { launch, open, suite, setup, SHOTS, DIST, FE };
