@@ -9,3 +9,4 @@ globs:
   - README.md
   - docs/CONVENTIONS.md
   - docs/adr/*.md
+  - docs/ops/install.md

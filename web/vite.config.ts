@@ -12,6 +12,8 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    // `make dev` runs the Go API on :8080; the proxy lets the app and its WebSocket reach it (VITE_USE_MSW=true bypasses it)
+    proxy: { '/api': { target: 'http://127.0.0.1:8080', ws: true } },
     // the contract test reads ../api/openapi.yaml
     fs: { allow: ['..'] },
   },

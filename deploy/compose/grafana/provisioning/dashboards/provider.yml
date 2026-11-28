@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  # dashboards committed in deploy/compose/grafana/dashboards are loaded from this folder (the JSON files come with the metrics stories)
+  - name: netmgmt
+    folder: Network Management
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
