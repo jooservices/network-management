@@ -39,7 +39,7 @@ inside it. `docs/research/takeover-vs-rewrite.md` records why this is a new Go c
    | `seed` | `identity`, `inventory` |
 
    - The tool is the `depguard` linter of golangci-lint v2 (pinned, v2.15.0 was used), configured in `.golangci.yml` by JOONETM-307.
-     `go-arch-lint` was not chosen: depguard is already part of golangci-lint, which the CI runs for the other linters, so it adds no tool.
+     `go-arch-lint` was not chosen: depguard is part of golangci-lint, which JOONETM-307 adds to the CI for the other linters (errcheck, gosec, revive), so it adds no tool.
    - The exact rule set is generated from the matrix: one rule per module, `files: ["**/internal/<module>/**", "!$test"]`, and a `deny`
      entry `{pkg: github.com/jooservices/network-management/internal/<other>, desc: "<module> may not import module <other>"}` for
      every module that is neither itself nor in its row of the matrix. The platform rule is
@@ -85,7 +85,7 @@ inside it. `docs/research/takeover-vs-rewrite.md` records why this is a new Go c
    - **It is built and tested.** The package has 11 tests (leases, retries, cancel, graceful shutdown, panic, exactly-once across workers,
      two schedulers firing once) and runs in the binary today. River would still need an adapter for our job and schedule tables.
    - **Typed work.** River wants a generic args struct and worker type per kind (riverqueue.com/docs/work-functions); our handlers are plain
-     functions registered by kind name, which is enough for about ten kinds.
+     functions registered by kind name, which is enough for the small set of kinds of version 1.
    - The licence of River is MPL-2.0 (GitHub API, 2026-11-29), not MIT as the ticket text says. It is usable, but it is a file-level
      copyleft licence that we would have to track; this is a minor reason.
    - What River would give for free and that we build instead: unique jobs, per-queue limits, a rescuer, a retry policy hook. The first
@@ -105,14 +105,14 @@ inside it. `docs/research/takeover-vs-rewrite.md` records why this is a new Go c
 | A Laravel (PHP) back end with a Go poller (hybrid) | Two runtimes and two data stores to install and operate, against the PostgreSQL-only and one-binary requirements; the old code is not reused (`docs/research/takeover-vs-rewrite.md`). |
 | An external queue: NATS, Redis, RabbitMQ | A second stateful service to install, secure and back up. Durable work already needs PostgreSQL for its state, and ADR 0002 rejects Redis. |
 | River as the job queue | See Decision 4. |
-| `go-arch-lint` instead of depguard | A separate tool and config file; depguard is part of the linter run that CI already has and was validated on this repository. |
+| `go-arch-lint` instead of depguard | A separate tool and config file; depguard comes with the golangci-lint run that JOONETM-307 adds to the CI and was validated on this repository. |
 | One Go module per business module (a workspace) | Separate versioning and build units with no second consumer; it would force the public interface packages the code does not need today and slow every cross-module change. |
 
 ## Consequences
 
 - One artefact to build, ship and run. The cost is that one bug in a module can stop the process; `Recoverer` turns a panic in a
-  request into a 500 and the runner turns a panic in a job into a failed job, but a panic in a free-standing worker goroutine is not
-  caught today (see the gaps).
+  request into a 500 and the runner turns a panic in a job into a failed job, but only the job handlers, the HTTP requests and the discovery pipeline recover from a panic; the status engine, the
+  scheduler, the hub and the hypervisor loop do not (see the gaps).
 - Boundaries cost a matrix to maintain. A new dependency between modules is a visible edit in a pull request, which is the intent.
 - Version 1 runs as one instance. Running two needs `LISTEN/NOTIFY` for the bus and the hub; the job queue and the scheduler already
   tolerate two instances (test `TestSchedulersOnTwoInstancesFireOnce`).
@@ -123,12 +123,12 @@ inside it. `docs/research/takeover-vs-rewrite.md` records why this is a new Go c
 | Decision | Repository today | Closes it |
 |---|---|---|
 | Boundaries checked by depguard in CI | The rule set is validated by a local run, but there is no `.golangci.yml` and no lint job: `.github/workflows/ci.yml` has no golangci-lint step | JOONETM-307 |
-| The matrix shrinks over time | 14 of 16 modules import the `identity` package (HTTP wiring and `Principal`) instead of `identity/authz`; `vault`, `live`, `discovery` and `hypervisor` import `status` for its prober and snapshot types; `discovery` and `hypervisor` import `inventory` | `identity/authz`: JOONETM-324; the other edges: no ticket yet; to be raised, each as a consumer-owned interface |
+| The matrix shrinks over time | 14 of the 16 other modules import the `identity` package instead of `identity/authz`; `vault` and `discovery` import `status` for its prober types, `live` and `hypervisor` for its event types; `discovery` and `hypervisor` import `inventory` | `identity/authz`: JOONETM-324; the other edges: no ticket yet; to be raised, each as a consumer-owned interface |
 | Platform imports no module | `internal/platform/apptest` imports `identity` (test support, exempt in the rule); `internal/platform/http/health.go` imports `internal/version`, which is a leaf and exempt | already true under the rule |
 | A module writes only its own tables | 3 files write the tables of `inventory` from outside: `internal/discovery/merge.go` (node IPs, interfaces, services, node rows), `internal/status/engine.go` and `internal/topology/layouts.go`; 15 more files only read them (18 files in total, the baseline of the check) | the script check: no ticket yet; to be raised with the exported read and write functions of `inventory` |
 | Module set of the conventions | The code has `jobsapi`, `auditapi`, `onboarding`, `live`, `obs`, `seed`, `webui` besides the modules of the conventions, and no `metrics` module yet; the WebSocket hub is `internal/live`, not `internal/platform/ws` | JOONETM-441 (hub), JOONETM-467 and 461 (metrics) |
 | Own runner: per-kind concurrency, unique key, `interrupted` state | `Options.Concurrency` is one global pool (default 4); there is no unique key; the states are queued, running, succeeded, failed, dead, cancelled; the lease is 30 s and the back-off grows with the square of the attempt; schedules repeat by `every_secs` only, no cron | JOONETM-636 (runner), JOONETM-524 (schedules, In Progress) |
 | A running job cannot be overwritten by a worker that lost its lease | `finish` updates the job by id only (`jobs.go:232-246`), so a worker whose lease expired and whose job was re-queued can still write its result over the new attempt | JOONETM-636 (fencing by lease owner): no explicit item yet; to be added to its acceptance criteria |
-| Workers supervised, shutdown waits for all of them | `serve()` starts the job runner, scheduler, status engine, hub, discovery and hypervisor loops with `go` and no wait group (`cmd/netmgmt/main.go:72-77,107-111,178-179`); a stopped runner is only logged; the process does not wait for the others after the HTTP server has stopped | no ticket yet; to be raised |
+| Workers supervised, shutdown waits for all of them | `serve()` starts the job runner, scheduler, status engine, hub, discovery and hypervisor loops with `go` and no wait group (`cmd/netmgmt/main.go:72-77,107-111,178-179`); a stopped runner is only logged; the process does not wait for the others after the HTTP server has stopped; the status engine, scheduler, hub and hypervisor loops have no `recover` | no ticket yet; to be raised |
 | Typed events | `events.Event` has a string type and a payload of type `any` | JOONETM-628 |
 | Job queue decision input to JOONETM-636 | Decided here: own runner | JOONETM-636 |
