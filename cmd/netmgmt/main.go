@@ -30,6 +30,7 @@ import (
 	"github.com/jooservices/network-management/internal/platform/db"
 	"github.com/jooservices/network-management/internal/platform/events"
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
+	"github.com/jooservices/network-management/internal/platform/http/idempotency"
 	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
 	"github.com/jooservices/network-management/internal/platform/retention"
@@ -133,6 +134,15 @@ func serve() error {
 		}
 	}
 
+	idem, err := idempotency.New(idempotency.Options{Pool: pool, KEK: kek, Actor: idempotency.ActorFromCredentials(identity.SessionCookie), Log: logger})
+	if err != nil {
+		return err
+	}
+	// a stored response expires after idempotency.TTL; the job removes the rows that have expired
+	retention.Register("platform.idempotency", retention.Days(1), func(c context.Context, olderThan time.Time) (int, error) {
+		return idempotency.DeleteExpired(c, pool, olderThan.Add(idempotency.TTL), retention.BatchSize)
+	})
+
 	ready := nhttp.NewReadiness()
 	ready.Add("database", db.Ready(pool))
 	schema, err := db.SchemaCurrent(pool, migrations.FS)
@@ -146,7 +156,7 @@ func serve() error {
 			return rc.RoutePattern()
 		}
 		return ""
-	})}, Mount: func(api chi.Router) {
+	}), idem}, Mount: func(api chi.Router) {
 		ident.Routes(api)
 		api.With(live.BearerFromSubprotocol).Group(func(g chi.Router) {
 			g.Use(ident.Protect)

@@ -51,6 +51,7 @@ paths:
       responses: {'201': {description: Created.}, '401': {description: Wrong setup token (setup_token_invalid)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '409': {description: Already set up (setup_completed)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid field., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [setup]
       security: []
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
   /setup/complete:
     post:
       operationId: setupComplete
@@ -59,6 +60,7 @@ paths:
       responses: {'201': {description: Created; sets the session cookies and returns 10 recovery codes once.}, '410': {description: The pending request expired., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Wrong code (totp_invalid)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [setup]
       security: []
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
   /auth/login:
     post:
       operationId: login
@@ -67,6 +69,7 @@ paths:
       responses: {'200': {description: 'Signed in, or totp_required with a login_challenge.'}, '401': {description: invalid_credentials., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '429': {description: Too many attempts; see Retry-After., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [auth]
       security: []
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
   /auth/login/totp:
     post:
       operationId: loginTotp
@@ -75,6 +78,7 @@ paths:
       responses: {'200': {description: Signed in.}, '401': {description: invalid_credentials., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [auth]
       security: []
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
   /auth/logout:
     post:
       operationId: logout
@@ -82,7 +86,7 @@ paths:
       x-permission: authenticated
       responses: {'204': {description: Signed out.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [auth]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /auth/sessions:
     get:
       operationId: listSessions
@@ -106,6 +110,7 @@ paths:
       responses: {'204': {description: Done.}, '404': {description: Unknown or used invitation., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Weak password., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [auth]
       security: []
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
   /me:
     get:
       operationId: getMe
@@ -120,7 +125,7 @@ paths:
       x-permission: authenticated
       responses: {'204': {description: Changed; other sessions end.}, '422': {description: Wrong current or weak new password., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [account]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /me/totp/begin:
     post:
       operationId: totpBegin
@@ -128,7 +133,7 @@ paths:
       x-permission: authenticated
       responses: {'200': {description: Secret and otpauth URI.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [account]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /me/totp/enable:
     post:
       operationId: totpEnable
@@ -136,7 +141,7 @@ paths:
       x-permission: authenticated
       responses: {'200': {description: 'Ten recovery codes, shown once.'}, '422': {description: Wrong code., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [account]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /settings:
     get:
       operationId: listSettings
@@ -171,7 +176,7 @@ paths:
       x-permission: catalog.manage
       responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [catalog]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /catalog/vendors/{id}:
     get:
       operationId: getVendor
@@ -186,7 +191,7 @@ paths:
       summary: Hide a local entry from pickers (nodes keep showing it)
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/vendors/{id}/restore:
     post:
@@ -194,7 +199,7 @@ paths:
       summary: Bring a retired local entry back
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/series:
     get:
@@ -209,7 +214,7 @@ paths:
       x-permission: catalog.manage
       responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [catalog]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /catalog/series/{id}:
     get:
       operationId: getSeries
@@ -224,7 +229,7 @@ paths:
       summary: Hide a local entry from pickers (nodes keep showing it)
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/series/{id}/restore:
     post:
@@ -232,7 +237,7 @@ paths:
       summary: Bring a retired local entry back
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/models:
     get:
@@ -247,7 +252,7 @@ paths:
       x-permission: catalog.manage
       responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [catalog]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /catalog/models/{id}:
     get:
       operationId: getModel
@@ -262,7 +267,7 @@ paths:
       summary: Hide a local entry from pickers (nodes keep showing it)
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/models/{id}/restore:
     post:
@@ -270,7 +275,7 @@ paths:
       summary: Bring a retired local entry back
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/platforms:
     get:
@@ -285,7 +290,7 @@ paths:
       x-permission: catalog.manage
       responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [catalog]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /catalog/platforms/{id}:
     get:
       operationId: getPlatform
@@ -300,7 +305,7 @@ paths:
       summary: Hide a local entry from pickers (nodes keep showing it)
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /catalog/platforms/{id}/restore:
     post:
@@ -308,7 +313,7 @@ paths:
       summary: Bring a retired local entry back
       x-permission: catalog.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [catalog]
   /tokens:
     get:
@@ -323,7 +328,7 @@ paths:
       x-permission: tokens.manage
       responses: {'201': {description: Created; includes the token value once.}, '422': {description: 'Invalid, or permission_not_grantable.', content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [tokens]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /tokens/{id}:
     delete:
       operationId: revokeToken
@@ -391,7 +396,7 @@ paths:
       x-permission: inventory.write
       responses: {'201': {description: Created.}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /maintenance/{id}:
     delete:
       operationId: deleteMaintenance
@@ -406,7 +411,7 @@ paths:
       summary: End a window now
       x-permission: inventory.write
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [inventory]
   /dashboard/summary:
     get:
@@ -436,7 +441,7 @@ paths:
       x-permission: org.manage
       responses: {'200': {description: Recorded.}, '422': {description: Time in the future., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [platform]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /hypervisor/connections:
     get:
       operationId: listHypervisorConnections
@@ -450,7 +455,7 @@ paths:
       x-permission: hypervisor.manage
       responses: {'201': {description: Created.}, '409': {description: Name taken or host ambiguous., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [hypervisor]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /hypervisor/connections/test:
     post:
       operationId: testUnsavedHypervisor
@@ -458,7 +463,7 @@ paths:
       x-permission: hypervisor.manage
       responses: {'200': {description: OK.}, '502': {description: The system did not answer (connection_failed)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [hypervisor]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /hypervisor/connections/{id}:
     get:
       operationId: getHypervisorConnection
@@ -487,7 +492,7 @@ paths:
       summary: Test a saved connection
       x-permission: hypervisor.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [hypervisor]
   /hypervisor/connections/{id}/sync:
     post:
@@ -495,7 +500,7 @@ paths:
       summary: Sync now; one run per connection at a time (409 sync_in_progress), disabled connections refuse (409 connection_disabled)
       x-permission: discovery.run
       responses: {'200': {description: Result of the sync.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [hypervisor]
   /hypervisor/connections/{id}/syncs:
     get:
@@ -547,7 +552,7 @@ paths:
       summary: Store a credential (secret sealed with the vault key; label unique per device)
       x-permission: vault.write
       responses: {'201': {description: Created.}, '409': {description: Label taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [inventory]
   /credentials/{id}:
     patch:
@@ -570,7 +575,7 @@ paths:
       summary: Store a new secret as a new version
       x-permission: vault.write
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [vault]
   /credentials/{id}/restore:
     post:
@@ -578,7 +583,7 @@ paths:
       summary: Make an earlier version current again as a new version
       x-permission: vault.write
       responses: {'200': {description: OK.}, '404': {description: Unknown version., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [vault]
   /credentials/{id}/versions:
     get:
@@ -594,7 +599,7 @@ paths:
       summary: 'Reveal a secret: needs vault.reveal, a reason of at least 5 characters and a fresh one-use authenticator code; audited; 429 reveal_rate_limited; hides after hide_after_seconds'
       x-permission: vault.reveal
       responses: {'200': {description: OK.}, '422': {description: reason_required or totp_invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '429': {description: Too many reveals., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [vault]
   /vault/status:
     get:
@@ -610,7 +615,7 @@ paths:
       x-permission: vault.read_meta
       responses: {'200': {description: OK.}, '422': {description: totp_invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [vault]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /vault/lock:
     post:
       operationId: lockVault
@@ -618,7 +623,7 @@ paths:
       x-permission: vault.read_meta
       responses: {'204': {description: Locked.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [vault]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /vault/credentials:
     get:
       operationId: listVaultCredentials
@@ -639,7 +644,7 @@ paths:
       x-permission: vault.write
       responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [vault]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /vault/profiles/reorder:
     post:
       operationId: reorderCredentialProfiles
@@ -647,7 +652,7 @@ paths:
       x-permission: vault.write
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [vault]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /vault/profiles/{id}:
     patch:
       operationId: updateCredentialProfile
@@ -669,7 +674,7 @@ paths:
       summary: Check that an address answers on the profile's protocol (SSH port 22, SNMP by ping); result passed or failed with reason timeout or unreachable. The credential itself is not tried in version 1
       x-permission: vault.write
       responses: {'200': {description: The outcome.}, '422': {description: Bad address or a hypervisor profile., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [vault]
   /me/reveal-reasons:
     get:
@@ -699,7 +704,7 @@ paths:
       x-permission: discovery.manage
       responses: {'201': {description: Created.}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [discovery]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /discovery/targets/suggestions:
     get:
       operationId: scanTargetSuggestions
@@ -735,7 +740,7 @@ paths:
       summary: Start a scan now; 409 run_in_progress when one is running
       x-permission: discovery.run
       responses: {'202': {description: Started.}, '409': {description: run_in_progress., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [discovery]
   /discovery/targets/{id}/runs:
     get:
@@ -774,7 +779,7 @@ paths:
       summary: Cancel a running scan
       x-permission: discovery.run
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [discovery]
   /discovery/candidates:
     get:
@@ -789,7 +794,7 @@ paths:
       summary: Add the host to the inventory (optional name, type, zone)
       x-permission: discovery.manage
       responses: {'201': {description: Created device.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [discovery]
   /discovery/candidates/{id}/merge:
     post:
@@ -797,7 +802,7 @@ paths:
       summary: Add what was found to an existing device (node_id)
       x-permission: discovery.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [discovery]
   /discovery/candidates/{id}/ignore:
     post:
@@ -805,7 +810,7 @@ paths:
       summary: Keep the host out of the queue for good, by ip or mac
       x-permission: discovery.manage
       responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [discovery]
   /discovery/probe:
     post:
@@ -814,7 +819,7 @@ paths:
       x-permission: discovery.run
       responses: {'200': {description: OK.}, '422': {description: host_unreachable., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [discovery]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /jobs/schedules:
     get:
       operationId: listJobSchedules
@@ -836,7 +841,7 @@ paths:
       summary: Queue the schedule's job now; 409 job_in_progress while one is queued or running
       x-permission: org.manage
       responses: {'202': {description: Queued; returns jobId.}, '409': {description: job_in_progress., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: name, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: name, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [platform]
   /jobs:
     get:
@@ -859,7 +864,7 @@ paths:
       summary: Queue a failed or dead job again; 409 job_not_retryable otherwise
       x-permission: org.manage
       responses: {'202': {description: Queued.}, '409': {description: Not retryable., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [platform]
   /jobs/{id}/cancel:
     post:
@@ -867,7 +872,7 @@ paths:
       summary: Ask a queued or running job to stop
       x-permission: org.manage
       responses: {'202': {description: Requested.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
-      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       tags: [platform]
   /roles:
     get:
@@ -890,7 +895,7 @@ paths:
       x-permission: discovery.manage
       responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [discovery]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /onboarding/reopen:
     post:
       operationId: reopenOnboarding
@@ -898,7 +903,7 @@ paths:
       x-permission: discovery.manage
       responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [discovery]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /onboarding/steps/hypervisors/skip:
     post:
       operationId: skipHypervisorStep
@@ -906,7 +911,7 @@ paths:
       x-permission: hypervisor.manage
       responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [discovery]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /me/recovery-codes:
     post:
       operationId: regenerateRecoveryCodes
@@ -914,7 +919,7 @@ paths:
       x-permission: authenticated
       responses: {'200': {description: 'The new codes, shown once.'}, '422': {description: totp_invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [account]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /metrics/overview:
     get:
       operationId: metricsOverview
@@ -935,7 +940,7 @@ paths:
       x-permission: users.manage
       responses: {'201': {description: Invited; the invitation token is shown once.}, '422': {description: Invalid field., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [users]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /users/{id}:
     patch:
       operationId: updateUser
@@ -949,7 +954,7 @@ paths:
       operationId: resetTotp
       summary: Remove a person's authenticator
       x-permission: users.manage
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses: {'204': {description: Reset.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [users]
   /summary:
@@ -972,7 +977,7 @@ paths:
       x-permission: inventory.write
       responses: {'201': {description: Created; ETag is the version.}, '409': {description: node_name_taken or serial_taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid field., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /nodes/{id}:
     get:
       operationId: getNode
@@ -1000,7 +1005,7 @@ paths:
       operationId: archiveNode
       summary: Hide a device but keep its history (If-Match)
       x-permission: inventory.write
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses: {'200': {description: Archived.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
   /nodes/{id}/restore:
@@ -1008,7 +1013,7 @@ paths:
       operationId: restoreNode
       summary: Bring an archived device back (If-Match)
       x-permission: inventory.write
-      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses: {'200': {description: Restored.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
   /nodes/{id}/position:
@@ -1026,7 +1031,7 @@ paths:
       x-permission: inventory.write
       responses: {'200': {description: Per-row result.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /nodes/export:
     get:
       operationId: exportNodes
@@ -1047,7 +1052,7 @@ paths:
       x-permission: inventory.write
       responses: {'201': {description: Created.}, '409': {description: link_exists., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /links/{id}:
     patch:
       operationId: updateLink
@@ -1076,7 +1081,7 @@ paths:
       x-permission: org.manage
       responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /locations:
     get:
       operationId: listLocations
@@ -1090,7 +1095,7 @@ paths:
       x-permission: inventory.write
       responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /subnets:
     get:
       operationId: listSubnets
@@ -1104,7 +1109,7 @@ paths:
       x-permission: inventory.write
       responses: {'201': {description: Created.}, '409': {description: subnet_overlap., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /node-types:
     get:
       operationId: listNodeTypes
@@ -1118,7 +1123,7 @@ paths:
       x-permission: inventory.types.manage
       responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /views:
     get:
       operationId: listViews
@@ -1132,7 +1137,7 @@ paths:
       x-permission: inventory.read
       responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
       tags: [inventory]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /topology/graph:
     get:
       operationId: getTopologyGraph
@@ -1178,7 +1183,7 @@ paths:
       x-permission: topology.edit
       responses: {'201': {description: Created and audited.}, '403': {description: topology.edit is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '409': {description: Name is already used., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid name or positions., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [topology]
-      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
   /topology/layouts/{id}:
     delete:
       operationId: deleteTopologyLayout
@@ -1192,7 +1197,7 @@ paths:
       operationId: applyTopologyLayout
       summary: Apply saved positions to writable nodes
       x-permission: topology.edit
-      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}, {$ref: '#/components/parameters/CsrfToken'}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}, {$ref: '#/components/parameters/CsrfToken'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       responses: {'200': {description: Number of writable nodes updated.}, '403': {description: topology.edit is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '404': {description: Layout not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
       tags: [topology]
 components:
@@ -1270,7 +1275,7 @@ components:
       name: Idempotency-Key
       in: header
       required: false
-      description: 'Optional on POST. The server stores (actor, key, method, path, SHA-256 of the body) with the response for 24 hours. A repeat with the same body returns the stored response with the header Idempotent-Replayed: true. The same key with a different body returns 422 idempotency_key_reused. Implemented by JOONETM-582.'
+      description: 'Optional on POST. The server keeps the response of the first request with this key for 24 hours, sealed. A repeat by the same caller with the same method, path and body returns that response with the header Idempotent-Replayed: true and does not run the operation again. The same key with another method, path or body returns 422 idempotency_key_reused; a repeat while the first request still runs returns 409 idempotency_in_progress. A 5xx response is not kept, so the client may retry. A key is 1 to 255 visible ASCII characters (400 invalid_idempotency_key otherwise). Implemented by JOONETM-582.'
       schema: {type: string, minLength: 1, maxLength: 128}
     CsrfToken:
       name: X-CSRF-Token

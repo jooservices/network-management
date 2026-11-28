@@ -42,6 +42,10 @@ AC5) are part of these rules. Section 11 says which rules the repository already
 - Every BE sub-task states "All paths are relative to /api/v1 (JOONETM-286 AC3)" and lists the `x-permission` of every
   endpoint it adds. `x-permission` is a name from the permission catalogue of JOONETM-314 AC1, `public` (no authentication)
   or `authenticated` (any signed-in actor).
+- A POST may carry `Idempotency-Key` (1 to 255 visible ASCII characters). The middleware `internal/platform/http/idempotency`
+  answers a repeat with the stored response and `Idempotent-Replayed: true`; a handler does nothing for it. The stored response is
+  sealed with the vault key, kept 24 hours, and not kept when it is a 5xx or larger than 1 MiB. A request with a key may not have a
+  body larger than 8 MiB.
 - Health endpoints are only `/api/v1/health/live` and `/api/v1/health/ready` (JOONETM-290); never `/healthz` or `/readyz`.
   A module that needs a readiness check (vault, KEK) extends `ready`.
 - Discovery paths use the prefix `/discovery/...`: `/discovery/targets`, `/discovery/targets/{id}/run`, `/discovery/runs`,
