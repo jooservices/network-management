@@ -10,7 +10,8 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jooservices/network-management/internal/version"
+
+	generated "github.com/jooservices/network-management/internal/platform/http/api"
 )
 
 // Options configures NewRouter.
@@ -38,9 +39,10 @@ func NewRouter(o Options) http.Handler {
 	r.NotFound(NotFound)
 	r.MethodNotAllowed(MethodNotAllowed)
 	r.Route("/api/v1", func(api chi.Router) {
-		api.Get("/health/live", Live)
-		api.Get("/health/ready", o.Readiness.Handler())
-		api.Get("/version", func(w http.ResponseWriter, _ *http.Request) { WriteJSON(w, http.StatusOK, version.Get()) })
+		platform := generated.ServerInterfaceWrapper{Handler: platformAPI{ready: o.Readiness}, ErrorHandlerFunc: badRequest}
+		api.Get("/health/live", platform.HealthLive)
+		api.Get("/health/ready", platform.HealthReady)
+		api.Get("/version", platform.GetVersion)
 		if o.Mount != nil {
 			o.Mount(api)
 		}
@@ -50,6 +52,11 @@ func NewRouter(o Options) http.Handler {
 		r.NotFound(spa(o.Web))
 	}
 	return r
+}
+
+// badRequest answers a request that the generated wrapper could not bind (a malformed parameter) with a problem.
+func badRequest(w http.ResponseWriter, _ *http.Request, err error) {
+	WriteProblem(w, http.StatusBadRequest, "invalid_request", "The request is not valid", err.Error())
 }
 
 // spa serves files from the built web app and falls back to index.html so client-side routes work on reload.
@@ -73,9 +80,15 @@ func spa(web fs.FS) http.HandlerFunc {
 	}
 }
 
+// newServer builds the http.Server with its timeouts. There is no write timeout: exports and the WebSocket upgrade stream, and
+// the handlers are bounded by their request context and by the database statement timeout.
+func newServer(addr string, h http.Handler) *http.Server {
+	return &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second}
+}
+
 // Serve runs the server until ctx is cancelled, then stops accepting requests and waits up to timeout for running ones.
 func Serve(ctx context.Context, addr string, h http.Handler, timeout time.Duration, log *slog.Logger) error {
-	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	srv := newServer(addr, h)
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
 	log.Info("http server listening", "addr", addr)

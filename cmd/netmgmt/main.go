@@ -3,7 +3,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -34,7 +33,6 @@ import (
 	"github.com/jooservices/network-management/internal/platform/jobs"
 	"github.com/jooservices/network-management/internal/platform/log"
 	"github.com/jooservices/network-management/internal/platform/retention"
-	"github.com/jooservices/network-management/internal/seed"
 	"github.com/jooservices/network-management/internal/settings"
 	"github.com/jooservices/network-management/internal/status"
 	"github.com/jooservices/network-management/internal/topology"
@@ -44,74 +42,8 @@ import (
 	"github.com/jooservices/network-management/migrations"
 )
 
-func main() {
-	if len(os.Args) > 1 && (os.Args[1] == "version" || os.Args[1] == "--version") {
-		v := version.Get()
-		fmt.Printf("netmgmt %s (commit %s, built %s)\n", v.Version, v.Commit, v.Built)
-		return
-	}
-	if len(os.Args) > 2 && os.Args[1] == "setup" && os.Args[2] == "token" {
-		if err := setupToken(); err != nil {
-			fmt.Fprintln(os.Stderr, "netmgmt:", err)
-			os.Exit(1)
-		}
-		return
-	}
-	if len(os.Args) > 2 && os.Args[1] == "kek" && os.Args[2] == "create" {
-		k, err := crypto.GenerateKEK()
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "netmgmt:", err)
-			os.Exit(1)
-		}
-		fmt.Println(k.Base64()) // the key itself goes to stdout only; its id goes to stderr so it can be noted without the key
-		fmt.Fprintln(os.Stderr, "key id:", k.ID)
-		return
-	}
-	if len(os.Args) > 2 && os.Args[1] == "vault" && os.Args[2] == "rotate-kek" {
-		if err := rotateKEK(os.Args[3:]); err != nil {
-			fmt.Fprintln(os.Stderr, "netmgmt:", err)
-			os.Exit(1)
-		}
-		return
-	}
-	if len(os.Args) > 2 && os.Args[1] == "seed" && os.Args[2] == "sample-lab" {
-		if err := seedSampleLab(); err != nil {
-			fmt.Fprintln(os.Stderr, "netmgmt:", err)
-			os.Exit(1)
-		}
-		return
-	}
-	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, "netmgmt:", err)
-		os.Exit(1)
-	}
-}
-
-// seedSampleLab implements `netmgmt seed sample-lab`: it loads the fictional sample lab and can be repeated safely. It refuses to
-// run when the environment is production, because the data is fictional.
-func seedSampleLab() error {
-	cfg, err := config.Load(os.Getenv)
-	if err != nil {
-		return err
-	}
-	if cfg.Environment == "production" {
-		return errors.New("the sample lab is fictional data; it is not loaded in production")
-	}
-	ctx := context.Background()
-	pool, err := db.Open(ctx, cfg.DatabaseURL)
-	if err != nil {
-		return err
-	}
-	defer pool.Close()
-	res, err := seed.SampleLab(ctx, inventory.New(pool, nil))
-	if err != nil {
-		return err
-	}
-	fmt.Printf("sample lab: %d devices, %d links, %d zones, %d locations, %d subnets added; %d devices already present\n", res.Nodes, res.Links, res.Zones, res.Locations, res.Subnets, res.Skipped)
-	return nil
-}
-
-func run() error {
+// serve runs the service until SIGINT or SIGTERM, then shuts down gracefully.
+func serve() error {
 	cfg, err := config.Load(os.Getenv)
 	if err != nil {
 		return err
@@ -120,7 +52,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	pool, err := openDB(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -203,6 +135,11 @@ func run() error {
 
 	ready := nhttp.NewReadiness()
 	ready.Add("database", db.Ready(pool))
+	schema, err := db.SchemaCurrent(pool, migrations.FS)
+	if err != nil {
+		return err
+	}
+	ready.Add("schema", schema)
 	ready.Add("kek", obs.KEKCheck(kek))
 	h := nhttp.NewRouter(nhttp.Options{Log: logger, Readiness: ready, Middleware: []func(http.Handler) http.Handler{metrics.Middleware(func(r *http.Request) string {
 		if rc := chi.RouteContext(r.Context()); rc != nil {
@@ -284,70 +221,6 @@ func loadKEK(cfg config.Config, logger *slog.Logger) (*crypto.KEK, error) {
 	return crypto.LoadKEKFile(path)
 }
 
-// setupToken implements `netmgmt setup token`: it prints a fresh setup token, or refuses once setup is done.
-func setupToken() error {
-	cfg, err := config.Load(os.Getenv)
-	if err != nil {
-		return err
-	}
-	ctx := context.Background()
-	pool, err := db.Open(ctx, cfg.DatabaseURL)
-	if err != nil {
-		return err
-	}
-	defer pool.Close()
-	kek, err := loadKEK(cfg, log.New(os.Stderr, "warn"))
-	if err != nil {
-		return err
-	}
-	tok, err := identity.New(pool, kek, log.New(os.Stderr, "warn"), nil).RotateSetupToken(ctx)
-	if errors.Is(err, identity.ErrSetupCompleted) {
-		return errors.New("Setup already completed")
-	}
-	if err != nil {
-		return err
-	}
-	fmt.Println(tok)
-	return nil
-}
-
-// rotateKEK implements `netmgmt vault rotate-kek --old <file> --new <file>`: every sealed secret is re-wrapped from the old key to
-// the new one. It can be stopped and run again. Afterwards point NETMGMT_KEK_FILE at the new file and restart.
-func rotateKEK(args []string) error {
-	var oldPath, newPath string
-	for i := 0; i+1 < len(args); i += 2 {
-		switch args[i] {
-		case "--old":
-			oldPath = args[i+1]
-		case "--new":
-			newPath = args[i+1]
-		}
-	}
-	if oldPath == "" || newPath == "" {
-		return errors.New("usage: netmgmt vault rotate-kek --old <key file> --new <key file>")
-	}
-	oldKEK, err := crypto.LoadKEKFile(oldPath)
-	if err != nil {
-		return err
-	}
-	newKEK, err := crypto.LoadKEKFile(newPath)
-	if err != nil {
-		return err
-	}
-	cfg, err := config.Load(os.Getenv)
-	if err != nil {
-		return err
-	}
-	ctx := context.Background()
-	pool, err := db.Open(ctx, cfg.DatabaseURL)
-	if err != nil {
-		return err
-	}
-	defer pool.Close()
-	n, err := vault.New(pool, newKEK, nil, nil).RotateKEK(ctx, oldKEK, newKEK, nil)
-	if err != nil {
-		return err
-	}
-	fmt.Printf("re-wrapped %d secrets from key %s to key %s; now set NETMGMT_KEK_FILE to the new file and restart\n", n, oldKEK.ID, newKEK.ID)
-	return nil
+func main() {
+	os.Exit(cli{out: os.Stdout, errOut: os.Stderr}.execute(os.Args[1:]))
 }

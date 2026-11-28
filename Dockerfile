@@ -15,7 +15,9 @@ COPY --from=web /src/web/dist ./internal/webui/dist
 ARG VERSION=0.0.0-dev
 ARG COMMIT=dev
 ARG BUILT=1970-01-01T00:00:00Z
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w \
+# GO_TAGS is empty for every normal image; `make image-testfail` sets it to testfail (JOONETM-304).
+ARG GO_TAGS=""
+RUN CGO_ENABLED=0 go build -trimpath -tags "${GO_TAGS}" -ldflags "-s -w \
   -X github.com/jooservices/network-management/internal/version.Version=${VERSION} \
   -X github.com/jooservices/network-management/internal/version.Commit=${COMMIT} \
   -X github.com/jooservices/network-management/internal/version.Built=${BUILT}" \

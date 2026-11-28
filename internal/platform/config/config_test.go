@@ -83,3 +83,87 @@ func TestDatabaseURLCanComeFromASecretFile(t *testing.T) {
 		t.Fatal("the variable wins over the file")
 	}
 }
+
+func writeConfig(t *testing.T, body string) func(string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "netmgmt.yaml")
+	if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return env(map[string]string{"NETMGMT_CONFIG": p})
+}
+
+func TestAYAMLFileWithCommentsIsRead(t *testing.T) {
+	c, err := config.Load(writeConfig(t, `# local settings
+http_addr: ":9000"
+database_url: postgres://u:pw@h/db
+db_max_conns: 4
+db_statement_timeout: 5s
+shutdown_timeout: 12s
+migrate_on_start: false
+log_level: warn
+environment: develop
+metrics_addr: ""
+prometheus_url: http://prom:9090
+kek_file: /run/secrets/kek
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.HTTPAddr != ":9000" || c.DBMaxConns != 4 || c.DBStatementTimeout != 5*time.Second || c.ShutdownTimeout != 12*time.Second ||
+		c.MigrateOnStart || c.LogLevel != "warn" || c.Environment != "develop" || c.MetricsAddr != "" ||
+		c.PrometheusURL != "http://prom:9090" || c.KEKFile != "/run/secrets/kek" || c.DatabaseURL.Reveal() != "postgres://u:pw@h/db" {
+		t.Fatalf("file values lost: %+v", c)
+	}
+}
+
+func TestAnEmptyFileMeansDefaults(t *testing.T) {
+	c, err := config.Load(writeConfig(t, ""))
+	if err != nil || c.HTTPAddr != ":8080" {
+		t.Fatalf("empty file: %+v %v", c, err)
+	}
+}
+
+func TestAMistypedKeyInTheFileIsRefused(t *testing.T) {
+	if _, err := config.Load(writeConfig(t, "http_adress: \":9000\"\n")); err == nil {
+		t.Fatal("an unknown key is a typo and must not be ignored")
+	}
+}
+
+func TestInvalidFileValuesAreRefused(t *testing.T) {
+	for name, body := range map[string]string{
+		"not yaml":          "http_addr: [unclosed\n",
+		"wrong type":        "migrate_on_start: perhaps\n",
+		"bad shutdown":      "shutdown_timeout: soon\n",
+		"bad statement":     "db_statement_timeout: later\n",
+		"no connections":    "db_max_conns: 0\n",
+		"negative timeout":  "db_statement_timeout: -1s\n",
+		"empty http addr":   "http_addr: \"\"\n",
+		"unknown log level": "log_level: loud\n",
+	} {
+		if _, err := config.Load(writeConfig(t, body)); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}
+
+func TestDatabasePoolSettingsComeFromTheEnvironment(t *testing.T) {
+	c, err := config.Load(env(map[string]string{"NETMGMT_DB_MAX_CONNS": "7", "NETMGMT_DB_STATEMENT_TIMEOUT": "0s", "NETMGMT_METRICS_ADDR": "off"}))
+	if err != nil || c.DBMaxConns != 7 || c.DBStatementTimeout != 0 || c.MetricsAddr != "" {
+		t.Fatalf("pool settings: %+v %v", c, err)
+	}
+	for _, m := range []map[string]string{
+		{"NETMGMT_DB_MAX_CONNS": "many"}, {"NETMGMT_DB_MAX_CONNS": "0"}, {"NETMGMT_DB_STATEMENT_TIMEOUT": "eventually"}, {"NETMGMT_DB_STATEMENT_TIMEOUT": "-2s"},
+	} {
+		if _, err := config.Load(env(m)); err == nil {
+			t.Errorf("%v: expected an error", m)
+		}
+	}
+}
+
+func TestDefaultsCarryThePoolLimits(t *testing.T) {
+	c := config.Defaults()
+	if c.DBMaxConns != 10 || c.DBStatementTimeout != 60*time.Second {
+		t.Fatalf("pool defaults: %+v", c)
+	}
+}

@@ -14,6 +14,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	nhttp "github.com/jooservices/network-management/internal/platform/http"
+	"github.com/jooservices/network-management/internal/platform/http/api"
+	"github.com/jooservices/network-management/internal/version"
 )
 
 func router(t *testing.T, o nhttp.Options) http.Handler {
@@ -103,5 +105,39 @@ func TestWebAppFallsBackToIndex(t *testing.T) {
 	}
 	if rec := get(h, "/api/v1/missing"); rec.Code != 404 || !strings.Contains(rec.Header().Get("Content-Type"), "problem") {
 		t.Fatal("api 404 must stay a problem, not the web app")
+	}
+}
+
+func TestThePlatformEndpointsAnswerWithTheGeneratedModels(t *testing.T) {
+	rd := nhttp.NewReadiness()
+	rd.Add("database", func(context.Context) error { return nil })
+	h := router(t, nhttp.Options{Readiness: rd})
+
+	var live, ready api.Status
+	_ = json.Unmarshal(get(h, "/api/v1/health/live").Body.Bytes(), &live)
+	_ = json.Unmarshal(get(h, "/api/v1/health/ready").Body.Bytes(), &ready)
+	if live.Status != "live" || ready.Status != "ready" || ready.Checks == nil || (*ready.Checks)[0] != "database" {
+		t.Fatalf("status bodies: %+v %+v", live, ready)
+	}
+	var v api.Version
+	if err := json.Unmarshal(get(h, "/api/v1/version").Body.Bytes(), &v); err != nil || v.Version == "" || v.Commit == "" {
+		t.Fatalf("version body: %+v %v", v, err)
+	}
+	var down api.Status
+	rd.Add("database", func(context.Context) error { return errors.New("down") })
+	rec := get(h, "/api/v1/health/ready")
+	_ = json.Unmarshal(rec.Body.Bytes(), &down)
+	if rec.Code != 503 || down.Status != "not_ready" || down.Failing == nil || (*down.Failing)["database"] != "failed" {
+		t.Fatalf("not ready body: %d %+v", rec.Code, down)
+	}
+}
+
+func TestAnUnknownBuildTimeFallsBackToTheEpoch(t *testing.T) {
+	old := version.Built
+	version.Built = "not-a-time"
+	defer func() { version.Built = old }()
+	var v api.Version
+	if err := json.Unmarshal(get(router(t, nhttp.Options{}), "/api/v1/version").Body.Bytes(), &v); err != nil || v.Built.Unix() != 0 {
+		t.Fatalf("a build without ldflags reports the epoch: %+v %v", v, err)
 	}
 }
