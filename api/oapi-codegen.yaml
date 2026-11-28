@@ -1,0 +1,8 @@
+# Go server interfaces and types generated from api/openapi.yaml (JOONETM-290). Regenerate with `make generate`.
+package: api
+generate:
+  chi-server: true
+  strict-server: true
+  models: true
+  embedded-spec: false
+output: internal/platform/http/api/api.gen.go

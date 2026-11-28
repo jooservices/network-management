@@ -5,6 +5,9 @@ info:
   description: |
     Contract-first API of Network Management version 1. All paths are relative to /api/v1.
     Errors are RFC 9457 problem details with a stable `code`.
+    Authentication: the session cookie nm_session, or a bearer API token (nmt_...). Operations that change data and are
+    authenticated by the session cookie also send the header X-CSRF-Token (CsrfToken parameter).
+    Every operation names its permission in x-permission: a name of api/permissions.yaml, "public" or "authenticated".
 servers:
   - url: /api/v1
 paths:
@@ -13,325 +16,1294 @@ paths:
       operationId: healthLive
       summary: Is the process running?
       x-permission: public
-      responses:
-        "200": { description: The process runs., content: { application/json: { schema: { $ref: "#/components/schemas/Status" } } } }
+      responses: {'200': {description: The process runs., content: {application/json: {schema: {$ref: '#/components/schemas/Status'}}}}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [health]
+      security: []
   /health/ready:
     get:
       operationId: healthReady
       summary: Can the service take traffic (database and other checks)?
       x-permission: public
-      responses:
-        "200": { description: Ready., content: { application/json: { schema: { $ref: "#/components/schemas/Status" } } } }
-        "503": { description: At least one check fails., content: { application/json: { schema: { $ref: "#/components/schemas/Status" } } } }
+      responses: {'200': {description: Ready., content: {application/json: {schema: {$ref: '#/components/schemas/Status'}}}}, '503': {description: At least one check fails., content: {application/json: {schema: {$ref: '#/components/schemas/Status'}}}}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [health]
+      security: []
   /version:
     get:
       operationId: getVersion
       summary: Which build is running?
       x-permission: public
-      responses:
-        "200": { description: The build identity., content: { application/json: { schema: { $ref: "#/components/schemas/Version" } } } }
+      responses: {'200': {description: The build identity., content: {application/json: {schema: {$ref: '#/components/schemas/Version'}}}}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [health]
+      security: []
   /setup/status:
-    get: { operationId: setupStatus, summary: "Does the installation still need its first Owner?", x-permission: public, responses: { "200": { description: OK. } } }
+    get:
+      operationId: setupStatus
+      summary: Does the installation still need its first Owner?
+      x-permission: public
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [setup]
+      security: []
   /setup/begin:
-    post: { operationId: setupBegin, summary: "Check the first-run form and return the authenticator secret", x-permission: public, responses: { "201": { description: Created. }, "401": { description: Wrong setup token (setup_token_invalid). }, "409": { description: Already set up (setup_completed). }, "422": { description: Invalid field. } } }
+    post:
+      operationId: setupBegin
+      summary: Check the first-run form and return the authenticator secret
+      x-permission: public
+      responses: {'201': {description: Created.}, '401': {description: Wrong setup token (setup_token_invalid)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '409': {description: Already set up (setup_completed)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid field., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [setup]
+      security: []
   /setup/complete:
-    post: { operationId: setupComplete, summary: "Confirm the authenticator code and create the organisation and the Owner", x-permission: public, responses: { "201": { description: Created; sets the session cookies and returns 10 recovery codes once. }, "410": { description: The pending request expired. }, "422": { description: Wrong code (totp_invalid). } } }
+    post:
+      operationId: setupComplete
+      summary: Confirm the authenticator code and create the organisation and the Owner
+      x-permission: public
+      responses: {'201': {description: Created; sets the session cookies and returns 10 recovery codes once.}, '410': {description: The pending request expired., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Wrong code (totp_invalid)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [setup]
+      security: []
   /auth/login:
-    post: { operationId: login, summary: "Check email and password", x-permission: public, responses: { "200": { description: Signed in, or totp_required with a login_challenge. }, "401": { description: invalid_credentials. }, "429": { description: Too many attempts; see Retry-After. } } }
+    post:
+      operationId: login
+      summary: Check email and password
+      x-permission: public
+      responses: {'200': {description: 'Signed in, or totp_required with a login_challenge.'}, '401': {description: invalid_credentials., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '429': {description: Too many attempts; see Retry-After., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [auth]
+      security: []
   /auth/login/totp:
-    post: { operationId: loginTotp, summary: "Finish sign-in with an authenticator or recovery code", x-permission: public, responses: { "200": { description: Signed in. }, "401": { description: invalid_credentials. } } }
+    post:
+      operationId: loginTotp
+      summary: Finish sign-in with an authenticator or recovery code
+      x-permission: public
+      responses: {'200': {description: Signed in.}, '401': {description: invalid_credentials., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [auth]
+      security: []
   /auth/logout:
-    post: { operationId: logout, summary: "End the current session", x-permission: authenticated, responses: { "204": { description: Signed out. } } }
+    post:
+      operationId: logout
+      summary: End the current session
+      x-permission: authenticated
+      responses: {'204': {description: Signed out.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [auth]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /auth/sessions:
-    get: { operationId: listSessions, summary: "The caller's active sessions", x-permission: authenticated, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listSessions
+      summary: The caller's active sessions
+      x-permission: authenticated
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [auth]
   /auth/sessions/{id}:
-    delete: { operationId: revokeSession, summary: "End one of the caller's own sessions", x-permission: authenticated, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Ended. }, "404": { description: Not found. } } }
+    delete:
+      operationId: revokeSession
+      summary: End one of the caller's own sessions
+      x-permission: authenticated
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Ended.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [auth]
   /auth/accept-invite:
-    post: { operationId: acceptInvite, summary: "Set a password for an invitation", x-permission: public, responses: { "204": { description: Done. }, "404": { description: Unknown or used invitation. }, "422": { description: Weak password. } } }
+    post:
+      operationId: acceptInvite
+      summary: Set a password for an invitation
+      x-permission: public
+      responses: {'204': {description: Done.}, '404': {description: Unknown or used invitation., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Weak password., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [auth]
+      security: []
   /me:
-    get: { operationId: getMe, summary: "Who am I and what may I do?", x-permission: authenticated, responses: { "200": { description: OK. } } }
+    get:
+      operationId: getMe
+      summary: Who am I and what may I do?
+      x-permission: authenticated
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
   /me/password:
-    post: { operationId: changePassword, summary: "Change my password", x-permission: authenticated, responses: { "204": { description: Changed; other sessions end. }, "422": { description: Wrong current or weak new password. } } }
+    post:
+      operationId: changePassword
+      summary: Change my password
+      x-permission: authenticated
+      responses: {'204': {description: Changed; other sessions end.}, '422': {description: Wrong current or weak new password., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /me/totp/begin:
-    post: { operationId: totpBegin, summary: "Start authenticator enrolment", x-permission: authenticated, responses: { "200": { description: Secret and otpauth URI. } } }
+    post:
+      operationId: totpBegin
+      summary: Start authenticator enrolment
+      x-permission: authenticated
+      responses: {'200': {description: Secret and otpauth URI.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /me/totp/enable:
-    post: { operationId: totpEnable, summary: "Finish authenticator enrolment", x-permission: authenticated, responses: { "200": { description: Ten recovery codes, shown once. }, "422": { description: Wrong code. } } }
+    post:
+      operationId: totpEnable
+      summary: Finish authenticator enrolment
+      x-permission: authenticated
+      responses: {'200': {description: 'Ten recovery codes, shown once.'}, '422': {description: Wrong code., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /settings:
-    get: { operationId: listSettings, summary: "Every setting grouped by screen section with its value, default, range and source (default, custom or server)", x-permission: settings.read, responses: { "200": { description: OK. } } }
-    patch: { operationId: updateSettings, summary: "Change several settings at once, all or nothing; null resets one to its default", x-permission: settings.write, responses: { "200": { description: The full list after the change. }, "409": { description: The value is set by server config (setting_set_by_server). }, "422": { description: A value is outside its range or breaks a cross-setting rule. } } }
+    get:
+      operationId: listSettings
+      summary: Every setting grouped by screen section with its value, default, range and source (default, custom or server)
+      x-permission: authenticated
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [settings]
+    patch:
+      operationId: updateSettings
+      summary: Change several settings at once, all or nothing; null resets one to its default
+      x-permission: org.manage
+      responses: {'200': {description: The full list after the change.}, '409': {description: The value is set by server config (setting_set_by_server)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: A value is outside its range or breaks a cross-setting rule., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [settings]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /catalog/pack:
-    get: { operationId: getCatalogPack, summary: "The loaded catalog pack: version, source and entry counts (pack and local)", x-permission: catalog.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: getCatalogPack
+      summary: 'The loaded catalog pack: version, source and entry counts (pack and local)'
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
   /catalog/vendors:
-    get: { operationId: listVendors, summary: "Catalog vendors, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createVendors, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listVendors
+      summary: Catalog vendors, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+    post:
+      operationId: createVendors
+      summary: Add a local entry (slug is prefixed local/)
+      x-permission: catalog.manage
+      responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /catalog/vendors/{id}:
-    get: { operationId: getVendor, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+    get:
+      operationId: getVendor
+      summary: One entry with its vendor, series and platform
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [catalog]
   /catalog/vendors/{id}/retire:
-    post: { operationId: retireVendors, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+    post:
+      operationId: retireVendors
+      summary: Hide a local entry from pickers (nodes keep showing it)
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/vendors/{id}/restore:
-    post: { operationId: restoreVendors, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: restoreVendors
+      summary: Bring a retired local entry back
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/series:
-    get: { operationId: listSeries, summary: "Catalog series, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createSeries, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listSeries
+      summary: Catalog series, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+    post:
+      operationId: createSeries
+      summary: Add a local entry (slug is prefixed local/)
+      x-permission: catalog.manage
+      responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /catalog/series/{id}:
-    get: { operationId: getSeries, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+    get:
+      operationId: getSeries
+      summary: One entry with its vendor, series and platform
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [catalog]
   /catalog/series/{id}/retire:
-    post: { operationId: retireSeries, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+    post:
+      operationId: retireSeries
+      summary: Hide a local entry from pickers (nodes keep showing it)
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/series/{id}/restore:
-    post: { operationId: restoreSeries, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: restoreSeries
+      summary: Bring a retired local entry back
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/models:
-    get: { operationId: listModels, summary: "Catalog models, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createModels, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listModels
+      summary: Catalog models, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+    post:
+      operationId: createModels
+      summary: Add a local entry (slug is prefixed local/)
+      x-permission: catalog.manage
+      responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /catalog/models/{id}:
-    get: { operationId: getModel, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+    get:
+      operationId: getModel
+      summary: One entry with its vendor, series and platform
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [catalog]
   /catalog/models/{id}/retire:
-    post: { operationId: retireModels, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+    post:
+      operationId: retireModels
+      summary: Hide a local entry from pickers (nodes keep showing it)
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/models/{id}/restore:
-    post: { operationId: restoreModels, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: restoreModels
+      summary: Bring a retired local entry back
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/platforms:
-    get: { operationId: listPlatforms, summary: "Catalog platforms, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired", x-permission: catalog.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createPlatforms, summary: "Add a local entry (slug is prefixed local/)", x-permission: catalog.write, responses: { "201": { description: Created. }, "409": { description: Slug taken. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listPlatforms
+      summary: Catalog platforms, best match first (exact, prefix, alias, contains, similarity); filters q, vendor, series, category, source, needs_review, used, include_retired
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+    post:
+      operationId: createPlatforms
+      summary: Add a local entry (slug is prefixed local/)
+      x-permission: catalog.manage
+      responses: {'201': {description: Created.}, '409': {description: Slug taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [catalog]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /catalog/platforms/{id}:
-    get: { operationId: getPlatform, summary: "One entry with its vendor, series and platform", x-permission: catalog.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+    get:
+      operationId: getPlatform
+      summary: One entry with its vendor, series and platform
+      x-permission: catalog.read
+      responses: {'200': {description: OK.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [catalog]
   /catalog/platforms/{id}/retire:
-    post: { operationId: retirePlatforms, summary: "Hide a local entry from pickers (nodes keep showing it)", x-permission: catalog.write, responses: { "200": { description: OK. }, "409": { description: Pack entries cannot change. } } }
+    post:
+      operationId: retirePlatforms
+      summary: Hide a local entry from pickers (nodes keep showing it)
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, '409': {description: Pack entries cannot change., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /catalog/platforms/{id}/restore:
-    post: { operationId: restorePlatforms, summary: "Bring a retired local entry back", x-permission: catalog.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: restorePlatforms
+      summary: Bring a retired local entry back
+      x-permission: catalog.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [catalog]
   /tokens:
-    get: { operationId: listTokens, summary: "The caller's API tokens (state, permissions, last use); ?user=all lists everyone's with an owner column (users.write)", x-permission: tokens.manage, responses: { "200": { description: OK. } } }
-    post: { operationId: createToken, summary: "Create an API token; the value (nmt_...) is returned once. Permissions must be a subset of the caller's; credential.reveal, vault.admin and tokens.manage are never grantable", x-permission: tokens.manage, responses: { "201": { description: Created; includes the token value once. }, "422": { description: Invalid, or permission_not_grantable. } } }
+    get:
+      operationId: listTokens
+      summary: The caller's API tokens (state, permissions, last use); ?user=all lists everyone's with an owner column (users.write)
+      x-permission: tokens.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [tokens]
+    post:
+      operationId: createToken
+      summary: Create an API token; the value (nmt_...) is returned once. Permissions must be a subset of the caller's; credential.reveal, vault.admin and tokens.manage are never grantable
+      x-permission: tokens.manage
+      responses: {'201': {description: Created; includes the token value once.}, '422': {description: 'Invalid, or permission_not_grantable.', content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [tokens]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /tokens/{id}:
-    delete: { operationId: revokeToken, summary: "Revoke a token at once (own tokens; others need users.write)", x-permission: tokens.manage, responses: { "204": { description: Revoked. }, "404": { description: Not found. } } }
+    delete:
+      operationId: revokeToken
+      summary: Revoke a token at once (own tokens; others need users.write)
+      x-permission: tokens.manage
+      responses: {'204': {description: Revoked.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [tokens]
   /status/summary:
-    get: { operationId: statusSummary, summary: "Counts of nodes by shown state (online, degraded, offline, maintenance, unknown) plus powered_off and unreachable, for the caller's zones", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: statusSummary
+      summary: Counts of nodes by shown state (online, degraded, offline, maintenance, unknown) plus powered_off and unreachable, for the caller's zones
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [status]
   /nodes/{id}/status:
-    get: { operationId: nodeStatus, summary: "Shown state, flags, reason and the node's checks with their latest result", x-permission: node.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+    get:
+      operationId: nodeStatus
+      summary: Shown state, flags, reason and the node's checks with their latest result
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [inventory]
   /nodes/{id}/status/history:
-    get: { operationId: nodeStatusHistory, summary: "State periods in a range (from, to; default 7 days)", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: nodeStatusHistory
+      summary: State periods in a range (from, to; default 7 days)
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [inventory]
   /nodes/{id}/status/latency:
-    get: { operationId: nodeLatency, summary: "ICMP latency buckets avgMs, maxMs, lossPct (step seconds; at most 1000 points)", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: nodeLatency
+      summary: ICMP latency buckets avgMs, maxMs, lossPct (step seconds; at most 1000 points)
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [inventory]
   /status/uptime:
-    get: { operationId: statusUptime, summary: "24h / 7d / 30d uptime for up to 200 nodes (nodeIds=a,b), maintenance, unknown and powered-off time excluded", x-permission: node.read, responses: { "200": { description: OK. }, "422": { description: More than 200 ids. } } }
+    get:
+      operationId: statusUptime
+      summary: 24h / 7d / 30d uptime for up to 200 nodes (nodeIds=a,b), maintenance, unknown and powered-off time excluded
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, '422': {description: More than 200 ids., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [status]
   /nodes/{id}/checks/{kind}/{port}:
-    put: { operationId: setNodeCheck, summary: "Override one check: critical, interval_seconds (10-600) or disabled", x-permission: node.write, responses: { "200": { description: OK. }, "422": { description: Invalid. } } }
+    put:
+      operationId: setNodeCheck
+      summary: 'Override one check: critical, interval_seconds (10-600) or disabled'
+      x-permission: inventory.write
+      responses: {'200': {description: OK.}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {name: kind, in: path, required: true, schema: {type: string}}, {name: port, in: path, required: true, schema: {type: integer, minimum: 1, maximum: 65535}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [inventory]
   /maintenance:
-    get: { operationId: listMaintenance, summary: "Maintenance windows visible to the caller", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createMaintenance, summary: "Create a one-off (starts_at, ends_at) or recurring (5-field cron + duration_minutes, evaluated in the organisation time zone) window for a node, tag or zone", x-permission: node.write, responses: { "201": { description: Created. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listMaintenance
+      summary: Maintenance windows visible to the caller
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createMaintenance
+      summary: Create a one-off (starts_at, ends_at) or recurring (5-field cron + duration_minutes, evaluated in the organisation time zone) window for a node, tag or zone
+      x-permission: inventory.write
+      responses: {'201': {description: Created.}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /maintenance/{id}:
-    delete: { operationId: deleteMaintenance, summary: "Delete a window", x-permission: node.write, responses: { "204": { description: Deleted. } } }
+    delete:
+      operationId: deleteMaintenance
+      summary: Delete a window
+      x-permission: inventory.write
+      responses: {'204': {description: Deleted.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [inventory]
   /maintenance/{id}/end:
-    post: { operationId: endMaintenance, summary: "End a window now", x-permission: node.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: endMaintenance
+      summary: End a window now
+      x-permission: inventory.write
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [inventory]
   /dashboard/summary:
-    get: { operationId: dashboardSummary, summary: "Home screen data in one call: tiles, problems (offline and degraded, longest first, powered-off excluded), breakdown by type and zone, audit highlights (audit.read), tab title", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: dashboardSummary
+      summary: 'Home screen data in one call: tiles, problems (offline and degraded, longest first, powered-off excluded), breakdown by type and zone, audit highlights (audit.read), tab title'
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [status]
   /ws:
-    get: { operationId: liveSocket, summary: "WebSocket for live updates. Browsers use the session cookie (Origin must match the app); scripts send Authorization Bearer or Sec-WebSocket-Protocol bearer.<token>. Client messages subscribe/unsubscribe/ping; server sends ack, error (forbidden|unknown_topic|too_many_topics), event (topic, seq, at, data) and pong. Topics status.node.<id|*>, status.summary, inventory.node.<id|*>, hypervisor.sync, discovery.run.<id>, discovery.candidates, discovery.probe.<id>, snmp.explore.<id>, import.<id>; max 500 per connection", x-permission: "per topic", responses: { "101": { description: Switching protocols. }, "401": { description: Not signed in. }, "403": { description: Origin not allowed. } } }
+    get:
+      operationId: liveSocket
+      summary: WebSocket for live updates. Browsers use the session cookie (Origin must match the app); scripts send Authorization Bearer or Sec-WebSocket-Protocol bearer.<token>. Client messages subscribe/unsubscribe/ping; server sends ack, error (forbidden|unknown_topic|too_many_topics), event (topic, seq, at, data) and pong. Topics status.node.<id|*>, status.summary, inventory.node.<id|*>, hypervisor.sync, discovery.run.<id>, discovery.candidates, discovery.probe.<id>, snmp.explore.<id>, import.<id>; max 500 per connection
+      x-permission: authenticated
+      responses: {'101': {description: Switching protocols.}, '401': {description: Not signed in., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '403': {description: Origin not allowed., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [live]
   /system/info:
-    get: { operationId: systemInfo, summary: "Uptime, database size, job queue depth, checker lag, metrics sink status and the last backup time", x-permission: settings.write, responses: { "200": { description: OK. }, "403": { description: Owners only. } } }
+    get:
+      operationId: systemInfo
+      summary: Uptime, database size, job queue depth, checker lag, metrics sink status and the last backup time
+      x-permission: org.manage
+      responses: {'200': {description: OK.}, '403': {description: Owners only., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [platform]
   /system/backup-heartbeat:
-    post: { operationId: backupHeartbeat, summary: "Record that a backup just succeeded (optional at, never in the future); called by the backup script with an Owner API token", x-permission: settings.write, responses: { "200": { description: Recorded. }, "422": { description: Time in the future. } } }
+    post:
+      operationId: backupHeartbeat
+      summary: Record that a backup just succeeded (optional at, never in the future); called by the backup script with an Owner API token
+      x-permission: org.manage
+      responses: {'200': {description: Recorded.}, '422': {description: Time in the future., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [platform]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /hypervisor/connections:
-    get: { operationId: listHypervisorConnections, summary: "Connections with last sync time, result, duration, VM count and errors, plus the available types", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createHypervisorConnection, summary: "Add a connection; the host device is linked by address or created (409 host_ambiguous when several match; send host_node_id)", x-permission: hypervisor.manage, responses: { "201": { description: Created. }, "409": { description: Name taken or host ambiguous. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listHypervisorConnections
+      summary: Connections with last sync time, result, duration, VM count and errors, plus the available types
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [hypervisor]
+    post:
+      operationId: createHypervisorConnection
+      summary: Add a connection; the host device is linked by address or created (409 host_ambiguous when several match; send host_node_id)
+      x-permission: hypervisor.manage
+      responses: {'201': {description: Created.}, '409': {description: Name taken or host ambiguous., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [hypervisor]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /hypervisor/connections/test:
-    post: { operationId: testUnsavedHypervisor, summary: "Test a connection before saving it: version, host name, VM count, missing permissions", x-permission: hypervisor.manage, responses: { "200": { description: OK. }, "502": { description: The system did not answer (connection_failed). } } }
+    post:
+      operationId: testUnsavedHypervisor
+      summary: 'Test a connection before saving it: version, host name, VM count, missing permissions'
+      x-permission: hypervisor.manage
+      responses: {'200': {description: OK.}, '502': {description: The system did not answer (connection_failed)., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [hypervisor]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /hypervisor/connections/{id}:
-    get: { operationId: getHypervisorConnection, summary: "One connection", x-permission: node.read, responses: { "200": { description: OK. } } }
-    patch: { operationId: updateHypervisorConnection, summary: "Change a connection (If-Match with the version)", x-permission: hypervisor.manage, responses: { "200": { description: OK. }, "412": { description: Stale. }, "428": { description: If-Match required. } } }
-    delete: { operationId: deleteHypervisorConnection, summary: "Delete a connection; ?vms=keep keeps its VMs as manual devices, ?vms=archive archives them (required when it has VMs); the host device is kept", x-permission: hypervisor.manage, responses: { "204": { description: Deleted. }, "422": { description: vms must be chosen. } } }
+    get:
+      operationId: getHypervisorConnection
+      summary: One connection
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [hypervisor]
+    patch:
+      operationId: updateHypervisorConnection
+      summary: Change a connection (If-Match with the version)
+      x-permission: hypervisor.manage
+      responses: {'200': {description: OK.}, '412': {description: Stale., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '428': {description: If-Match required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [hypervisor]
+    delete:
+      operationId: deleteHypervisorConnection
+      summary: Delete a connection; ?vms=keep keeps its VMs as manual devices, ?vms=archive archives them (required when it has VMs); the host device is kept
+      x-permission: hypervisor.manage
+      responses: {'204': {description: Deleted.}, '422': {description: vms must be chosen., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [hypervisor]
   /hypervisor/connections/{id}/test:
-    post: { operationId: testHypervisorConnection, summary: "Test a saved connection", x-permission: hypervisor.manage, responses: { "200": { description: OK. } } }
+    post:
+      operationId: testHypervisorConnection
+      summary: Test a saved connection
+      x-permission: hypervisor.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [hypervisor]
   /hypervisor/connections/{id}/sync:
-    post: { operationId: syncHypervisorNow, summary: "Sync now; one run per connection at a time (409 sync_in_progress), disabled connections refuse (409 connection_disabled)", x-permission: hypervisor.sync, responses: { "200": { description: Result of the sync. } } }
+    post:
+      operationId: syncHypervisorNow
+      summary: Sync now; one run per connection at a time (409 sync_in_progress), disabled connections refuse (409 connection_disabled)
+      x-permission: discovery.run
+      responses: {'200': {description: Result of the sync.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [hypervisor]
   /hypervisor/connections/{id}/syncs:
-    get: { operationId: hypervisorSyncHistory, summary: "The last 50 syncs", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: hypervisorSyncHistory
+      summary: The last 50 syncs
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [hypervisor]
   /audit:
-    get: { operationId: listAudit, summary: "Audit entries newest first; filters actor, action (prefix), target_type, target_id, q, from, to (RFC 3339); cursor paging", x-permission: audit.read, responses: { "200": { description: OK. }, "422": { description: Bad time. } } }
+    get:
+      operationId: listAudit
+      summary: Audit entries newest first; filters actor, action (prefix), target_type, target_id, q, from, to (RFC 3339); cursor paging
+      x-permission: audit.read
+      responses: {'200': {description: OK.}, '422': {description: Bad time., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [audit]
   /audit/export.csv:
-    get: { operationId: exportAudit, summary: "The same filters as CSV", x-permission: audit.read, responses: { "200": { description: CSV. } } }
+    get:
+      operationId: exportAudit
+      summary: The same filters as CSV
+      x-permission: audit.read
+      responses: {'200': {description: CSV.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [audit]
   /audit/verify:
-    get: { operationId: verifyAudit, summary: "Walk the hash chain; intact true/false and the first bad id", x-permission: settings.write, responses: { "200": { description: OK. } } }
+    get:
+      operationId: verifyAudit
+      summary: Walk the hash chain; intact true/false and the first bad id
+      x-permission: audit.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [audit]
   /nodes/{id}/history:
-    get: { operationId: nodeHistory, summary: "Audit entries about one node (audit.read in its zone)", x-permission: audit.read, responses: { "200": { description: OK. }, "404": { description: Not found. } } }
+    get:
+      operationId: nodeHistory
+      summary: Audit entries about one node (audit.read in its zone)
+      x-permission: audit.read
+      responses: {'200': {description: OK.}, '404': {description: Not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [inventory]
   /nodes/{id}/credentials:
-    get: { operationId: listNodeCredentials, summary: "Credentials of a device: label, kind, username, version, age, rotation overdue, last reveal; never the secret", x-permission: credential.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createCredential, summary: "Store a credential (secret sealed with the vault key; label unique per device)", x-permission: credential.write, responses: { "201": { description: Created. }, "409": { description: Label taken. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listNodeCredentials
+      summary: 'Credentials of a device: label, kind, username, version, age, rotation overdue, last reveal; never the secret'
+      x-permission: vault.read_meta
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [inventory]
+    post:
+      operationId: createCredential
+      summary: Store a credential (secret sealed with the vault key; label unique per device)
+      x-permission: vault.write
+      responses: {'201': {description: Created.}, '409': {description: Label taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [inventory]
   /credentials/{id}:
-    patch: { operationId: updateCredential, summary: "Change label, username or notes (the version stays)", x-permission: credential.write, responses: { "200": { description: OK. } } }
-    delete: { operationId: deleteCredential, summary: "Delete a credential and its history", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
+    patch:
+      operationId: updateCredential
+      summary: Change label, username or notes (the version stays)
+      x-permission: vault.write
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
+    delete:
+      operationId: deleteCredential
+      summary: Delete a credential and its history
+      x-permission: vault.write
+      responses: {'204': {description: Deleted.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
   /credentials/{id}/rotate:
-    post: { operationId: rotateCredential, summary: "Store a new secret as a new version", x-permission: credential.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: rotateCredential
+      summary: Store a new secret as a new version
+      x-permission: vault.write
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
   /credentials/{id}/restore:
-    post: { operationId: restoreCredentialVersion, summary: "Make an earlier version current again as a new version", x-permission: credential.write, responses: { "200": { description: OK. }, "404": { description: Unknown version. } } }
+    post:
+      operationId: restoreCredentialVersion
+      summary: Make an earlier version current again as a new version
+      x-permission: vault.write
+      responses: {'200': {description: OK.}, '404': {description: Unknown version., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
   /credentials/{id}/versions:
-    get: { operationId: credentialVersions, summary: "Version history without secrets", x-permission: credential.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: credentialVersions
+      summary: Version history without secrets
+      x-permission: vault.read_meta
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [vault]
   /credentials/{id}/reveal:
-    post: { operationId: revealCredential, summary: "Reveal a secret: needs credential.reveal, a reason of at least 5 characters and a fresh one-use authenticator code; audited; 429 reveal_rate_limited; hides after hide_after_seconds", x-permission: credential.reveal, responses: { "200": { description: OK. }, "422": { description: reason_required or totp_invalid. }, "429": { description: Too many reveals. } } }
+    post:
+      operationId: revealCredential
+      summary: 'Reveal a secret: needs vault.reveal, a reason of at least 5 characters and a fresh one-use authenticator code; audited; 429 reveal_rate_limited; hides after hide_after_seconds'
+      x-permission: vault.reveal
+      responses: {'200': {description: OK.}, '422': {description: reason_required or totp_invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '429': {description: Too many reveals., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
   /vault/status:
-    get: { operationId: vaultStatus, summary: "Whether the vault is unlocked for this session, the key id and secret counts", x-permission: credential.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: vaultStatus
+      summary: Whether the vault is unlocked for this session, the key id and secret counts
+      x-permission: org.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
   /vault/unlock:
-    post: { operationId: unlockVault, summary: "Open the vault page for 15 minutes with an authenticator code", x-permission: credential.read, responses: { "200": { description: OK. }, "422": { description: totp_invalid. } } }
+    post:
+      operationId: unlockVault
+      summary: Open the vault page for 15 minutes with an authenticator code
+      x-permission: vault.read_meta
+      responses: {'200': {description: OK.}, '422': {description: totp_invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /vault/lock:
-    post: { operationId: lockVault, summary: "Close the vault page now", x-permission: credential.read, responses: { "204": { description: Locked. } } }
+    post:
+      operationId: lockVault
+      summary: Close the vault page now
+      x-permission: vault.read_meta
+      responses: {'204': {description: Locked.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /vault/credentials:
-    get: { operationId: listVaultCredentials, summary: "Every credential across devices (423 vault_locked until unlocked)", x-permission: credential.read, responses: { "200": { description: OK. }, "423": { description: vault_locked. } } }
+    get:
+      operationId: listVaultCredentials
+      summary: Every credential across devices (423 vault_locked until unlocked)
+      x-permission: vault.read_meta
+      responses: {'200': {description: OK.}, '423': {description: vault_locked., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
   /vault/profiles:
-    get: { operationId: listCredentialProfiles, summary: "Profiles the service itself uses to read devices, in priority order; never secrets", x-permission: credential.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createCredentialProfile, summary: "Add a profile (snmp-v3, snmp-v2c, ssh, hypervisor-api)", x-permission: credential.write, responses: { "201": { description: Created. } } }
+    get:
+      operationId: listCredentialProfiles
+      summary: Profiles the service itself uses to read devices, in priority order; never secrets
+      x-permission: vault.read_meta
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
+    post:
+      operationId: createCredentialProfile
+      summary: Add a profile (snmp-v3, snmp-v2c, ssh, hypervisor-api)
+      x-permission: vault.write
+      responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /vault/profiles/reorder:
-    post: { operationId: reorderCredentialProfiles, summary: "Set the priority order by id list", x-permission: credential.write, responses: { "200": { description: OK. } } }
+    post:
+      operationId: reorderCredentialProfiles
+      summary: Set the priority order by id list
+      x-permission: vault.write
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [vault]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /vault/profiles/{id}:
-    patch: { operationId: updateCredentialProfile, summary: "Change a profile: name, username, zone_scope, params (enabled, subnets, tags, protocols) and optionally a new secret", x-permission: credential.write, responses: { "200": { description: The profile. }, "404": { description: Unknown profile. }, "409": { description: Name taken. }, "422": { description: Invalid. } } }
-    delete: { operationId: deleteCredentialProfile, summary: "Delete a profile", x-permission: credential.write, responses: { "204": { description: Deleted. } } }
+    patch:
+      operationId: updateCredentialProfile
+      summary: 'Change a profile: name, username, zone_scope, params (enabled, subnets, tags, protocols) and optionally a new secret'
+      x-permission: vault.write
+      responses: {'200': {description: The profile.}, '404': {description: Unknown profile., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '409': {description: Name taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
+    delete:
+      operationId: deleteCredentialProfile
+      summary: Delete a profile
+      x-permission: vault.write
+      responses: {'204': {description: Deleted.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
   /credential-profiles/{id}/test:
-    post: { operationId: testCredentialProfile, summary: "Check that an address answers on the profile's protocol (SSH port 22, SNMP by ping); result passed or failed with reason timeout or unreachable. The credential itself is not tried in version 1", x-permission: credential.write, responses: { "200": { description: The outcome. }, "422": { description: Bad address or a hypervisor profile. } } }
+    post:
+      operationId: testCredentialProfile
+      summary: Check that an address answers on the profile's protocol (SSH port 22, SNMP by ping); result passed or failed with reason timeout or unreachable. The credential itself is not tried in version 1
+      x-permission: vault.write
+      responses: {'200': {description: The outcome.}, '422': {description: Bad address or a hypervisor profile., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [vault]
   /me/reveal-reasons:
-    get: { operationId: listRevealReasons, summary: "The caller's most recent reveal reasons, newest first (up to 5)", x-permission: credential.reveal, responses: { "200": { description: items, a list of strings. } } }
+    get:
+      operationId: listRevealReasons
+      summary: The caller's most recent reveal reasons, newest first (up to 5)
+      x-permission: vault.reveal
+      responses: {'200': {description: 'items, a list of strings.'}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
   /me/preferences:
-    patch: { operationId: updatePreferences, summary: "Change the caller's theme (system, light, dark), time_zone (IANA name or null) and ui object; only the keys sent change", x-permission: any signed-in person, responses: { "200": { description: The preferences. }, "422": { description: Invalid. } } }
+    patch:
+      operationId: updatePreferences
+      summary: Change the caller's theme (system, light, dark), time_zone (IANA name or null) and ui object; only the keys sent change
+      x-permission: authenticated
+      responses: {'200': {description: The preferences.}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /discovery/targets:
-    get: { operationId: listScanTargets, summary: "Scan targets in the caller's zones", x-permission: discovery.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createScanTarget, summary: "Create a target: name, zone, cidrs, excludes, methods, tcp_ports, schedule (interval or cron), limits", x-permission: discovery.manage, responses: { "201": { description: Created. }, "422": { description: Invalid. } } }
+    get:
+      operationId: listScanTargets
+      summary: Scan targets in the caller's zones
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
+    post:
+      operationId: createScanTarget
+      summary: 'Create a target: name, zone, cidrs, excludes, methods, tcp_ports, schedule (interval or cron), limits'
+      x-permission: discovery.manage
+      responses: {'201': {description: Created.}, '422': {description: Invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /discovery/targets/suggestions:
-    get: { operationId: scanTargetSuggestions, summary: "Networks of the server's interfaces and inventory subnets that no target covers yet", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: scanTargetSuggestions
+      summary: Networks of the server's interfaces and inventory subnets that no target covers yet
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
   /discovery/targets/{id}:
-    get: { operationId: getScanTarget, summary: "One target", x-permission: discovery.read, responses: { "200": { description: OK. } } }
-    patch: { operationId: updateScanTarget, summary: "Change a target (If-Match)", x-permission: discovery.manage, responses: { "200": { description: OK. } } }
-    delete: { operationId: deleteScanTarget, summary: "Delete a target", x-permission: discovery.manage, responses: { "204": { description: Deleted. } } }
+    get:
+      operationId: getScanTarget
+      summary: One target
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [discovery]
+    patch:
+      operationId: updateScanTarget
+      summary: Change a target (If-Match)
+      x-permission: discovery.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
+    delete:
+      operationId: deleteScanTarget
+      summary: Delete a target
+      x-permission: discovery.manage
+      responses: {'204': {description: Deleted.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
   /discovery/targets/{id}/run:
-    post: { operationId: runScanNow, summary: "Start a scan now; 409 run_in_progress when one is running", x-permission: discovery.run, responses: { "202": { description: Started. }, "409": { description: run_in_progress. } } }
+    post:
+      operationId: runScanNow
+      summary: Start a scan now; 409 run_in_progress when one is running
+      x-permission: discovery.run
+      responses: {'202': {description: Started.}, '409': {description: run_in_progress., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
   /discovery/targets/{id}/runs:
-    get: { operationId: listTargetRuns, summary: "Run history of a target", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listTargetRuns
+      summary: Run history of a target
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [discovery]
   /discovery/runs:
-    get: { operationId: listScanRuns, summary: "Recent runs", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listScanRuns
+      summary: Recent runs
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
   /discovery/runs/{id}:
-    get: { operationId: getScanRun, summary: "One run with counts and warnings", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: getScanRun
+      summary: One run with counts and warnings
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [discovery]
   /discovery/runs/{id}/hosts:
-    get: { operationId: listRunHosts, summary: "Per-host outcomes of a run (created, updated, queued, ignored, failed)", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listRunHosts
+      summary: Per-host outcomes of a run (created, updated, queued, ignored, failed)
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [discovery]
   /discovery/runs/{id}/cancel:
-    post: { operationId: cancelScanRun, summary: "Cancel a running scan", x-permission: discovery.run, responses: { "200": { description: OK. } } }
+    post:
+      operationId: cancelScanRun
+      summary: Cancel a running scan
+      x-permission: discovery.run
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
   /discovery/candidates:
-    get: { operationId: listCandidates, summary: "Review queue; tab = unrecognised, suggested, conflicts, ignored; tab_counts for the badges", x-permission: discovery.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listCandidates
+      summary: Review queue; tab = unrecognised, suggested, conflicts, ignored; tab_counts for the badges
+      x-permission: discovery.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
   /discovery/candidates/{id}/accept:
-    post: { operationId: acceptCandidate, summary: "Add the host to the inventory (optional name, type, zone)", x-permission: discovery.review, responses: { "201": { description: Created device. } } }
+    post:
+      operationId: acceptCandidate
+      summary: Add the host to the inventory (optional name, type, zone)
+      x-permission: discovery.manage
+      responses: {'201': {description: Created device.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
   /discovery/candidates/{id}/merge:
-    post: { operationId: mergeCandidate, summary: "Add what was found to an existing device (node_id)", x-permission: discovery.review, responses: { "200": { description: OK. } } }
+    post:
+      operationId: mergeCandidate
+      summary: Add what was found to an existing device (node_id)
+      x-permission: discovery.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
   /discovery/candidates/{id}/ignore:
-    post: { operationId: ignoreCandidate, summary: "Keep the host out of the queue for good, by ip or mac", x-permission: discovery.review, responses: { "200": { description: OK. } } }
+    post:
+      operationId: ignoreCandidate
+      summary: Keep the host out of the queue for good, by ip or mac
+      x-permission: discovery.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [discovery]
   /discovery/probe:
-    post: { operationId: probeAddress, summary: "Add by IP: identify one address now; the result lands in the queue", x-permission: discovery.run, responses: { "200": { description: OK. }, "422": { description: host_unreachable. } } }
+    post:
+      operationId: probeAddress
+      summary: 'Add by IP: identify one address now; the result lands in the queue'
+      x-permission: discovery.run
+      responses: {'200': {description: OK.}, '422': {description: host_unreachable., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /jobs/schedules:
-    get: { operationId: listJobSchedules, summary: "Recurring jobs with next run and the last result", x-permission: settings.write, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listJobSchedules
+      summary: Recurring jobs with next run and the last result
+      x-permission: org.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [platform]
   /jobs/schedules/{name}:
-    patch: { operationId: toggleJobSchedule, summary: "Enable or disable a schedule ({enabled})", x-permission: settings.write, responses: { "204": { description: Done. } } }
+    patch:
+      operationId: toggleJobSchedule
+      summary: Enable or disable a schedule ({enabled})
+      x-permission: org.manage
+      responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: name, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [platform]
   /jobs/schedules/{name}/run:
-    post: { operationId: runJobNow, summary: "Queue the schedule's job now; 409 job_in_progress while one is queued or running", x-permission: settings.write, responses: { "202": { description: Queued; returns jobId. }, "409": { description: job_in_progress. } } }
+    post:
+      operationId: runJobNow
+      summary: Queue the schedule's job now; 409 job_in_progress while one is queued or running
+      x-permission: org.manage
+      responses: {'202': {description: Queued; returns jobId.}, '409': {description: job_in_progress., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: name, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [platform]
   /jobs:
-    get: { operationId: listJobs, summary: "Jobs newest first; filters state, state2, kind, limit", x-permission: settings.write, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listJobs
+      summary: Jobs newest first; filters state, state2, kind, limit
+      x-permission: org.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [platform]
   /jobs/{id}:
-    get: { operationId: getJob, summary: "One job with progress and the last error", x-permission: settings.write, responses: { "200": { description: OK. } } }
+    get:
+      operationId: getJob
+      summary: One job with progress and the last error
+      x-permission: org.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}]
+      tags: [platform]
   /jobs/{id}/retry:
-    post: { operationId: retryJob, summary: "Queue a failed or dead job again; 409 job_not_retryable otherwise", x-permission: settings.write, responses: { "202": { description: Queued. }, "409": { description: Not retryable. } } }
+    post:
+      operationId: retryJob
+      summary: Queue a failed or dead job again; 409 job_not_retryable otherwise
+      x-permission: org.manage
+      responses: {'202': {description: Queued.}, '409': {description: Not retryable., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [platform]
   /jobs/{id}/cancel:
-    post: { operationId: cancelJob, summary: "Ask a queued or running job to stop", x-permission: settings.write, responses: { "202": { description: Requested. } } }
+    post:
+      operationId: cancelJob
+      summary: Ask a queued or running job to stop
+      x-permission: org.manage
+      responses: {'202': {description: Requested.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      parameters: [{name: id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}, {$ref: '#/components/parameters/CsrfToken'}]
+      tags: [platform]
   /roles:
-    get: { operationId: listRoles, summary: "Roles with their permission lists and whether they need an authenticator", x-permission: users.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: listRoles
+      summary: Roles with their permission lists and whether they need an authenticator
+      x-permission: users.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [users]
   /onboarding:
-    get: { operationId: getOnboarding, summary: "Getting-started checklist computed from existing data: steps the caller could do (profile, targets, hypervisors, first_scan, review), dismissed flag and a first-run summary", x-permission: any signed-in person, responses: { "200": { description: OK. } } }
+    get:
+      operationId: getOnboarding
+      summary: 'Getting-started checklist computed from existing data: steps the caller could do (profile, targets, hypervisors, first_scan, review), dismissed flag and a first-run summary'
+      x-permission: authenticated
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
   /onboarding/dismiss:
-    post: { operationId: dismissOnboarding, summary: "Hide the checklist for the organisation", x-permission: discovery.run, responses: { "204": { description: Done. } } }
+    post:
+      operationId: dismissOnboarding
+      summary: Hide the checklist for the organisation
+      x-permission: discovery.manage
+      responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /onboarding/reopen:
-    post: { operationId: reopenOnboarding, summary: "Show the checklist again", x-permission: discovery.run, responses: { "204": { description: Done. } } }
+    post:
+      operationId: reopenOnboarding
+      summary: Show the checklist again
+      x-permission: discovery.manage
+      responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /onboarding/steps/hypervisors/skip:
-    post: { operationId: skipHypervisorStep, summary: "Mark the hypervisor step as skipped", x-permission: hypervisor.manage, responses: { "204": { description: Done. } } }
+    post:
+      operationId: skipHypervisorStep
+      summary: Mark the hypervisor step as skipped
+      x-permission: hypervisor.manage
+      responses: {'204': {description: Done.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [discovery]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /me/recovery-codes:
-    post: { operationId: regenerateRecoveryCodes, summary: "Replace the recovery codes with 10 new ones (body totp_code, a fresh one-use authenticator code); the old ones stop working", x-permission: any signed-in person, responses: { "200": { description: The new codes, shown once. }, "422": { description: totp_invalid. } } }
+    post:
+      operationId: regenerateRecoveryCodes
+      summary: Replace the recovery codes with 10 new ones (body totp_code, a fresh one-use authenticator code); the old ones stop working
+      x-permission: authenticated
+      responses: {'200': {description: 'The new codes, shown once.'}, '422': {description: totp_invalid., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [account]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /metrics/overview:
-    get: { operationId: metricsOverview, summary: "One row per device: latest and average ping round trip, slowest, loss %, 24 h uptime and a 24-point hourly sparkline; filters q, zone, status; cursor paging", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: metricsOverview
+      summary: 'One row per device: latest and average ping round trip, slowest, loss %, 24 h uptime and a 24-point hourly sparkline; filters q, zone, status; cursor paging'
+      x-permission: metrics.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [status]
   /users:
-    get: { operationId: listUsers, summary: "People in the organisation", x-permission: users.read, responses: { "200": { description: OK. } } }
-    post: { operationId: inviteUser, summary: "Invite a person", x-permission: users.write, responses: { "201": { description: Invited; the invitation token is shown once. }, "422": { description: Invalid field. } } }
+    get:
+      operationId: listUsers
+      summary: People in the organisation
+      x-permission: users.manage
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [users]
+    post:
+      operationId: inviteUser
+      summary: Invite a person
+      x-permission: users.manage
+      responses: {'201': {description: Invited; the invitation token is shown once.}, '422': {description: Invalid field., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [users]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /users/{id}:
-    patch: { operationId: updateUser, summary: "Change role, scope or state", x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Updated. }, "422": { description: Invalid, or the last Owner. } } }
+    patch:
+      operationId: updateUser
+      summary: Change role, scope or state
+      x-permission: users.manage
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Updated.}, '422': {description: 'Invalid, or the last Owner.', content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [users]
   /users/{id}/reset-totp:
-    post: { operationId: resetTotp, summary: "Remove a person's authenticator", x-permission: users.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Reset. } } }
+    post:
+      operationId: resetTotp
+      summary: Remove a person's authenticator
+      x-permission: users.manage
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Reset.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [users]
   /summary:
-    get: { operationId: getSummary, summary: "Counts of devices by status and zone", x-permission: node.read, responses: { "200": { description: OK. } } }
+    get:
+      operationId: getSummary
+      summary: Counts of devices by status and zone
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [status]
   /nodes:
-    get: { operationId: listNodes, summary: "Devices with filters (q, zone, type, status, tag, archived, sort, dir, limit, cursor)", x-permission: node.read, responses: { "200": { description: Items, total and next_cursor. } } }
-    post: { operationId: createNode, summary: "Add a device", x-permission: node.write, responses: { "201": { description: Created; ETag is the version. }, "409": { description: node_name_taken or serial_taken. }, "422": { description: Invalid field. } } }
+    get:
+      operationId: listNodes
+      summary: Devices with filters (q, zone, type, status, tag, archived, sort, dir, limit, cursor)
+      x-permission: inventory.read
+      responses: {'200': {description: 'Items, total and next_cursor.'}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createNode
+      summary: Add a device
+      x-permission: inventory.write
+      responses: {'201': {description: Created; ETag is the version.}, '409': {description: node_name_taken or serial_taken., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid field., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /nodes/{id}:
-    get: { operationId: getNode, summary: "One device with addresses, interfaces and services", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK; ETag is the version. }, "404": { description: Not found or in a zone the caller cannot see. } } }
-    patch: { operationId: updateNode, summary: "Change some fields. Send the ETag in If-Match.", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "412": { description: version_conflict. }, "428": { description: precondition_required. } } }
-    delete: { operationId: deleteNode, summary: "Delete an archived device for good (Owner; ?confirm_name=)", x-permission: node.delete, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deleted. } } }
+    get:
+      operationId: getNode
+      summary: One device with addresses, interfaces and services
+      x-permission: inventory.read
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: OK; ETag is the version.}, '404': {description: Not found or in a zone the caller cannot see., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    patch:
+      operationId: updateNode
+      summary: Change some fields. Send the ETag in If-Match.
+      x-permission: inventory.write
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'200': {description: Updated.}, '412': {description: version_conflict., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '428': {description: precondition_required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    delete:
+      operationId: deleteNode
+      summary: Delete an archived device for good (Owner; ?confirm_name=)
+      x-permission: org.manage
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Deleted.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
   /nodes/{id}/archive:
-    post: { operationId: archiveNode, summary: "Hide a device but keep its history (If-Match)", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Archived. } } }
+    post:
+      operationId: archiveNode
+      summary: Hide a device but keep its history (If-Match)
+      x-permission: inventory.write
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'200': {description: Archived.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
   /nodes/{id}/restore:
-    post: { operationId: restoreNode, summary: "Bring an archived device back (If-Match)", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Restored. } } }
+    post:
+      operationId: restoreNode
+      summary: Bring an archived device back (If-Match)
+      x-permission: inventory.write
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'200': {description: Restored.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
   /nodes/{id}/position:
-    put: { operationId: setNodePosition, summary: "Remember where a device sits on the map", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Saved. } } }
+    put:
+      operationId: setNodePosition
+      summary: Remember where a device sits on the map
+      x-permission: inventory.write
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Saved.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
   /nodes/import:
-    post: { operationId: importNodes, summary: "Check (apply=false) or apply (apply=true) a CSV or JSON import", x-permission: import, responses: { "200": { description: Per-row result. } } }
+    post:
+      operationId: importNodes
+      summary: Check (apply=false) or apply (apply=true) a CSV or JSON inventory.write
+      x-permission: inventory.write
+      responses: {'200': {description: Per-row result.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /nodes/export:
-    get: { operationId: exportNodes, summary: "Download devices as CSV or JSON (?format=json)", x-permission: export, responses: { "200": { description: The file. } } }
+    get:
+      operationId: exportNodes
+      summary: Download devices as CSV or JSON (?format=json)
+      x-permission: inventory.read
+      responses: {'200': {description: The file.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
   /links:
-    get: { operationId: listLinks, summary: "Links (hidden ones with ?hidden=true)", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createLink, summary: "Add a manual link", x-permission: link.write, responses: { "201": { description: Created. }, "409": { description: link_exists. } } }
+    get:
+      operationId: listLinks
+      summary: Links (hidden ones with ?hidden=true)
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createLink
+      summary: Add a manual link
+      x-permission: inventory.write
+      responses: {'201': {description: Created.}, '409': {description: link_exists., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /links/{id}:
-    patch: { operationId: updateLink, summary: "Confirm, lock, hide or re-label a link", x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: Updated. }, "409": { description: link_locked. } } }
-    delete: { operationId: deleteLink, summary: "Delete a manual link (discovered links can only be hidden)", x-permission: link.write, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deleted and audited. }, "404": { description: Link not found. }, "409": { description: link_not_manual. } } }
+    patch:
+      operationId: updateLink
+      summary: Confirm, lock, hide or re-label a link
+      x-permission: inventory.write
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'200': {description: Updated.}, '409': {description: link_locked., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    delete:
+      operationId: deleteLink
+      summary: Delete a manual link (discovered links can only be hidden)
+      x-permission: inventory.write
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Deleted and audited.}, '404': {description: Link not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '409': {description: link_not_manual., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
   /zones:
-    get: { operationId: listZones, summary: "Zones with device counts", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createZone, summary: "Add a zone", x-permission: node.write, responses: { "201": { description: Created. } } }
+    get:
+      operationId: listZones
+      summary: Zones with device counts
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createZone
+      summary: Add a zone
+      x-permission: org.manage
+      responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /locations:
-    get: { operationId: listLocations, summary: "Sites, rooms and racks", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createLocation, summary: "Add a site, room or rack", x-permission: node.write, responses: { "201": { description: Created. } } }
+    get:
+      operationId: listLocations
+      summary: Sites, rooms and racks
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createLocation
+      summary: Add a site, room or rack
+      x-permission: inventory.write
+      responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /subnets:
-    get: { operationId: listSubnets, summary: "Subnets and VLANs", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createSubnet, summary: "Add a subnet", x-permission: node.write, responses: { "201": { description: Created. }, "409": { description: subnet_overlap. } } }
+    get:
+      operationId: listSubnets
+      summary: Subnets and VLANs
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createSubnet
+      summary: Add a subnet
+      x-permission: inventory.write
+      responses: {'201': {description: Created.}, '409': {description: subnet_overlap., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /node-types:
-    get: { operationId: listNodeTypes, summary: "Device types and their extra fields", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createNodeType, summary: "Add a custom device type", x-permission: node.write, responses: { "201": { description: Created. } } }
+    get:
+      operationId: listNodeTypes
+      summary: Device types and their extra fields
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createNodeType
+      summary: Add a custom device type
+      x-permission: inventory.types.manage
+      responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /views:
-    get: { operationId: listViews, summary: "My saved list filters", x-permission: node.read, responses: { "200": { description: OK. } } }
-    post: { operationId: createView, summary: "Save the current filters", x-permission: node.read, responses: { "201": { description: Created. } } }
+    get:
+      operationId: listViews
+      summary: My saved list filters
+      x-permission: inventory.read
+      responses: {'200': {description: OK.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+    post:
+      operationId: createView
+      summary: Save the current filters
+      x-permission: inventory.read
+      responses: {'201': {description: Created.}, 4XX: {$ref: '#/components/responses/Problem'}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [inventory]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /topology/graph:
-    get: { operationId: getTopologyGraph, summary: "Visible nodes and links with zone type status and tag filters and grouping", x-permission: node.read, parameters: [{ name: zone, in: query, schema: { type: string } }, { name: type, in: query, schema: { type: string } }, { name: status, in: query, schema: { type: string, enum: [online, degraded, offline, unknown, maintenance] } }, { name: tag, in: query, schema: { type: string } }, { name: group, in: query, schema: { type: string, enum: [zone, location, none], default: zone } }, { name: include_hidden, in: query, schema: { type: boolean, default: false } }], responses: { "200": { description: The caller-visible graph with an ETag. }, "304": { description: The graph has not changed. }, "403": { description: node.read is required. }, "422": { description: Invalid filter. } } }
+    get:
+      operationId: getTopologyGraph
+      summary: Visible nodes and links with zone type status and tag filters and grouping
+      x-permission: topology.read
+      parameters: [{name: zone, in: query, schema: {type: string}}, {name: type, in: query, schema: {type: string}}, {name: status, in: query, schema: {type: string, enum: [online, degraded, offline, unknown, maintenance]}}, {name: tag, in: query, schema: {type: string}}, {name: group, in: query, schema: {type: string, enum: [zone, location, none], default: zone}}, {name: include_hidden, in: query, schema: {type: boolean, default: false}}]
+      responses: {'200': {description: The caller-visible graph with an ETag.}, '304': {description: The graph has not changed.}, '403': {description: topology.read is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid filter., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
   /topology/path:
-    get: { operationId: getTopologyPath, summary: "Shortest visible path between two nodes", x-permission: node.read, parameters: [{ name: from, in: query, required: true, schema: { type: string, format: uuid } }, { name: to, in: query, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Ordered node and link IDs or empty arrays when no path exists. }, "403": { description: node.read is required. }, "404": { description: A node is missing or outside the caller's scope. }, "422": { description: Both node IDs are required. } } }
+    get:
+      operationId: getTopologyPath
+      summary: Shortest visible path between two nodes
+      x-permission: topology.read
+      parameters: [{name: from, in: query, required: true, schema: {type: string, format: uuid}}, {name: to, in: query, required: true, schema: {type: string, format: uuid}}]
+      responses: {'200': {description: Ordered node and link IDs or empty arrays when no path exists.}, '403': {description: topology.read is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '404': {description: A node is missing or outside the caller's scope., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Both node IDs are required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
   /topology/neighbours/{id}:
-    get: { operationId: getTopologyNeighbours, summary: "Visible nodes and links within one to three hops", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { name: depth, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 3 } }], responses: { "200": { description: Focus subgraph. }, "403": { description: node.read is required. }, "404": { description: Node missing or outside the caller's scope. }, "422": { description: Depth must be from 1 to 3. } } }
+    get:
+      operationId: getTopologyNeighbours
+      summary: Visible nodes and links within one to three hops
+      x-permission: topology.read
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}, {name: depth, in: query, required: true, schema: {type: integer, minimum: 1, maximum: 3}}]
+      responses: {'200': {description: Focus subgraph.}, '403': {description: topology.read is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '404': {description: Node missing or outside the caller's scope., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Depth must be from 1 to 3., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
   /topology/links/{id}:
-    get: { operationId: getTopologyLink, summary: "Why the map shows a link: evidence, first and last seen, stale and conflict flags", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: "Link detail with evidence [{source, text, detail, observedAt}]." }, "403": { description: node.read is required. }, "404": { description: link_not_found. } } }
+    get:
+      operationId: getTopologyLink
+      summary: 'Why the map shows a link: evidence, first and last seen, stale and conflict flags'
+      x-permission: topology.read
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses: {'200': {description: 'Link detail with evidence [{source, text, detail, observedAt}].'}, '403': {description: topology.read is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '404': {description: link_not_found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
   /topology/layouts:
-    get: { operationId: listTopologyLayouts, summary: "List the caller's saved layouts", x-permission: node.read, responses: { "200": { description: Layouts. }, "403": { description: node.read is required. } } }
-    post: { operationId: createTopologyLayout, summary: "Save a named set of node positions", x-permission: node.read, responses: { "201": { description: Created and audited. }, "403": { description: node.read is required. }, "409": { description: Name is already used. }, "422": { description: Invalid name or positions. } } }
+    get:
+      operationId: listTopologyLayouts
+      summary: List the caller's saved layouts
+      x-permission: topology.read
+      responses: {'200': {description: Layouts.}, '403': {description: topology.read is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
+    post:
+      operationId: createTopologyLayout
+      summary: Save a named set of node positions
+      x-permission: topology.edit
+      responses: {'201': {description: Created and audited.}, '403': {description: topology.edit is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '409': {description: Name is already used., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '422': {description: Invalid name or positions., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
   /topology/layouts/{id}:
-    delete: { operationId: deleteTopologyLayout, summary: "Delete one of the caller's saved layouts", x-permission: node.read, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "204": { description: Deleted and audited. }, "403": { description: node.read is required. }, "404": { description: Layout not found. } } }
+    delete:
+      operationId: deleteTopologyLayout
+      summary: Delete one of the caller's saved layouts
+      x-permission: topology.edit
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'204': {description: Deleted and audited.}, '403': {description: topology.edit is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '404': {description: Layout not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
   /topology/layouts/{id}/apply:
-    post: { operationId: applyTopologyLayout, summary: "Apply saved positions to writable nodes", x-permission: node.write, parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Number of writable nodes updated. }, "403": { description: node.write is required. }, "404": { description: Layout not found. } } }
+    post:
+      operationId: applyTopologyLayout
+      summary: Apply saved positions to writable nodes
+      x-permission: topology.edit
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}, {$ref: '#/components/parameters/CsrfToken'}]
+      responses: {'200': {description: Number of writable nodes updated.}, '403': {description: topology.edit is required., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, '404': {description: Layout not found., content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}}, default: {$ref: '#/components/responses/Problem'}}
+      tags: [topology]
 components:
   schemas:
     Status:
       type: object
       required: [status]
-      properties:
-        status: { type: string, examples: [ready] }
-        failing: { type: object, additionalProperties: { type: string } }
-        checks: { type: array, items: { type: string } }
+      properties: {status: {type: string, examples: [ready]}, failing: {type: object, additionalProperties: {type: string}}, checks: {type: array, items: {type: string}}}
     Version:
       type: object
       required: [version, commit, built]
-      properties:
-        version: { type: string }
-        commit: { type: string }
-        built: { type: string, format: date-time }
+      properties: {version: {type: string}, commit: {type: string}, built: {type: string, format: date-time}}
+      examples: [{version: 1.0.0, commit: a1b2c3d, built: '2026-11-28T08:30:00Z'}]
     Problem:
       type: object
       description: RFC 9457 problem details.
       required: [type, title, status, code]
-      properties:
-        type: { type: string }
-        title: { type: string }
-        status: { type: integer }
-        detail: { type: string }
-        code: { type: string, description: Stable machine-readable name, for example validation_failed. }
+      properties: {type: {type: string}, title: {type: string}, status: {type: integer}, detail: {type: string}, code: {type: string, description: 'Stable machine-readable name, for example validation_failed.'}, errors: {type: array, description: Field-level errors of a validation_failed problem., items: {type: object, required: [field, code, message], properties: {field: {type: string}, code: {type: string}, message: {type: string}}}}}
+    Id:
+      type: string
+      format: uuid
+      description: A UUID v7.
+      examples: [018f5e8a-7c1b-7c3a-9d4e-2b1a0c9e8f77]
+    Timestamp:
+      type: string
+      format: date-time
+      description: UTC, RFC 3339.
+      examples: ['2026-11-28T08:30:00Z']
+    PageInfo:
+      type: object
+      required: [next_cursor, has_more]
+      properties: {next_cursor: {type: [string, 'null'], description: Pass as cursor to get the next page; null on the last page.}, has_more: {type: boolean}}
+    AuditActor:
+      type: object
+      required: [type, id, name]
+      description: Who did it, as recorded in the audit log.
+      properties: {type: {type: string, enum: [user, system, token]}, id: {type: string}, name: {type: string}}
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: nm_session
+      description: The session cookie set at sign-in.
+    bearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: nmt_...
+      description: An API token (JOONETM-316). Requests that use it are exempt from the CSRF check.
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from PageInfo.next_cursor of the previous page.
+      schema: {type: string}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Page size.
+      schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+    Sort:
+      name: sort
+      in: query
+      required: false
+      description: Field to sort by; a leading minus sorts descending. The allowed fields are listed on each operation.
+      schema: {type: string}
+    Query:
+      name: q
+      in: query
+      required: false
+      description: Free-text search.
+      schema: {type: string}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: 'Optional on POST. The server stores (actor, key, method, path, SHA-256 of the body) with the response for 24 hours. A repeat with the same body returns the stored response with the header Idempotent-Replayed: true. The same key with a different body returns 422 idempotency_key_reused. Implemented by JOONETM-582.'
+      schema: {type: string, minLength: 1, maxLength: 128}
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: false
+      description: 'Required on every POST, PUT, PATCH and DELETE that is authenticated by the session cookie: it must equal the cookie nm_csrf (not HttpOnly, set at sign-in). Requests whose Sec-Fetch-Site is present and is not same-origin or none are refused with 403 csrf_failed. Bearer-token requests are exempt. Enforced by the server since JOONETM-321.'
+      schema: {type: string}
+  headers:
+    Idempotent-Replayed:
+      description: true when the response was stored by an earlier request with the same Idempotency-Key.
+      schema: {type: string, enum: ['true']}
+  responses:
+    Problem:
+      description: An error as RFC 9457 problem details with a stable code.
+      content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}
+security:
+  - sessionCookie: []
+  - bearerToken: []
+tags:
+  - name: health
+  - name: setup
+  - name: auth
+  - name: account
+  - name: tokens
+  - name: users
+  - name: inventory
+  - name: status
+  - name: catalog
+  - name: vault
+  - name: discovery
+  - name: hypervisor
+  - name: topology
+  - name: audit
+  - name: settings
+  - name: platform
+  - name: live

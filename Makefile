@@ -10,7 +10,7 @@ CATALOG_OVERLAY ?= catalog/overlay
 CATALOG_OUT ?= internal/catalog/pack/data
 CATALOG_VERSION ?=
 
-.PHONY: help dev test lint lint-go test-go generate build web run clean ci catalog-pack
+.PHONY: help dev test lint lint-go test-go generate generate-check api-lint api-lint-test build web run clean ci catalog-pack
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -33,13 +33,30 @@ lint: lint-go ## go vet, gofmt check and the web linter
 
 ci: ## Run locally exactly what the CI runs (workflow lint, vet, gofmt, race tests, web lint/typecheck/test/build). Run it before every push.
 	$(GO) run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-	python3 -c "import yaml;yaml.safe_load(open('api/openapi.yaml'))"
+	$(MAKE) api-lint api-lint-test generate-check
 	$(MAKE) lint
 	$(GO) test -race -count=1 ./...
 	cd $(NODE_DIR) && npm run typecheck --silent && npm test --silent && npm run build --silent
 
-generate: ## Regenerate code from api/openapi.yaml (added by JOONETM-290)
-	@echo "nothing to generate yet"
+OAPI_CODEGEN ?= github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0
+OPENAPI_TS   ?= openapi-typescript@7.13.0
+SPECTRAL     ?= @stoplight/spectral-cli@6.15.0
+
+generate: ## Regenerate the Go server interfaces, the TypeScript client types and the MSW handlers from api/openapi.yaml
+	$(GO) run $(OAPI_CODEGEN) -config api/oapi-codegen.yaml api/openapi.yaml
+	cd $(NODE_DIR) && npx --yes $(OPENAPI_TS) ../api/openapi.yaml -o src/api/generated/schema.d.ts && node scripts/generate-msw.mjs
+
+generate-check: generate ## Fail when the generated code is out of date with api/openapi.yaml (what the CI contract job runs)
+	@test -z "$$(git status --porcelain -- internal/platform/http/api $(NODE_DIR)/src/api/generated $(NODE_DIR)/src/mocks/generated)" || (echo "generated code is out of date; run make generate and commit the result"; git status --short -- internal/platform/http/api $(NODE_DIR)/src/api/generated $(NODE_DIR)/src/mocks/generated; exit 1)
+
+api-lint: ## Spectral lint of api/openapi.yaml
+	npx --yes $(SPECTRAL) lint api/openapi.yaml
+
+api-lint-test: ## Spectral accepts a valid fixture and rejects a missing and an unknown x-permission
+	npx --yes $(SPECTRAL) lint api/testdata/spectral/valid.yaml
+	@if npx --yes $(SPECTRAL) lint api/testdata/spectral/no-permission.yaml >/dev/null 2>&1; then echo "Spectral accepted an operation without x-permission"; exit 1; fi
+	@if npx --yes $(SPECTRAL) lint api/testdata/spectral/unknown-permission.yaml >/dev/null 2>&1; then echo "Spectral accepted an unknown x-permission"; exit 1; fi
+	@echo "api-lint-test: ok"
 
 catalog-pack: ## Build the versioned catalog pack from a local NetBox device-type-library checkout
 	@test -n "$(CATALOG_SOURCE)" || (echo "set CATALOG_SOURCE to a local device-type-library checkout"; exit 1)

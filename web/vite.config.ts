@@ -12,6 +12,8 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    // the contract test reads ../api/openapi.yaml
+    fs: { allow: ['..'] },
   },
   preview: {
     host: '127.0.0.1',

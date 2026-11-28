@@ -9,6 +9,8 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'src/api/generated/**',
+      'src/mocks/generated/**',
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
@@ -43,6 +45,10 @@ export default tseslint.config(
       // (role, type, id) legal; visible copy still has to go through i18n.
       'react/jsx-no-literals': ['error', { noStrings: true, ignoreProps: true }],
     },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.nodeBuiltin } },
   },
   {
     files: ['e2e/**/*.ts', 'e2e-full/**/*.ts'],

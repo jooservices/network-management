@@ -1,0 +1,21 @@
+openapi: 3.1.0
+info: { title: Fixture, version: 0.0.0, description: Fixture. }
+servers: [{ url: /api/v1 }]
+tags: [{ name: demo }]
+paths:
+  /demo-things:
+    get:
+      operationId: listDemoThings
+      summary: List
+      tags: [demo]
+      responses:
+        "200": { description: OK. }
+        "4XX": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  responses:
+    Problem:
+      description: Problem.
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+  schemas:
+    Problem: { type: object, properties: { code: { type: string } } }

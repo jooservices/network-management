@@ -1,0 +1,71 @@
+# Lint rules of api/openapi.yaml (JOONETM-290 AC5). Run with `make api-lint`.
+extends: [spectral:oas]
+functions: [x-permission, client-error, success-response]
+functionsDir: ./api/spectral
+rules:
+  # built in: every operation has an operationId and a tag
+  operation-operationId: error
+  operation-tags: error
+  path-kebab-case:
+    description: Path segments are kebab-case; a segment is a name, a {parameter} or ends in a file extension.
+    severity: error
+    given: $.paths[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: ^(/([a-z0-9]+(-[a-z0-9]+)*(\.[a-z]+)?|\{[a-zA-Z][a-zA-Z0-9]*\}))+$
+  operation-id-camel-case:
+    description: operationId is camelCase.
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].operationId
+    then:
+      function: pattern
+      functionOptions:
+        match: ^[a-z][a-zA-Z0-9]*$
+  operation-has-default-error:
+    description: Every operation declares a default response.
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].responses
+    then:
+      field: default
+      function: truthy
+  operation-has-client-error:
+    description: Every operation declares a 4xx response.
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].responses
+    then:
+      function: client-error
+  error-responses-use-problem:
+    description: Every 4xx and default response is an RFC 9457 Problem.
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].responses[?(@property.match(/^(4|default)/i))]
+    then:
+      field: content.application/problem+json.schema.properties.code
+      function: truthy
+  operation-has-permission:
+    description: Every operation names its permission in x-permission.
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete]
+    then:
+      field: x-permission
+      function: defined
+  operation-permission-in-catalogue:
+    description: x-permission is a name of api/permissions.yaml, public or authenticated.
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].x-permission
+    then:
+      function: x-permission
+  # the contract is written first and filled in per feature; these built-in rules are about prose that features add later
+  info-contact: off
+  info-description: warn
+  operation-description: off
+  oas3-api-servers: error
+  operation-success-response: off
+  operation-has-success-response:
+    description: Every operation declares a 2xx or 3xx response (101 for the WebSocket upgrade).
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].responses
+    then:
+      function: success-response
+  # the shared parts are declared here for the feature tickets to use; they are not all used yet
+  oas3-unused-component: off
