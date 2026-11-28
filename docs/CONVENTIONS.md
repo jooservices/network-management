@@ -31,6 +31,8 @@ AC5) are part of these rules. Section 11 says which rules the repository already
   `internal/settings` (reader interface only) and the public interfaces of `internal/identity/authz` and `internal/audit`.
 - Migrations follow expand/contract: a migration keeps the previous released image working on the new schema. Never drop or
   rename a column in the same release that stops using it, so the automatic rollback of JOONETM-293 is safe.
+- Schema changes are serialised by a PostgreSQL advisory lock (`db.MigrateLockKey`): `Migrate` and `Rollback` of two instances, or of two
+  test packages on one database, never run at the same time.
 - Graceful shutdown: on SIGTERM stop accepting HTTP requests and jobs, finish or checkpoint within 30 s (`shutdown_timeout`,
   configurable; environment variable `NETMGMT_SHUTDOWN_TIMEOUT`).
 
