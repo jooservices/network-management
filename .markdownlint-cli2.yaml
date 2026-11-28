@@ -9,4 +9,7 @@ globs:
   - README.md
   - docs/CONVENTIONS.md
   - docs/adr/*.md
+  - docs/prd-v1.md
+  - docs/decisions-v1.md
+  - docs/research/*.md
   - docs/ops/install.md
