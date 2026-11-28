@@ -5,7 +5,6 @@
 package secret
 
 import (
-	"context"
 	"fmt"
 	"log/slog"
 )
@@ -46,5 +45,3 @@ func Redact(v string) string {
 	}
 	return redacted
 }
-
-var _ = context.Background
