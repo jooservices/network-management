@@ -1,0 +1,55 @@
+# The permission catalogue of version 1: exactly these 20 names (JOONETM-314 AC1).
+# x-permission in api/openapi.yaml is one of these names, `public` (no authentication) or `authenticated` (any signed-in actor).
+# Spectral reads this file (.spectral.yaml); JOONETM-324 adds a test that the catalogue in code equals it.
+# previous_names are the names the code and the earlier contract used; a role that stores one of them is migrated by JOONETM-324.
+- name: audit.read
+  meaning: read and export the audit log
+- name: catalog.read
+  meaning: browse the device catalog
+- name: catalog.manage
+  meaning: create and edit local catalog entries and metric profiles
+  previous_names: [catalog.write]
+- name: inventory.read
+  meaning: read nodes, interfaces, services, zones, locations, tags and status
+  previous_names: [node.read]
+- name: inventory.write
+  meaning: create, edit and archive nodes and their parts, maintenance windows and imports
+  previous_names: [node.write, link.write]
+- name: inventory.types.manage
+  meaning: edit node types and their field schema
+- name: vault.read_meta
+  meaning: see credential metadata (label, kind, username, health, usage), never the secret
+  previous_names: [vault.read, credential.read]
+- name: vault.write
+  meaning: create, edit, rotate and delete credentials and profiles
+  previous_names: [vault.manage, credential.write]
+- name: vault.reveal
+  meaning: reveal a secret value (reason and TOTP re-check)
+  previous_names: [credential.reveal]
+- name: discovery.read
+  meaning: see targets, runs and candidates
+- name: discovery.run
+  meaning: start a scan or a hypervisor "Sync now"
+  previous_names: [hypervisor.sync]
+- name: discovery.manage
+  meaning: create and edit targets, schedules and review decisions, teach rules
+  previous_names: [discovery.review]
+- name: discovery.snmp_explore
+  meaning: run the SNMP explorer on a node
+  previous_names: [node.snmp_explore]
+- name: hypervisor.manage
+  meaning: create, edit and delete hypervisor connections
+- name: topology.read
+  meaning: view the topology
+- name: topology.edit
+  meaning: manual links, hide, pin
+- name: metrics.read
+  meaning: metric panels and the Grafana link
+- name: tokens.manage
+  meaning: create and revoke own API tokens
+- name: users.manage
+  meaning: invite, change role and scope, disable, reset TOTP and password, reveal grants, see and revoke all tokens
+  previous_names: [users.read, users.write]
+- name: org.manage
+  meaning: write settings, the Jobs page and "run now", catalog pack preview and apply, create and edit zones, vault status and KEK rotation, credential version restore, manual VM purge and hard node delete, discovery snapshot download
+  previous_names: [settings.write, node.delete]
