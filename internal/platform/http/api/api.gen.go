@@ -71,7 +71,7 @@ type Id = openapi_types.UUID
 
 // Problem RFC 9457 problem details.
 type Problem struct {
-	// Code Stable machine-readable name
+	// Code Stable machine-readable name, for example validation_failed.
 	Code   string  `json:"code"`
 	Detail *string `json:"detail,omitempty"`
 

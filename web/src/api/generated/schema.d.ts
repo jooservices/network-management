@@ -2240,7 +2240,7 @@ export interface components {
             title: string;
             status: number;
             detail?: string;
-            /** @description Stable machine-readable name */
+            /** @description Stable machine-readable name, for example validation_failed. */
             code: string;
             /** @description Field-level errors of a validation_failed problem. */
             errors?: {
@@ -2495,7 +2495,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Signed in */
+            /** @description Signed in, or totp_required with a login_challenge. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2750,7 +2750,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ten recovery codes */
+            /** @description Ten recovery codes, shown once. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3480,7 +3480,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid */
+            /** @description Invalid, or permission_not_grantable. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4780,7 +4780,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description items */
+            /** @description items, a list of strings. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5534,7 +5534,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The new codes */
+            /** @description The new codes, shown once. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5645,7 +5645,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid */
+            /** @description Invalid, or the last Owner. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5711,7 +5711,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Items */
+            /** @description Items, total and next_cursor. */
             200: {
                 headers: {
                     [name: string]: unknown;
