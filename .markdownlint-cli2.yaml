@@ -1,0 +1,10 @@
+# Markdown lint of the documents that are checked by the CI "docs" job (JOONETM-286).
+config:
+  default: true
+  MD013: false   # long lines are allowed; tables and links are not wrapped
+  MD033: false   # inline HTML is allowed
+  MD041: false
+  MD060: false   # the compact table delimiter row is the repository style
+globs:
+  - README.md
+  - docs/CONVENTIONS.md
